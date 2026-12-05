@@ -41,25 +41,25 @@ const FORMAT_ITEMS: {
     id: 'react',
     index: '01.',
     label: 'React TSX',
-    title: 'Typed components with props',
+    title: 'Typed React component',
     description:
-      'Paste directly into Next.js, Vite, or Remix with size, color, and className props plus collision-safe useId() gradients.',
+      'Ready for Next.js and Vite with size, color, and className props.',
   },
   {
     id: 'svg',
     index: '02.',
     label: 'Pure SVG',
-    title: 'Self-contained single file',
+    title: 'Single-file vector',
     description:
-      'Embeds scoped keyframes, tonal gradients, finish sheen, and two-layer die-cut contours ready for raw HTML, Astro, or docs.',
+      'Self-contained animated SVG that works in any HTML page or doc.',
   },
   {
     id: 'html',
     index: '03.',
     label: 'HTML + CSS',
-    title: 'Clean markup & stylesheet',
+    title: 'Markup & stylesheet',
     description:
-      'Separates semantic SVG markup from reusable stylesheet rules, including automatic prefers-reduced-motion guards.',
+      'Clean SVG markup and scoped keyframes with zero build step.',
   },
 ];
 
@@ -144,19 +144,18 @@ export function UsageGuideSection({
       {/* Supported Export Formats + Interactive Linear-style Code Inspector */}
       <section
         id="formats"
-        className="border-t border-[#E4E7EC] dark:border-neutral-800/90 bg-[#F8F9FA] dark:bg-[#090909] py-16 lg:py-24 transition-colors"
+        className="relative overflow-x-clip bg-transparent py-16 lg:py-24 transition-colors"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealMoment className="max-w-2xl">
+          <RevealMoment className="max-w-xl">
             <p className="text-sm font-medium text-[#2563EB] dark:text-[#60A5FA] mb-2">
-              Developer Experience
+              Export Formats
             </p>
             <h2 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] dark:text-white sm:text-4xl text-balance">
-              Three drop-in code formats, compiled live
+              Copy in your favorite format.
             </h2>
-            <p className="mt-2.5 text-base text-[#475569] dark:text-neutral-400">
-              Every sticker compiles deterministically to clean source code with
-              scoped CSS keyframes and built-in reduced-motion accessibility.
+            <p className="mt-2 text-base text-[#475569] dark:text-neutral-400">
+              Clean, self-contained code ready to paste anywhere.
             </p>
           </RevealMoment>
 
@@ -338,7 +337,7 @@ export function UsageGuideSection({
       {/* Final Conversion CTA Band with Dual Popped-Out Parallax Stickers */}
       <section
         id="guide"
-        className="relative overflow-x-clip border-t border-[#E4E7EC] dark:border-neutral-800/90 bg-white dark:bg-[#0C0C0C] py-16 lg:py-24 transition-colors"
+        className="relative overflow-x-clip bg-gradient-to-b from-transparent via-white/75 to-transparent dark:via-white/[0.02] dark:to-transparent py-16 lg:py-24 transition-colors"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <RevealMoment>
@@ -370,16 +369,13 @@ export function UsageGuideSection({
                 <div className="flex flex-col gap-6 p-8 lg:flex-row lg:items-center lg:justify-between lg:p-12">
                   <div className="max-w-xl">
                     <p className="text-sm font-medium text-[#2563EB] dark:text-[#60A5FA]">
-                      Ready in seconds
+                      Get Started
                     </p>
                     <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white sm:text-3xl text-balance">
-                      Tune size, finish, accent hue, and speed before pasting a
-                      single line.
+                      Customize every detail before you copy.
                     </h2>
-                    <p className="mt-3 text-sm leading-relaxed text-[#475569] dark:text-neutral-400">
-                      All {totalCount} die-cut stickers use compositor-only
-                      transforms and opacity keyframes so your interfaces stay
-                      effortlessly crisp at 60 fps.
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#475569] dark:text-neutral-400">
+                      Tune size, accent color, finish, and speed across all {totalCount} stickers.
                     </p>
                   </div>
 

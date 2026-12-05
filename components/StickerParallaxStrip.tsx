@@ -93,7 +93,7 @@ export function StickerParallaxStrip({
         whileTap={{ scale: 0.98 }}
         transition={{ type: 'spring', stiffness: 420, damping: 24 }}
         aria-label={`Customize ${sticker.name} sticker`}
-        className="group relative flex min-w-[224px] sm:min-w-[244px] items-center gap-3.5 rounded-xl border border-[#E4E7EC] dark:border-neutral-800/90 bg-[#F8FAFC] dark:bg-[#141414] px-4 py-3 text-left transition-colors hover:border-[#CBD5E1] dark:hover:border-neutral-700 hover:bg-white dark:hover:bg-[#1B1B1B] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6] shrink-0"
+        className="group relative flex min-w-[224px] sm:min-w-[244px] items-center gap-3.5 rounded-xl border border-[#E4E7EC]/90 dark:border-neutral-800/80 bg-white/90 dark:bg-[#141414]/90 px-4 py-3 text-left transition-colors hover:border-[#CBD5E1] dark:hover:border-neutral-700 hover:bg-white dark:hover:bg-[#1B1B1B] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6] shrink-0"
       >
         <div
           style={{ transform: `rotate(${tilt}deg)` }}
@@ -118,16 +118,15 @@ export function StickerParallaxStrip({
     <section
       ref={sectionRef}
       aria-label="Scrolling specimen showcase"
-      className="relative overflow-x-clip border-t border-[#E4E7EC] dark:border-neutral-800/90 bg-white dark:bg-[#0C0C0C] py-12 lg:py-16 transition-colors"
+      className="relative -mt-6 overflow-x-clip bg-transparent pt-6 pb-14 lg:pb-18 transition-colors"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <RevealMoment className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs sm:text-sm text-[#64748B] dark:text-neutral-400">
-            Scroll-linked specimen feed ·{' '}
             <span className="font-medium text-[#0F172A] dark:text-neutral-200 tabular-nums">
-              {stickers.length} die-cut decals
+              {stickers.length} vector stickers
             </span>{' '}
-            in Matte, Glossy Vinyl &amp; Prism Foil
+            · Matte, Glossy &amp; Prism finishes
           </p>
           <Link
             href="/stickerbook"

@@ -47,8 +47,13 @@ export function ShowcaseSection({
   return (
     <section
       id="in-context"
-      className="relative overflow-x-clip border-t border-[#E4E7EC] dark:border-neutral-800/90 bg-[#F8F9FA] dark:bg-[#090909] py-16 lg:py-24 transition-colors"
+      className="relative overflow-x-clip bg-transparent py-16 lg:py-24 transition-colors"
     >
+      {/* Whisper-soft feathered radial atmosphere centered behind the bento showcase */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_50%_at_50%_50%,rgba(37,99,235,0.035),transparent_72%)] dark:bg-[radial-gradient(ellipse_65%_50%_at_50%_50%,rgba(59,130,246,0.045),transparent_72%)]"
+      />
       {/* Opposing floating scroll-parallax studio decals on wide viewports */}
       {sparkle && (
         <ParallaxSticker
@@ -75,17 +80,15 @@ export function ShowcaseSection({
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <RevealMoment className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl">
+          <div className="max-w-xl">
             <p className="text-sm font-medium text-[#2563EB] dark:text-[#60A5FA] mb-2">
               In Context
             </p>
             <h2 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] dark:text-white sm:text-4xl text-balance">
-              Built for production dashboards and personal sites
+              Made for real interfaces.
             </h2>
-            <p className="mt-2.5 text-base text-[#475569] dark:text-neutral-400">
-              Toggle stickers off and on to see how restrained die-cut accents
-              sharpen hierarchy without adding visual clutter. Click any mounted
-              sticker to grab its code.
+            <p className="mt-2 text-base text-[#475569] dark:text-neutral-400">
+              Toggle stickers on or off. Click any sticker to copy.
             </p>
           </div>
 
@@ -100,7 +103,7 @@ export function ShowcaseSection({
                   className="h-4 w-4 text-[#475569] dark:text-neutral-400"
                   aria-hidden="true"
                 />
-                <span>Hide Stickers (Before)</span>
+                <span>Hide Stickers</span>
               </>
             ) : (
               <>
@@ -108,7 +111,7 @@ export function ShowcaseSection({
                   className="h-4 w-4 text-[#2563EB] dark:text-[#60A5FA]"
                   aria-hidden="true"
                 />
-                <span>Show Stickers (After)</span>
+                <span>Show Stickers</span>
               </>
             )}
           </button>

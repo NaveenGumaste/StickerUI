@@ -158,8 +158,8 @@ export function CatalogSection({
       id="catalog"
       className={`${
         isPage
-          ? 'bg-white dark:bg-[#090909] pt-8 pb-16 lg:pt-10 lg:pb-20'
-          : 'border-t border-[#E4E7EC] dark:border-neutral-800/90 bg-white dark:bg-[#0C0C0C] py-16 lg:py-20'
+          ? 'bg-transparent pt-8 pb-16 lg:pt-10 lg:pb-20'
+          : 'bg-transparent py-16 lg:py-20'
       } transition-colors`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

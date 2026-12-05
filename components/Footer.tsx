@@ -1,18 +1,19 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import Link from 'next/link';
+import { motion, useInView } from 'motion/react';
 import { Moon, Sun } from 'lucide-react';
 import { STICKER_CATALOG } from '@/lib/stickers/catalog';
 import {
   getDefaultConfig,
   type StickerDefinition,
 } from '@/lib/stickers/types';
+import { useHydratedReducedMotion } from './MotionPrimitives';
 import { StickerRenderer } from './StickerRenderer';
 import type { ThemeMode } from './StudioProvider';
 
 interface FooterProps {
-  totalCount: number;
   theme: ThemeMode;
   onSetTheme: (next: ThemeMode) => void;
   onOpenSavedPack: () => void;
@@ -20,7 +21,6 @@ interface FooterProps {
 }
 
 export function Footer({
-  totalCount,
   theme,
   onSetTheme,
   onOpenSavedPack,
@@ -28,10 +28,19 @@ export function Footer({
 }: FooterProps) {
   const crafted = STICKER_CATALOG.find((s) => s.id === 'handcrafted-badge');
   const moon = STICKER_CATALOG.find((s) => s.id === 'night-mode-moon');
+  const wordmarkRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = useHydratedReducedMotion();
+  const isWordmarkInView = useInView(wordmarkRef, {
+    once: false,
+    amount: 0.12,
+  });
+
+  const wordmarkRestingState = { y: '17%', opacity: 0.5 };
+  const wordmarkHiddenState = { y: '105%', opacity: 0 };
 
   return (
-    <footer className="border-t border-[#E4E7EC] dark:border-neutral-800/90 bg-white dark:bg-[#0D0D0D] transition-colors">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <footer className="relative bg-gradient-to-b from-transparent via-white/70 to-white dark:via-[#0D0D0D]/75 dark:to-[#0D0D0D] transition-colors">
+      <div className="mx-auto max-w-7xl px-4 pt-20 pb-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Column 1: Brand & Interactive Mini Decals */}
           <div className="md:col-span-5">
@@ -41,10 +50,8 @@ export function Footer({
             >
               StickerUI
             </Link>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#475569] dark:text-neutral-400">
-              A studio foundry of {totalCount} animated die-cut vector stickers
-              built for real interfaces. Zero runtime dependencies, instant
-              React TSX, Pure SVG, and HTML/CSS copy-paste.
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#475569] dark:text-neutral-400">
+              Tactile vector stickers for React, SVG, and CSS. Zero dependencies.
             </p>
 
             {/* Tasteful clickable studio stickers */}
@@ -78,7 +85,7 @@ export function Footer({
                 </button>
               )}
               <span className="text-xs text-[#64748B] dark:text-neutral-500">
-                Click any sticker on this site to copy its code.
+                Click any sticker to copy.
               </span>
             </div>
           </div>
@@ -111,6 +118,14 @@ export function Footer({
                   className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
                 >
                   Export Formats
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/#faq"
+                  className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
+                >
+                  FAQ
                 </Link>
               </li>
               <li>
@@ -173,7 +188,7 @@ export function Footer({
               Appearance
             </h3>
             <p className="mt-3 text-xs leading-relaxed text-[#64748B] dark:text-neutral-400">
-              Switch between studio paper light and obsidian dark mode.
+              Light or dark theme.
             </p>
             <div
               role="group"
@@ -208,13 +223,40 @@ export function Footer({
           </div>
         </div>
 
-        {/* Bottom Quiet Copyright Bar */}
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-[#E4E7EC] dark:border-neutral-800/90 pt-6 text-xs text-[#64748B] dark:text-neutral-500 sm:flex-row sm:items-center">
-          <p className="tabular-nums">
-            © 2026 StickerUI · {totalCount} animated die-cut vector stickers
-          </p>
-          <p className="font-mono">MIT License · Zero tracking · Local-first</p>
+        {/* Bottom Quiet Copyright Bar with feathered hairline divider */}
+        <div className="mt-12 pt-6">
+          <div
+            aria-hidden="true"
+            className="mb-6 h-px w-full bg-gradient-to-r from-transparent via-[#E4E7EC] to-transparent dark:via-neutral-800/90"
+          />
+          <div className="flex flex-col items-start justify-between gap-3 text-xs text-[#64748B] dark:text-neutral-500 sm:flex-row sm:items-center">
+            <p>© 2026 StickerUI</p>
+            <p className="font-mono">MIT License · Open source</p>
+          </div>
         </div>
+      </div>
+
+      {/* Rising monumental brand wordmark anchored to the bottom edge */}
+      <div
+        ref={wordmarkRef}
+        aria-hidden="true"
+        className="pointer-events-none relative flex w-full select-none justify-center overflow-hidden pt-2 sm:pt-4"
+      >
+        <motion.span
+          initial={prefersReduced ? wordmarkRestingState : wordmarkHiddenState}
+          animate={
+            prefersReduced || isWordmarkInView
+              ? wordmarkRestingState
+              : wordmarkHiddenState
+          }
+          transition={{
+            duration: 0.85,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+          className="block whitespace-nowrap font-display text-[clamp(3.5rem,18vw,16.25rem)] font-bold leading-[0.82] tracking-[-0.045em] text-[#0F172A] dark:text-white will-change-transform"
+        >
+          StickerUI
+        </motion.span>
       </div>
     </footer>
   );

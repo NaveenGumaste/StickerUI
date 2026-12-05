@@ -22,6 +22,27 @@ interface ReleaseEntry {
 
 const RELEASES: ReleaseEntry[] = [
   {
+    version: 'v1.4',
+    date: 'December 2026',
+    title: 'StickerUI Rebrand, Dedicated Stickerbook, FAQ & SEO Suite',
+    summary:
+      'Renamed the project to StickerUI, separated the full 45-sticker catalog onto its own /stickerbook route with instant keyword and #tag filtering, and shipped the landing FAQ along with full SEO, AEO, favicons, and per-route embed cards.',
+    stickerId: 'open-source-heart',
+    highlights: [
+      'Rebranded the entire interface, exported React pack headers, and localStorage keys (with automatic legacy migration) to StickerUI, complete with a new geometric S monogram.',
+      'Dedicated /stickerbook route with a streamlined single-row command bar (/ and ⌘K search, #tag autocomplete, Filter/Display/Sort popovers, and live URL query-param syncing).',
+      'Added an accessible Frequently Asked Questions section on the home page covering MIT licensing, customization controls, and zero-dependency integration, backed by matching FAQPage JSON-LD.',
+      'Upgraded landing motion with opposing dual-track scroll parallax strips, specular hover spotlights, and SSR-safe prefers-reduced-motion handling.',
+      'Added complete SEO & AEO support: canonical URLs, sitemap.xml, robots.txt, /llms.txt, Schema.org JSON-LD, dedicated 1200×630 Open Graph embed cards per route, and multi-size favicons/manifest icons.',
+    ],
+    featuredIds: [
+      'open-source-heart',
+      'command-key',
+      'sparkle-cluster',
+      'verified-seal',
+    ],
+  },
+  {
     version: 'v1.3',
     date: 'December 2026',
     title: 'Dark Mode, Studio Physics & Flagship Landing Pack',
@@ -96,8 +117,8 @@ export function ChangelogView() {
   return (
     <div className="relative overflow-x-clip">
       {/* Page Hero Header */}
-      <section className="relative border-b border-slate-200/80 dark:border-neutral-800/90 bg-[#F8F9FA] dark:bg-[#090909] bg-architectural-grid-adaptive">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-14 md:pt-16 md:pb-18">
+      <section className="relative bg-transparent">
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 md:pt-16 md:pb-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
             <div className="max-w-2xl">
               <div className="mb-6 flex items-center gap-4 text-sm font-medium">
@@ -124,7 +145,7 @@ export function ChangelogView() {
               </div>
 
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#2563EB] dark:text-[#60A5FA] mb-3">
-                Release History · 4 Releases · {STICKER_CATALOG.length} Specimens
+                Release History · {RELEASES.length} Releases · {STICKER_CATALOG.length} Specimens
               </p>
 
               <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-neutral-50 leading-[1.08]">

@@ -223,7 +223,6 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         <main className="flex-1">{children}</main>
 
         <Footer
-          totalCount={STICKER_CATALOG.length}
           theme={theme}
           onSetTheme={setTheme}
           onOpenSavedPack={() => setIsPackOpen(true)}

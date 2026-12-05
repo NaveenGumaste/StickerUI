@@ -30,8 +30,13 @@ export function Navbar({
     }`;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E4E7EC] dark:border-neutral-800/90 bg-[#F8F9FA]/90 dark:bg-[#090909]/85 backdrop-blur-md transition-colors">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 transition-colors">
+      {/* Feathered top mist — blends seamlessly downward with zero hard bottom line */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#F8F9FA]/95 via-[#F8F9FA]/72 to-transparent dark:from-[#090909]/95 dark:via-[#090909]/72 dark:to-transparent backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_58%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_58%,transparent_100%)]"
+      />
+      <div className="relative z-10 mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single-element brand wordmark */}
         <Link
           href="/"

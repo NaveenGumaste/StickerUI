@@ -32,22 +32,22 @@ export function AboutSection({ stickers, onSelectSticker }: AboutSectionProps) {
   const principles = [
     {
       index: '01.',
-      title: 'Parametric Vector Craft',
-      body: 'Every sticker is engineered from a 6-stop studio tonal ramp, layered bevel shading, and exact silhouette clipping masks for Matte, Glossy Vinyl, and Prism Foil finishes.',
+      title: 'Custom Finishes',
+      body: 'Switch between Matte, Glossy Vinyl, and Prism Foil with any accent color.',
       sticker: palette,
       baseRotate: -6,
     },
     {
       index: '02.',
-      title: 'Zero Runtime Weight',
-      body: 'Exported React TSX, Pure SVG, and HTML/CSS snippets contain pure scoped SVG geometry and CSS keyframes—no Lottie players, canvas runtimes, or third-party packages.',
+      title: 'Zero Dependencies',
+      body: 'Pure SVG and CSS snippets. No Lottie players, libraries, or extra weight.',
       sticker: zeroDeps,
       baseRotate: 6,
     },
     {
       index: '03.',
-      title: 'Accessible 60 FPS Motion',
-      body: 'Every motion curve runs strictly on compositor transforms and opacity with automatic prefers-reduced-motion guards baked into every single copied snippet.',
+      title: 'Smooth & Accessible',
+      body: 'Lightweight 60 fps motion with reduced-motion support baked into every snippet.',
       sticker: fpsDial,
       baseRotate: -4,
     },
@@ -56,7 +56,7 @@ export function AboutSection({ stickers, onSelectSticker }: AboutSectionProps) {
   return (
     <section
       id="about"
-      className="relative overflow-x-clip border-t border-[#E4E7EC] dark:border-neutral-800/90 bg-white dark:bg-[#0C0C0C] py-16 lg:py-24 transition-colors"
+      className="relative overflow-x-clip bg-gradient-to-b from-transparent via-white/80 to-transparent dark:via-white/[0.025] dark:to-transparent py-16 lg:py-24 transition-colors"
     >
       {/* Opposing scroll-parallax studio decals on wide screens */}
       {crafted && (
@@ -83,36 +83,33 @@ export function AboutSection({ stickers, onSelectSticker }: AboutSectionProps) {
       )}
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
           <RevealMoment className="lg:col-span-7">
             <p className="text-sm font-medium text-[#2563EB] dark:text-[#60A5FA]">
-              About StickerUI
+              Why StickerUI
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0F172A] dark:text-white sm:text-4xl text-balance">
-              Small tactile details make software feel cared for.
+              Small details make software feel cared for.
             </h2>
           </RevealMoment>
 
           <RevealMoment delay={0.08} className="lg:col-span-5">
             <p className="text-base leading-relaxed text-[#475569] dark:text-neutral-400">
-              Most interfaces stop at utilitarian line icons. StickerUI bridges the
-              gap between disciplined minimal chrome and playful print
-              craft—giving makers studio-grade vector decals they can paste in
-              seconds.
+              Go beyond flat icons. Drop tactile motion into your UI in seconds.
             </p>
             <div className="mt-4 flex items-center gap-5 text-sm font-medium">
               <Link
                 href="/changelog"
                 className="inline-flex items-center gap-1.5 text-[#2563EB] dark:text-[#60A5FA] hover:underline underline-offset-4"
               >
-                <span>Read the Changelog</span>
+                <span>Changelog</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/privacy"
                 className="text-[#475569] dark:text-neutral-400 hover:text-[#0F172A] dark:hover:text-white transition-colors"
               >
-                Privacy &amp; Local Storage
+                Privacy
               </Link>
             </div>
           </RevealMoment>

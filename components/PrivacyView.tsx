@@ -87,8 +87,8 @@ export function PrivacyView() {
   return (
     <div className="relative overflow-x-clip">
       {/* Header Section */}
-      <section className="relative border-b border-slate-200/80 dark:border-neutral-800/90 bg-[#F8F9FA] dark:bg-[#090909] bg-architectural-grid-adaptive">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-14 md:pt-16 md:pb-18">
+      <section className="relative bg-transparent">
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 md:pt-16 md:pb-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
             <div className="max-w-2xl">
               <div className="mb-6 flex items-center gap-4 text-sm font-medium">

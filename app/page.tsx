@@ -1,5 +1,6 @@
 import { StickerUIApp } from '@/components/StickerUIApp';
 import { JsonLd } from '@/components/JsonLd';
+import { FAQ_ITEMS } from '@/lib/faq-data';
 import {
   absoluteUrl,
   ROOT_DESCRIPTION,
@@ -41,6 +42,20 @@ export default function HomePage() {
         publisher: {
           '@id': `${homeUrl}/#org`,
         },
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${homeUrl}/#faq`,
+        url: `${homeUrl}/#faq`,
+        inLanguage: SITE_LANGUAGE,
+        mainEntity: FAQ_ITEMS.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer,
+          },
+        })),
       },
     ],
   };
