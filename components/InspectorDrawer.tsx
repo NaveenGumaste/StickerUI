@@ -1,0 +1,717 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  Bookmark,
+  Check,
+  Copy,
+  Download,
+  Pause,
+  Play,
+  RotateCcw,
+  X,
+} from 'lucide-react';
+import {
+  CURATED_SWATCHES,
+  FINISH_LABELS,
+  getDefaultConfig,
+  isValidHex,
+  type ExportFormat,
+  type PreviewSurface,
+  type ShadowStyle,
+  type StickerConfig,
+  type StickerDefinition,
+  type StickerFinish,
+} from '@/lib/stickers/types';
+import {
+  generateHtmlCss,
+  generatePureSvg,
+  generateReactTsx,
+  getByteSizeLabel,
+} from '@/lib/stickers/code-generator';
+import { StickerRenderer } from './StickerRenderer';
+
+interface InspectorDrawerProps {
+  sticker: StickerDefinition | null;
+  config: StickerConfig | null;
+  isSaved: boolean;
+  onClose: () => void;
+  onChangeConfig: (next: StickerConfig) => void;
+  onToggleSave: (id: string) => void;
+}
+
+const SIZE_PRESETS = [48, 64, 96, 128] as const;
+
+export function InspectorDrawer({
+  sticker,
+  config,
+  isSaved,
+  onClose,
+  onChangeConfig,
+  onToggleSave,
+}: InspectorDrawerProps) {
+  const [surface, setSurface] = useState<PreviewSurface>('grid');
+  const [format, setFormat] = useState<ExportFormat>('react');
+  const [hexDraft, setHexDraft] = useState<{
+    stickerId: string;
+    value: string;
+  } | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const stickerId = sticker?.id ?? null;
+  const accentFromConfig = config?.accentColor ?? '#2563EB';
+  const activeCopyKey = `${stickerId ?? ''}:${format}:${accentFromConfig}:${config?.finish ?? ''}:${config?.size ?? ''}:${config?.speed ?? ''}:${config?.trigger ?? ''}:${config?.showDieCut ?? ''}:${config?.shadowStyle ?? ''}`;
+  const copied = copiedKey === activeCopyKey;
+
+  const hexInput =
+    hexDraft && hexDraft.stickerId === stickerId
+      ? hexDraft.value
+      : accentFromConfig.toUpperCase();
+  const hexError =
+    hexDraft && hexDraft.stickerId === stickerId && !isValidHex(hexDraft.value)
+      ? 'Enter a 6-digit hex color (e.g. #2563EB)'
+      : null;
+
+  useEffect(() => {
+    if (!stickerId) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [stickerId, onClose]);
+
+  const generatedCode = useMemo(() => {
+    if (!sticker || !config) return '';
+    if (format === 'react') return generateReactTsx(sticker, config);
+    if (format === 'svg') return generatePureSvg(sticker, config);
+    return generateHtmlCss(sticker, config);
+  }, [sticker, config, format]);
+
+  const byteSize = useMemo(
+    () => (generatedCode ? getByteSizeLabel(generatedCode) : '0 B'),
+    [generatedCode]
+  );
+
+  const handleCopyCode = async () => {
+    if (!generatedCode) return;
+    const keySnapshot = activeCopyKey;
+    try {
+      await navigator.clipboard.writeText(generatedCode);
+      setCopiedKey(keySnapshot);
+      window.setTimeout(() => {
+        setCopiedKey((prev) => (prev === keySnapshot ? null : prev));
+      }, 1800);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = generatedCode;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      setCopiedKey(keySnapshot);
+      window.setTimeout(() => {
+        setCopiedKey((prev) => (prev === keySnapshot ? null : prev));
+      }, 1800);
+    }
+  };
+
+  const handleDownloadSvg = () => {
+    if (!sticker || !config) return;
+    const svgCode = generatePureSvg(sticker, config);
+    const blob = new Blob([svgCode], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${sticker.id}.svg`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleHexChange = (raw: string) => {
+    if (!stickerId) return;
+    const normalized = (raw.startsWith('#') ? raw : `#${raw}`).toUpperCase();
+    if (isValidHex(normalized)) {
+      setHexDraft(null);
+      if (config) {
+        onChangeConfig({ ...config, accentColor: normalized });
+      }
+    } else {
+      setHexDraft({ stickerId, value: normalized });
+    }
+  };
+
+  const stageBgClass =
+    surface === 'dark'
+      ? 'bg-[#1B1B1B] border-neutral-800'
+      : surface === 'grid'
+        ? 'bg-architectural-grid-adaptive border-[#E4E7EC] dark:border-neutral-800'
+        : 'bg-white border-[#E4E7EC] dark:border-neutral-800';
+
+  const segGroupClass =
+    'grid gap-1 rounded-lg border border-[#E2E8F0] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#0D0D0D] p-1';
+  const segBtnClass = (active: boolean) =>
+    `rounded-md py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+      active
+        ? 'bg-white dark:bg-[#262626] text-[#0F172A] dark:text-white shadow-2xs'
+        : 'text-[#64748B] dark:text-neutral-400 hover:text-[#0F172A] dark:hover:text-white'
+    }`;
+
+  return (
+    <AnimatePresence>
+      {sticker && config && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="inspector-title"
+        >
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-[#0F172A]/55 dark:bg-black/75 backdrop-blur-[2px]"
+          />
+
+          {/* Slide-over Panel */}
+          <motion.aside
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 flex h-full w-full max-w-2xl flex-col bg-white dark:bg-[#121212] shadow-2xl border-l border-[#E4E7EC] dark:border-neutral-800"
+          >
+            {/* Header */}
+            <div className="flex items-start justify-between gap-4 border-b border-[#E4E7EC] dark:border-neutral-800 px-6 py-4">
+              <div className="min-w-0">
+                <h2
+                  id="inspector-title"
+                  className="font-display text-xl font-bold text-[#0F172A] dark:text-white truncate"
+                >
+                  {sticker.name}
+                </h2>
+                <p className="mt-0.5 text-xs text-[#64748B] dark:text-neutral-400">
+                  <span>{sticker.category}</span>
+                  <span aria-hidden="true"> · </span>
+                  <span>{FINISH_LABELS[config.finish]} Finish</span>
+                  <span aria-hidden="true"> · </span>
+                  <span>{sticker.motionLabel}</span>
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onToggleSave(sticker.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    isSaved
+                      ? 'border-[#2563EB] dark:border-[#3B82F6] bg-[#2563EB] dark:bg-[#3B82F6] text-white'
+                      : 'border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#1A1A1A] text-[#0F172A] dark:text-neutral-100 hover:bg-[#F8FAFC] dark:hover:bg-[#242424]'
+                  }`}
+                >
+                  <Bookmark
+                    className={`h-3.5 w-3.5 ${isSaved ? 'fill-current' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span>{isSaved ? 'Saved' : 'Save to Pack'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close inspector"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-neutral-800 text-[#475569] dark:text-neutral-300 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] hover:text-[#0F172A] dark:hover:text-white cursor-pointer"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {/* Scrollable Body */}
+            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+              {/* Surface Preview Toolbar & Stage */}
+              <div>
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#0F172A] dark:text-neutral-100">
+                    Live Surface Preview
+                  </span>
+                  <div
+                    role="group"
+                    aria-label="Preview surface"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#0D0D0D] p-1"
+                  >
+                    {(
+                      [
+                        { id: 'grid', label: 'Grid' },
+                        { id: 'light', label: 'Paper' },
+                        { id: 'dark', label: 'Dark' },
+                        { id: 'context', label: 'UI Card' },
+                      ] as const
+                    ).map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setSurface(s.id)}
+                        className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          surface === s.id
+                            ? 'bg-white dark:bg-[#262626] text-[#0F172A] dark:text-white shadow-2xs'
+                            : 'text-[#64748B] dark:text-neutral-400 hover:text-[#0F172A] dark:hover:text-white'
+                        }`}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Live Stage */}
+                <div
+                  className={`relative flex min-h-[220px] items-center justify-center rounded-xl border p-6 transition-colors ${stageBgClass}`}
+                >
+                  {surface === 'context' ? (
+                    <div className="w-full max-w-md rounded-xl border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#1B1B1B] p-5 shadow-xs">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <p className="text-xs font-medium text-[#64748B] dark:text-neutral-400">
+                            Production Release · v2.4
+                          </p>
+                          <p className="mt-1 font-display text-lg font-bold text-[#0F172A] dark:text-white">
+                            Workspace Analytics Synced
+                          </p>
+                          <p className="mt-1 text-xs leading-relaxed text-[#475569] dark:text-neutral-400">
+                            {sticker.useCase}
+                          </p>
+                        </div>
+                        <div className="shrink-0">
+                          <StickerRenderer
+                            sticker={sticker}
+                            config={{ ...config, size: Math.min(config.size, 84) }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <StickerRenderer sticker={sticker} config={config} />
+                  )}
+
+                  {/* Play / Pause Stage Control */}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChangeConfig({
+                        ...config,
+                        trigger: config.trigger === 'paused' ? 'loop' : 'paused',
+                      })
+                    }
+                    className={`absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      surface === 'dark'
+                        ? 'border-neutral-700 bg-[#121212]/90 text-neutral-200 hover:bg-[#222222]'
+                        : 'border-[#E2E8F0] dark:border-neutral-700 bg-white/95 dark:bg-[#121212]/95 text-[#0F172A] dark:text-neutral-100 hover:bg-[#F8FAFC] dark:hover:bg-[#222222]'
+                    }`}
+                  >
+                    {config.trigger === 'paused' ? (
+                      <>
+                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Resume</span>
+                      </>
+                    ) : (
+                      <>
+                        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Pause</span>
+                      </>
+                    )}
+                  </button>
+
+                  {config.trigger === 'hover' && (
+                    <span
+                      className={`absolute bottom-3 left-3 text-xs font-medium ${
+                        surface === 'dark'
+                          ? 'text-neutral-400'
+                          : 'text-[#64748B] dark:text-neutral-400'
+                      }`}
+                    >
+                      Hover over sticker to preview motion
+                    </span>
+                  )}
+                </div>
+
+                <p className="mt-2.5 text-xs leading-relaxed text-[#475569] dark:text-neutral-400">
+                  {sticker.description}
+                </p>
+              </div>
+
+              {/* Live Customization Controls */}
+              <div className="space-y-5 border-t border-[#E4E7EC] dark:border-neutral-800 pt-5">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-[#0F172A] dark:text-white">
+                    Customize Appearance &amp; Motion
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHexDraft(null);
+                      onChangeConfig(getDefaultConfig(sticker));
+                    }}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#475569] dark:text-neutral-400 hover:text-[#0F172A] dark:hover:text-white cursor-pointer"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Reset</span>
+                  </button>
+                </div>
+
+                {/* Size & Accent Color */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <label
+                        htmlFor="sticker-size-range"
+                        className="text-xs font-medium text-[#334155] dark:text-neutral-300"
+                      >
+                        Size
+                      </label>
+                      <span className="font-mono text-xs tabular-nums text-[#0F172A] dark:text-neutral-100">
+                        {config.size}px
+                      </span>
+                    </div>
+                    <input
+                      id="sticker-size-range"
+                      type="range"
+                      min={32}
+                      max={160}
+                      step={4}
+                      value={config.size}
+                      onChange={(e) =>
+                        onChangeConfig({
+                          ...config,
+                          size: Number(e.target.value),
+                        })
+                      }
+                      className="mt-2 w-full accent-[#2563EB] dark:accent-[#3B82F6] cursor-pointer"
+                    />
+                    <div className="mt-2 flex items-center gap-1.5">
+                      {SIZE_PRESETS.map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() =>
+                            onChangeConfig({ ...config, size: preset })
+                          }
+                          className={`rounded-md border px-2 py-1 font-mono text-xs tabular-nums transition-colors cursor-pointer ${
+                            config.size === preset
+                              ? 'border-[#2563EB] dark:border-[#3B82F6] bg-[#2563EB]/10 dark:bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#60A5FA] font-medium'
+                              : 'border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#1A1A1A] text-[#475569] dark:text-neutral-300 hover:bg-[#F8FAFC] dark:hover:bg-[#242424]'
+                          }`}
+                        >
+                          {preset}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="sticker-hex-input"
+                      className="block text-xs font-medium text-[#334155] dark:text-neutral-300"
+                    >
+                      Accent Color
+                    </label>
+                    <div className="mt-2 flex items-center gap-2">
+                      {CURATED_SWATCHES.map((swatch) => {
+                        const selected =
+                          config.accentColor.toLowerCase() ===
+                          swatch.hex.toLowerCase();
+                        return (
+                          <button
+                            key={swatch.hex}
+                            type="button"
+                            title={swatch.name}
+                            aria-label={`Set accent color to ${swatch.name}`}
+                            onClick={() => {
+                              setHexDraft(null);
+                              onChangeConfig({
+                                ...config,
+                                accentColor: swatch.hex,
+                              });
+                            }}
+                            style={{ backgroundColor: swatch.hex }}
+                            className={`h-7 w-7 rounded-full border-2 transition-transform cursor-pointer ${
+                              selected
+                                ? 'scale-110 border-[#0F172A] dark:border-white ring-2 ring-[#2563EB]/40 dark:ring-[#3B82F6]/50'
+                                : 'border-white dark:border-neutral-800 shadow-xs hover:scale-105'
+                            }`}
+                          />
+                        );
+                      })}
+                    </div>
+
+                    <div className="mt-2.5 flex items-center gap-2">
+                      <input
+                        type="color"
+                        aria-label="Pick custom accent color"
+                        value={config.accentColor}
+                        onChange={(e) => handleHexChange(e.target.value)}
+                        className="h-8 w-9 shrink-0 rounded border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#1A1A1A] p-0.5 cursor-pointer"
+                      />
+                      <input
+                        id="sticker-hex-input"
+                        type="text"
+                        value={hexInput}
+                        onChange={(e) => handleHexChange(e.target.value)}
+                        maxLength={7}
+                        className="w-28 rounded-md border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#1A1A1A] px-2.5 py-1.5 font-mono text-xs text-[#0F172A] dark:text-neutral-100 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 dark:focus:ring-[#3B82F6]/25"
+                      />
+                    </div>
+                    {hexError && (
+                      <p className="mt-1 text-xs text-[#DC2626] dark:text-red-400">
+                        {hexError}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Physical Finish Selector */}
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-[#334155] dark:text-neutral-300">
+                      Physical Sticker Finish
+                    </span>
+                    <span className="text-[11px] text-[#64748B] dark:text-neutral-400">
+                      Default: {FINISH_LABELS[sticker.defaultFinish]}
+                    </span>
+                  </div>
+                  <div className={`mt-2 grid-cols-3 ${segGroupClass}`}>
+                    {(
+                      [
+                        { id: 'matte', label: 'Tactile Matte' },
+                        { id: 'glossy', label: 'Glossy Vinyl' },
+                        { id: 'foil', label: 'Prism Foil' },
+                      ] as { id: StickerFinish; label: string }[]
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() =>
+                          onChangeConfig({ ...config, finish: opt.id })
+                        }
+                        className={segBtnClass(config.finish === opt.id)}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Speed, Trigger, Die-Cut & Shadow */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <span className="block text-xs font-medium text-[#334155] dark:text-neutral-300">
+                      Animation Speed
+                    </span>
+                    <div className={`mt-2 grid-cols-3 ${segGroupClass}`}>
+                      {(
+                        [
+                          { val: 0.5, label: 'Slow' },
+                          { val: 1, label: 'Normal' },
+                          { val: 1.6, label: 'Snappy' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.val}
+                          type="button"
+                          onClick={() =>
+                            onChangeConfig({ ...config, speed: opt.val })
+                          }
+                          className={segBtnClass(config.speed === opt.val)}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <span className="block text-xs font-medium text-[#334155] dark:text-neutral-300">
+                      Motion Trigger
+                    </span>
+                    <div className={`mt-2 grid-cols-2 ${segGroupClass}`}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChangeConfig({ ...config, trigger: 'loop' })
+                        }
+                        className={segBtnClass(config.trigger === 'loop')}
+                      >
+                        Always Loop
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChangeConfig({ ...config, trigger: 'hover' })
+                        }
+                        className={segBtnClass(config.trigger === 'hover')}
+                      >
+                        Play on Hover
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <span className="block text-xs font-medium text-[#334155] dark:text-neutral-300">
+                      Die-Cut Contour
+                    </span>
+                    <div className={`mt-2 grid-cols-2 ${segGroupClass}`}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChangeConfig({ ...config, showDieCut: true })
+                        }
+                        className={segBtnClass(config.showDieCut)}
+                      >
+                        Die-Cut Border
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChangeConfig({ ...config, showDieCut: false })
+                        }
+                        className={segBtnClass(!config.showDieCut)}
+                      >
+                        No Outline
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <span className="block text-xs font-medium text-[#334155] dark:text-neutral-300">
+                      Surface Lift Shadow
+                    </span>
+                    <div className={`mt-2 grid-cols-3 ${segGroupClass}`}>
+                      {(
+                        [
+                          { id: 'crisp', label: 'Crisp' },
+                          { id: 'subtle', label: 'Subtle' },
+                          { id: 'flat', label: 'Flat' },
+                        ] as { id: ShadowStyle; label: string }[]
+                      ).map((sh) => (
+                        <button
+                          key={sh.id}
+                          type="button"
+                          onClick={() =>
+                            onChangeConfig({ ...config, shadowStyle: sh.id })
+                          }
+                          className={segBtnClass(config.shadowStyle === sh.id)}
+                        >
+                          {sh.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Multi-Format Code Output */}
+              <div className="border-t border-[#E4E7EC] dark:border-neutral-800 pt-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div
+                    role="tablist"
+                    aria-label="Code export format"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#0D0D0D] p-1"
+                  >
+                    {(
+                      [
+                        { id: 'react', label: 'React TSX' },
+                        { id: 'svg', label: 'Pure SVG' },
+                        { id: 'html-css', label: 'HTML + CSS' },
+                      ] as const
+                    ).map((tab) => (
+                      <button
+                        key={tab.id}
+                        role="tab"
+                        aria-selected={format === tab.id}
+                        type="button"
+                        onClick={() => {
+                          setFormat(tab.id);
+                          setCopiedKey(null);
+                        }}
+                        className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          format === tab.id
+                            ? 'bg-white dark:bg-[#262626] text-[#0F172A] dark:text-white shadow-2xs'
+                            : 'text-[#64748B] dark:text-neutral-400 hover:text-[#0F172A] dark:hover:text-white'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <span className="font-mono text-xs tabular-nums text-[#64748B] dark:text-neutral-400">
+                    {byteSize} · Zero deps
+                  </span>
+                </div>
+
+                {/* Code Block */}
+                <div className="mt-3 overflow-hidden rounded-xl border border-[#1E293B] dark:border-neutral-800 bg-[#0B0F17] dark:bg-[#0A0A0A]">
+                  <pre className="max-h-72 overflow-auto p-4 font-mono text-xs leading-relaxed text-slate-200 dark:text-neutral-200">
+                    <code>{generatedCode}</code>
+                  </pre>
+                </div>
+              </div>
+            </div>
+
+            {/* Sticky Bottom Action Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E7EC] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#0D0D0D] px-6 py-4">
+              <button
+                type="button"
+                onClick={handleDownloadSvg}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#1A1A1A] px-4 py-2.5 text-sm font-medium text-[#0F172A] dark:text-neutral-100 hover:bg-[#F1F5F9] dark:hover:bg-[#242424] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Download
+                  className="h-4 w-4 text-[#475569] dark:text-neutral-400"
+                  aria-hidden="true"
+                />
+                <span>Download .svg</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyCode}
+                className={`inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold shadow-xs active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  copied
+                    ? 'bg-[#059669] hover:bg-[#047857] text-white'
+                    : 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200'
+                }`}
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    <span>Copied to Clipboard</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                    <span>
+                      Copy{' '}
+                      {format === 'react'
+                        ? 'React TSX'
+                        : format === 'svg'
+                          ? 'Pure SVG'
+                          : 'HTML + CSS'}
+                    </span>
+                  </>
+                )}
+              </button>
+            </div>
+          </motion.aside>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}

@@ -1,0 +1,380 @@
+'use client';
+
+import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Eye, EyeOff } from 'lucide-react';
+import {
+  getDefaultConfig,
+  type StickerDefinition,
+} from '@/lib/stickers/types';
+import { StickerRenderer } from './StickerRenderer';
+import {
+  ParallaxLayer,
+  ParallaxSticker,
+  PointerSpotlightCard,
+  RevealMoment,
+} from './MotionPrimitives';
+
+interface ShowcaseSectionProps {
+  stickers: StickerDefinition[];
+  onSelectSticker: (sticker: StickerDefinition) => void;
+}
+
+const STICKER_POP = {
+  initial: { opacity: 0, scale: 0.68, rotate: -10 },
+  animate: { opacity: 1, scale: 1, rotate: 0 },
+  exit: { opacity: 0, scale: 0.72, rotate: 8 },
+  transition: { type: 'spring' as const, stiffness: 380, damping: 22 },
+};
+
+export function ShowcaseSection({
+  stickers,
+  onSelectSticker,
+}: ShowcaseSectionProps) {
+  const [showStickers, setShowStickers] = useState(true);
+
+  const byId = (id: string) => stickers.find((s) => s.id === id);
+
+  const verified = byId('verified-seal');
+  const trending = byId('trending-climb');
+  const liveSignal = byId('live-signal');
+  const shipped = byId('shipped-stamp');
+  const coffee = byId('coffee-cup');
+  const fresh = byId('fresh-release');
+  const sparkle = byId('sparkle-cluster');
+  const hotFlame = byId('hot-flame');
+
+  return (
+    <section
+      id="in-context"
+      className="relative overflow-x-clip border-t border-[#E4E7EC] dark:border-neutral-800/90 bg-[#F8F9FA] dark:bg-[#090909] py-16 lg:py-24 transition-colors"
+    >
+      {/* Opposing floating scroll-parallax studio decals on wide viewports */}
+      {sparkle && (
+        <ParallaxSticker
+          sticker={sparkle}
+          size={66}
+          offsetY={38}
+          baseRotate={12}
+          rotateRange={12}
+          onSelect={onSelectSticker}
+          className="hidden xl:block absolute right-8 top-14 z-10"
+        />
+      )}
+      {hotFlame && (
+        <ParallaxSticker
+          sticker={hotFlame}
+          size={60}
+          offsetY={-32}
+          baseRotate={-10}
+          rotateRange={10}
+          onSelect={onSelectSticker}
+          className="hidden xl:block absolute left-8 bottom-16 z-10"
+        />
+      )}
+
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <RevealMoment className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-sm font-medium text-[#2563EB] dark:text-[#60A5FA] mb-2">
+              In Context
+            </p>
+            <h2 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] dark:text-white sm:text-4xl text-balance">
+              Built for production dashboards and personal sites
+            </h2>
+            <p className="mt-2.5 text-base text-[#475569] dark:text-neutral-400">
+              Toggle stickers off and on to see how restrained die-cut accents
+              sharpen hierarchy without adding visual clutter. Click any mounted
+              sticker to grab its code.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowStickers((prev) => !prev)}
+            className="inline-flex items-center gap-2 self-start rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#141414] px-4 py-2.5 text-sm font-medium text-[#0F172A] dark:text-neutral-100 shadow-2xs hover:bg-[#F1F5F9] dark:hover:bg-[#1E1E1E] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer md:self-auto"
+          >
+            {showStickers ? (
+              <>
+                <EyeOff
+                  className="h-4 w-4 text-[#475569] dark:text-neutral-400"
+                  aria-hidden="true"
+                />
+                <span>Hide Stickers (Before)</span>
+              </>
+            ) : (
+              <>
+                <Eye
+                  className="h-4 w-4 text-[#2563EB] dark:text-[#60A5FA]"
+                  aria-hidden="true"
+                />
+                <span>Show Stickers (After)</span>
+              </>
+            )}
+          </button>
+        </RevealMoment>
+
+        {/* Asymmetric 12-col Bento Pair with subtle opposing scroll depth + pointer spotlight */}
+        <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
+          {/* Card 1: Professional SaaS Dashboard Panel */}
+          <ParallaxLayer offsetY={-14} className="lg:col-span-7 flex">
+            <RevealMoment delay={0.05} className="w-full">
+              <PointerSpotlightCard
+                spotlightTone="dark-surface"
+                className="h-full rounded-2xl border border-[#1E293B] dark:border-neutral-800 bg-[#0B0F17] dark:bg-[#141414] shadow-[0_18px_40px_rgba(15,23,42,0.12)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.65)]"
+              >
+                <div className="h-full flex flex-col justify-between p-6 sm:p-8 text-slate-100 dark:text-neutral-100">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-medium text-slate-400 dark:text-neutral-400">
+                        Professional Dashboard · Revenue &amp; Telemetry
+                      </p>
+                      <h3 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-white">
+                        Q4 Billing Infrastructure
+                      </h3>
+                    </div>
+
+                    <div className="h-[68px] flex items-center">
+                      <AnimatePresence mode="popLayout">
+                        {showStickers && liveSignal && (
+                          <motion.button
+                            key="live-signal"
+                            type="button"
+                            onClick={() => onSelectSticker(liveSignal)}
+                            title="Inspect Live Signal sticker"
+                            {...STICKER_POP}
+                            whileHover={{ scale: 1.1, rotate: -4 }}
+                            whileTap={{ scale: 0.94 }}
+                            className="-mt-1 cursor-pointer"
+                          >
+                            <StickerRenderer
+                              sticker={liveSignal}
+                              config={{
+                                ...getDefaultConfig(liveSignal),
+                                size: 68,
+                              }}
+                            />
+                          </motion.button>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </div>
+
+                  <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3 border-t border-slate-800 dark:border-neutral-800 pt-6">
+                    <div>
+                      <p className="text-xs text-slate-400 dark:text-neutral-400">
+                        Monthly Recurring
+                      </p>
+                      <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-white">
+                        $148,920
+                      </p>
+                      <p className="mt-1 text-xs text-emerald-400 tabular-nums">
+                        +18.4% vs last 30d
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-400 dark:text-neutral-400">
+                        API Availability
+                      </p>
+                      <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-white">
+                        99.98%
+                      </p>
+                      <p className="mt-1 text-xs text-slate-400 dark:text-neutral-400">
+                        Zero incidents
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-400 dark:text-neutral-400">
+                        Median Latency
+                      </p>
+                      <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-white">
+                        34 ms
+                      </p>
+                      <p className="mt-1 text-xs text-slate-400 dark:text-neutral-400">
+                        Global edge
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 dark:border-neutral-800 pt-5">
+                    <div className="flex items-center gap-3">
+                      <AnimatePresence mode="popLayout">
+                        {showStickers && verified && (
+                          <motion.button
+                            key="verified-seal"
+                            type="button"
+                            onClick={() => onSelectSticker(verified)}
+                            title="Inspect Verified Seal sticker"
+                            {...STICKER_POP}
+                            whileHover={{ scale: 1.1, rotate: 6 }}
+                            whileTap={{ scale: 0.94 }}
+                            className="cursor-pointer shrink-0"
+                          >
+                            <StickerRenderer
+                              sticker={verified}
+                              config={{
+                                ...getDefaultConfig(verified),
+                                size: 54,
+                              }}
+                            />
+                          </motion.button>
+                        )}
+                      </AnimatePresence>
+                      <div>
+                        <p className="text-sm font-semibold text-white">
+                          SOC 2 Type II Audited
+                        </p>
+                        <p className="text-xs text-slate-400 dark:text-neutral-400">
+                          Automated payouts verified across 42 regions
+                        </p>
+                      </div>
+                    </div>
+
+                    <AnimatePresence mode="popLayout">
+                      {showStickers && trending && (
+                        <motion.button
+                          key="trending-climb"
+                          type="button"
+                          onClick={() => onSelectSticker(trending)}
+                          title="Inspect Trending Climb sticker"
+                          {...STICKER_POP}
+                          whileHover={{ scale: 1.1, rotate: -6 }}
+                          whileTap={{ scale: 0.94 }}
+                          className="cursor-pointer shrink-0"
+                        >
+                          <StickerRenderer
+                            sticker={trending}
+                            config={{
+                              ...getDefaultConfig(trending),
+                              size: 60,
+                            }}
+                          />
+                        </motion.button>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
+              </PointerSpotlightCard>
+            </RevealMoment>
+          </ParallaxLayer>
+
+          {/* Card 2: Personal Project & Maker Launch Card */}
+          <ParallaxLayer offsetY={16} className="lg:col-span-5 flex">
+            <RevealMoment delay={0.12} className="w-full">
+              <PointerSpotlightCard className="h-full rounded-2xl border border-[#E4E7EC] dark:border-neutral-800 bg-white dark:bg-[#1B1B1B] shadow-[0_14px_34px_rgba(15,23,42,0.06)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.65)] transition-colors">
+                <div className="h-full flex flex-col justify-between p-6 sm:p-8">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-medium text-[#64748B] dark:text-neutral-400">
+                        Personal Site · Indie Release Note
+                      </p>
+                      <h3 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white">
+                        Miroslav&apos;s Design Notebook
+                      </h3>
+                    </div>
+
+                    <div className="h-[64px] flex items-center">
+                      <AnimatePresence mode="popLayout">
+                        {showStickers && fresh && (
+                          <motion.button
+                            key="fresh-release"
+                            type="button"
+                            onClick={() => onSelectSticker(fresh)}
+                            title="Inspect Fresh Release sticker"
+                            initial={{ opacity: 0, scale: 0.65, rotate: -6 }}
+                            animate={{ opacity: 1, scale: 1, rotate: 6 }}
+                            exit={{ opacity: 0, scale: 0.7, rotate: 16 }}
+                            transition={{
+                              type: 'spring',
+                              stiffness: 380,
+                              damping: 22,
+                            }}
+                            whileHover={{ scale: 1.12, rotate: 10 }}
+                            whileTap={{ scale: 0.94 }}
+                            className="-mt-2 -mr-1 cursor-pointer"
+                          >
+                            <StickerRenderer
+                              sticker={fresh}
+                              config={{
+                                ...getDefaultConfig(fresh),
+                                size: 64,
+                              }}
+                            />
+                          </motion.button>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </div>
+
+                  <p className="mt-5 text-sm leading-relaxed text-[#475569] dark:text-neutral-400">
+                    Just published my open-source typography scale calculator
+                    and three CSS layout essays. Built over two rainy weekends
+                    with zero runtime dependencies.
+                  </p>
+
+                  <div className="mt-6 flex items-center justify-between gap-4 border-t border-[#F1F5F9] dark:border-neutral-800 pt-5">
+                    <div className="flex items-center gap-3">
+                      <AnimatePresence mode="popLayout">
+                        {showStickers && coffee && (
+                          <motion.button
+                            key="coffee-cup"
+                            type="button"
+                            onClick={() => onSelectSticker(coffee)}
+                            title="Inspect Studio Coffee sticker"
+                            {...STICKER_POP}
+                            whileHover={{ scale: 1.1, rotate: -6 }}
+                            whileTap={{ scale: 0.94 }}
+                            className="cursor-pointer shrink-0"
+                          >
+                            <StickerRenderer
+                              sticker={coffee}
+                              config={{
+                                ...getDefaultConfig(coffee),
+                                size: 58,
+                              }}
+                            />
+                          </motion.button>
+                        )}
+                      </AnimatePresence>
+                      <div>
+                        <p className="text-sm font-semibold text-[#0F172A] dark:text-white">
+                          Edition 14 · December
+                        </p>
+                        <p className="text-xs text-[#64748B] dark:text-neutral-400">
+                          Open source · MIT License
+                        </p>
+                      </div>
+                    </div>
+
+                    <AnimatePresence mode="popLayout">
+                      {showStickers && shipped && (
+                        <motion.button
+                          key="shipped-stamp"
+                          type="button"
+                          onClick={() => onSelectSticker(shipped)}
+                          title="Inspect Shipped Stamp sticker"
+                          {...STICKER_POP}
+                          whileHover={{ scale: 1.1, rotate: 6 }}
+                          whileTap={{ scale: 0.94 }}
+                          className="cursor-pointer shrink-0"
+                        >
+                          <StickerRenderer
+                            sticker={shipped}
+                            config={{
+                              ...getDefaultConfig(shipped),
+                              size: 70,
+                            }}
+                          />
+                        </motion.button>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
+              </PointerSpotlightCard>
+            </RevealMoment>
+          </ParallaxLayer>
+        </div>
+      </div>
+    </section>
+  );
+}

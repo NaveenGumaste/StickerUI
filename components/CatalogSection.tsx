@@ -1,0 +1,417 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Bookmark,
+  Check,
+  Copy,
+  RotateCcw,
+  SlidersHorizontal,
+} from 'lucide-react';
+import {
+  FINISH_LABELS,
+  mergeWithDefaults,
+  type AnimationTrigger,
+  type StickerConfig,
+  type StickerDefinition,
+} from '@/lib/stickers/types';
+import {
+  generatePureSvg,
+  getByteSizeLabel,
+} from '@/lib/stickers/code-generator';
+import {
+  filterAndSortStickers,
+  findMatchedTag,
+  serializeFilterParams,
+  splitHighlightSegments,
+  type CatalogFilterState,
+} from '@/lib/stickers/search';
+import { StickerRenderer } from './StickerRenderer';
+import { RevealMoment } from './MotionPrimitives';
+import {
+  CatalogSearchFilter,
+  type GridSurface,
+} from './CatalogSearchFilter';
+
+const INITIAL_FILTER_STATE: CatalogFilterState = {
+  query: '',
+  category: 'All',
+  selectedTags: [],
+  finish: 'all',
+  onlySaved: false,
+  sortBy: 'featured',
+};
+
+interface CatalogSectionProps {
+  stickers: StickerDefinition[];
+  savedIds: string[];
+  customConfigs: Record<string, StickerConfig>;
+  onSelectSticker: (sticker: StickerDefinition) => void;
+  onToggleSave: (id: string) => void;
+  variant?: 'section' | 'page';
+  initialFilter?: Partial<CatalogFilterState>;
+  syncUrl?: boolean;
+}
+
+const EMPTY_STATE_TAGS = ['code', 'launch', 'design', 'security'];
+
+export function CatalogSection({
+  stickers,
+  savedIds,
+  customConfigs,
+  onSelectSticker,
+  onToggleSave,
+  variant = 'section',
+  initialFilter,
+  syncUrl = false,
+}: CatalogSectionProps) {
+  const isPage = variant === 'page';
+  const [filterState, setFilterState] = useState<CatalogFilterState>(() => ({
+    ...INITIAL_FILTER_STATE,
+    ...initialFilter,
+  }));
+  const [surface, setSurface] = useState<GridSurface>('auto');
+  const [globalTrigger, setGlobalTrigger] = useState<AnimationTrigger>('loop');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const serializedQuery = useMemo(
+    () => serializeFilterParams(filterState),
+    [filterState]
+  );
+
+  // Keep /stickerbook URL query parameters cleanly synced for sharing & reload persistence
+  useEffect(() => {
+    if (!syncUrl || typeof window === 'undefined') return;
+    const nextUrl = serializedQuery
+      ? `${window.location.pathname}?${serializedQuery}`
+      : window.location.pathname;
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }, [syncUrl, serializedQuery]);
+
+  const filteredStickers = useMemo(
+    () =>
+      filterAndSortStickers(stickers, filterState, savedIds, customConfigs),
+    [stickers, filterState, savedIds, customConfigs]
+  );
+
+  const handleChangeFilter = (patch: Partial<CatalogFilterState>) => {
+    setFilterState((prev) => ({ ...prev, ...patch }));
+  };
+
+  const handleToggleTag = (tag: string) => {
+    const normalized = tag.toLowerCase();
+    setFilterState((prev) => ({
+      ...prev,
+      selectedTags: prev.selectedTags.includes(normalized)
+        ? prev.selectedTags.filter((t) => t !== normalized)
+        : [...prev.selectedTags, normalized],
+    }));
+  };
+
+  const handleQuickCopySvg = async (
+    event: React.MouseEvent,
+    sticker: StickerDefinition
+  ) => {
+    event.stopPropagation();
+    const cfg = mergeWithDefaults(sticker, customConfigs[sticker.id]);
+    const svg = generatePureSvg(sticker, { ...cfg, trigger: globalTrigger });
+    try {
+      await navigator.clipboard.writeText(svg);
+      setCopiedId(sticker.id);
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === sticker.id ? null : prev));
+      }, 1800);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = svg;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      setCopiedId(sticker.id);
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === sticker.id ? null : prev));
+      }, 1800);
+    }
+  };
+
+  const resetFilters = () => {
+    setFilterState(INITIAL_FILTER_STATE);
+  };
+
+  const stageBgClass =
+    surface === 'dark'
+      ? 'bg-[#1B1B1B]'
+      : surface === 'light'
+        ? 'bg-[#F8FAFC]'
+        : surface === 'grid'
+          ? 'bg-architectural-grid-adaptive'
+          : 'bg-[#F8FAFC] dark:bg-[#1B1B1B]';
+
+  return (
+    <section
+      id="catalog"
+      className={`${
+        isPage
+          ? 'bg-white dark:bg-[#090909] pt-8 pb-16 lg:pt-10 lg:pb-20'
+          : 'border-t border-[#E4E7EC] dark:border-neutral-800/90 bg-white dark:bg-[#0C0C0C] py-16 lg:py-20'
+      } transition-colors`}
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Compact Page Header or Landing Section Header */}
+        {isPage ? (
+          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white sm:text-3xl">
+                Stickerbook
+              </h1>
+              <p className="mt-1 text-sm text-[#475569] dark:text-neutral-400">
+                Click any sticker to customize finishes and copy React, SVG, or
+                CSS code.
+              </p>
+            </div>
+            <p className="text-xs font-mono tabular-nums text-[#64748B] dark:text-neutral-500 whitespace-nowrap shrink-0">
+              {filteredStickers.length} of {stickers.length} specimens
+            </p>
+          </div>
+        ) : (
+          <RevealMoment className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <h2 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] dark:text-white sm:text-4xl">
+                Sticker Catalog
+              </h2>
+              <p className="mt-2 text-base text-[#475569] dark:text-neutral-400">
+                Every sticker renders layered vector geometry and exports with
+                zero runtime dependencies.
+              </p>
+            </div>
+            <p className="text-sm font-mono tabular-nums text-[#64748B] dark:text-neutral-400">
+              Showing {filteredStickers.length} of {stickers.length} stickers
+            </p>
+          </RevealMoment>
+        )}
+
+        {/* Robust Search, Autocomplete, Category, Tag & Finish Filter Bar */}
+        <CatalogSearchFilter
+          stickers={stickers}
+          savedIds={savedIds}
+          customConfigs={customConfigs}
+          filterState={filterState}
+          surface={surface}
+          globalTrigger={globalTrigger}
+          matchCount={filteredStickers.length}
+          onChangeFilter={handleChangeFilter}
+          onToggleTag={handleToggleTag}
+          onResetFilters={resetFilters}
+          onChangeSurface={setSurface}
+          onChangeTrigger={setGlobalTrigger}
+        />
+
+        {/* Sticker Grid or Empty State */}
+        {filteredStickers.length === 0 ? (
+          <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-[#E4E7EC] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#121212] px-6 py-16 text-center">
+            <p className="font-display text-lg font-semibold text-[#0F172A] dark:text-white">
+              No matching stickers found
+            </p>
+            <p className="mt-1.5 max-w-md text-sm text-[#64748B] dark:text-neutral-400">
+              {filterState.onlySaved && savedIds.length === 0
+                ? 'You have not bookmarked any stickers yet. Click the bookmark icon on any card to build your pack.'
+                : 'Try removing a tag or finish filter, adjusting your search keywords, or switching back to all categories.'}
+            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1D4ED8] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 active:scale-[0.98] transition-all cursor-pointer"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Reset Filters</span>
+              </button>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-1.5 text-xs text-[#64748B] dark:text-neutral-500">
+              <span>Or try a tag:</span>
+              {EMPTY_STATE_TAGS.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() =>
+                    setFilterState({
+                      ...INITIAL_FILTER_STATE,
+                      selectedTags: [tag],
+                    })
+                  }
+                  className="rounded-md border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#181818] px-2 py-0.5 font-medium text-[#334155] dark:text-neutral-300 hover:border-[#CBD5E1] dark:hover:border-neutral-700 hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer"
+                >
+                  #{tag}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredStickers.map((sticker) => {
+              const baseCfg = mergeWithDefaults(
+                sticker,
+                customConfigs[sticker.id]
+              );
+              const renderCfg: StickerConfig = {
+                ...baseCfg,
+                size: 86,
+                trigger: globalTrigger,
+              };
+              const isSaved = savedIds.includes(sticker.id);
+              const isCopied = copiedId === sticker.id;
+              const byteLabel = getByteSizeLabel(
+                generatePureSvg(sticker, baseCfg)
+              );
+
+              return (
+                <article
+                  key={sticker.id}
+                  onClick={() => onSelectSticker(sticker)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectSticker(sticker);
+                    }
+                  }}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`Customize and copy ${sticker.name} sticker`}
+                  className="group flex flex-col overflow-hidden rounded-xl border border-[#E4E7EC] dark:border-neutral-800 bg-white dark:bg-[#121212] transition-all duration-150 hover:border-[#CBD5E1] dark:hover:border-neutral-700 hover:shadow-[0_10px_28px_rgba(15,23,42,0.08)] dark:hover:shadow-[0_14px_34px_rgba(0,0,0,0.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6] cursor-pointer"
+                >
+                  {/* Visual Sticker Stage: Slightly lifted charcoal tile in dark mode */}
+                  <div
+                    className={`relative flex h-44 items-center justify-center border-b border-[#E4E7EC] dark:border-neutral-800/90 transition-colors ${stageBgClass}`}
+                  >
+                    <div className="transition-transform duration-200 ease-out group-hover:-translate-y-1.5 group-hover:scale-105">
+                      <StickerRenderer sticker={sticker} config={renderCfg} />
+                    </div>
+
+                    {/* Top-right Bookmark Toggle */}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleSave(sticker.id);
+                      }}
+                      aria-label={
+                        isSaved
+                          ? `Remove ${sticker.name} from Saved Pack`
+                          : `Save ${sticker.name} to Saved Pack`
+                      }
+                      className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+                        isSaved
+                          ? 'border-[#2563EB] dark:border-[#3B82F6] bg-[#2563EB] dark:bg-[#3B82F6] text-white'
+                          : surface === 'dark'
+                            ? 'border-neutral-700 bg-[#121212]/90 text-neutral-300 hover:border-neutral-500 hover:text-white'
+                            : 'border-[#E2E8F0] dark:border-neutral-700 bg-white/90 dark:bg-[#121212]/90 text-[#64748B] dark:text-neutral-300 hover:border-[#CBD5E1] dark:hover:border-neutral-500 hover:text-[#0F172A] dark:hover:text-white'
+                      }`}
+                    >
+                      <Bookmark
+                        className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+
+                  {/* Clean Metadata & Action Footer */}
+                  <div className="flex flex-1 flex-col justify-between p-4">
+                    <div>
+                      <h3 className="font-display text-base font-semibold text-[#0F172A] dark:text-neutral-100 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors">
+                        {splitHighlightSegments(
+                          sticker.name,
+                          filterState.query
+                        ).map((seg, idx) =>
+                          seg.match ? (
+                            <mark
+                              key={idx}
+                              className="rounded-xs bg-[#2563EB]/12 dark:bg-[#3B82F6]/25 px-0.5 text-[#1D4ED8] dark:text-[#93C5FD]"
+                            >
+                              {seg.text}
+                            </mark>
+                          ) : (
+                            <React.Fragment key={idx}>
+                              {seg.text}
+                            </React.Fragment>
+                          )
+                        )}
+                      </h3>
+                      <p className="mt-1 flex items-center gap-1.5 text-xs text-[#64748B] dark:text-neutral-400 tabular-nums">
+                        <span className="shrink-0">
+                          {FINISH_LABELS[baseCfg.finish]}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="truncate">{sticker.motionLabel}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono shrink-0">{byteLabel}</span>
+                      </p>
+                      {(() => {
+                        const matchedTag = findMatchedTag(
+                          sticker,
+                          filterState.query,
+                          filterState.selectedTags
+                        );
+                        if (!matchedTag) return null;
+                        return (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleToggleTag(matchedTag);
+                            }}
+                            title={`Filter by #${matchedTag}`}
+                            className="mt-1.5 inline-flex items-center font-mono text-[11px] font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline underline-offset-4 cursor-pointer"
+                          >
+                            #{matchedTag}
+                          </button>
+                        );
+                      })()}
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-[#F1F5F9] dark:border-neutral-800/80">
+                      <button
+                        type="button"
+                        onClick={(e) => handleQuickCopySvg(e, sticker)}
+                        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          isCopied
+                            ? 'bg-[#059669]/15 text-[#059669] dark:text-emerald-400'
+                            : 'bg-[#F1F5F9] dark:bg-[#1D1D1D] text-[#0F172A] dark:text-neutral-200 hover:bg-[#E2E8F0] dark:hover:bg-[#282828]'
+                        }`}
+                      >
+                        {isCopied ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Copied SVG</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Copy SVG</span>
+                          </>
+                        )}
+                      </button>
+
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap shrink-0">
+                        <SlidersHorizontal
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
+                        <span>Customize</span>
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

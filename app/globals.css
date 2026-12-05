@@ -1,0 +1,225 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-display: var(--font-display), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+.bg-architectural-grid {
+  background-color: #F4F6F9;
+  background-image:
+    radial-gradient(circle, rgba(15, 23, 42, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.dark .bg-architectural-grid-adaptive {
+  background-color: #0C0C0C;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.bg-architectural-grid-adaptive {
+  background-color: #F4F6F9;
+  background-image:
+    radial-gradient(circle, rgba(15, 23, 42, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.bg-architectural-grid-dark {
+  background-color: #1B1B1B;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Soft radial-masked hero backdrop grid (Linear / Supermemory restraint) */
+.bg-hero-grid-mask {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, black 25%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, black 25%, transparent 100%);
+}
+
+.dark .bg-hero-grid-mask {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.mask-edge-fade-x {
+  mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+}
+
+/* Shared GPU-composited keyframe primitives for live StickerUI stickers */
+@keyframes dc-float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(-1.5deg); }
+}
+
+@keyframes dc-stamp {
+  0%, 72%, 100% { transform: scale(1) rotate(-4deg); }
+  78% { transform: scale(1.09) rotate(-6deg); }
+  84% { transform: scale(0.95) rotate(-3deg); }
+  90% { transform: scale(1.02) rotate(-4.5deg); }
+}
+
+@keyframes dc-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes dc-tilt {
+  0%, 100% { transform: rotate(-4.5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes dc-ring-pulse {
+  0% { transform: scale(0.76); opacity: 0.9; }
+  70% { transform: scale(1.42); opacity: 0; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+
+@keyframes dc-draw-check {
+  0%, 15% { stroke-dashoffset: 48; }
+  45%, 85% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 48; }
+}
+
+@keyframes dc-bounce-climb {
+  0%, 100% { transform: translate(0px, 0px); }
+  45% { transform: translate(3px, -4px); }
+  65% { transform: translate(1px, -1px); }
+}
+
+@keyframes dc-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes dc-swing {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes dc-heartbeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.12); }
+  28% { transform: scale(0.98); }
+  42% { transform: scale(1.08); }
+  58% { transform: scale(1); }
+}
+
+@keyframes dc-flicker {
+  0%, 100% { transform: scaleY(1) scaleX(1) rotate(0deg); }
+  30% { transform: scaleY(1.08) scaleX(0.96) rotate(-2deg); }
+  65% { transform: scaleY(0.95) scaleX(1.04) rotate(2deg); }
+}
+
+@keyframes dc-bell {
+  0%, 55%, 100% { transform: rotate(0deg); }
+  62% { transform: rotate(13deg); }
+  70% { transform: rotate(-11deg); }
+  78% { transform: rotate(7deg); }
+  86% { transform: rotate(-4deg); }
+}
+
+@keyframes dc-twinkle {
+  0%, 100% { transform: scale(0.88) rotate(0deg); opacity: 0.76; }
+  50% { transform: scale(1.12) rotate(10deg); opacity: 1; }
+}
+
+@keyframes dc-steam {
+  0% { transform: translateY(3px); opacity: 0; }
+  40% { opacity: 0.9; }
+  100% { transform: translateY(-7px); opacity: 0; }
+}
+
+@keyframes dc-peel {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  50% { transform: translate(-2px, -2px) scale(1.07); }
+}
+
+@keyframes dc-confetti {
+  0%, 100% { transform: translate(0px, 0px) scale(0.9); opacity: 0.72; }
+  50% { transform: translate(4px, -5px) scale(1.12); opacity: 1; }
+}
+
+@keyframes dc-compass {
+  0%, 100% { transform: rotate(-20deg); }
+  45% { transform: rotate(26deg); }
+  72% { transform: rotate(9deg); }
+}
+
+@keyframes dc-plane {
+  0%, 100% { transform: translate(-2px, 2px) rotate(-3deg); }
+  50% { transform: translate(4px, -4px) rotate(4deg); }
+}
+
+@keyframes dc-hourglass {
+  0%, 74% { transform: rotate(0deg); }
+  92%, 100% { transform: rotate(180deg); }
+}
+
+@keyframes dc-gleam {
+  0%, 100% { opacity: 0.85; transform: translateX(-3.5px); }
+  50% { opacity: 1; transform: translateX(3.5px); }
+}
+
+@keyframes dc-click-ripple {
+  0% { transform: scale(0.5); opacity: 0.9; }
+  70% { transform: scale(1.55); opacity: 0; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+@keyframes dc-tuck {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(3.5px); }
+}
+
+@keyframes dc-sheen-sweep {
+  0%, 18% { transform: translateX(-115px); opacity: 0; }
+  28% { opacity: 0.9; }
+  58% { transform: translateX(135px); opacity: 0.85; }
+  66%, 100% { transform: translateX(145px); opacity: 0; }
+}
+
+@keyframes dc-foil-sweep {
+  0% { transform: translateX(-120px); opacity: 0.15; }
+  35% { opacity: 0.72; }
+  65% { transform: translateX(125px); opacity: 0.72; }
+  100% { transform: translateX(145px); opacity: 0.15; }
+}
+
+/* Hover-only trigger support for StickerUI stickers */
+.dc-trigger-hover .dc-anim {
+  animation-play-state: paused !important;
+}
+
+.dc-trigger-hover:hover .dc-anim,
+.dc-trigger-hover:focus-visible .dc-anim,
+.group:hover .dc-trigger-hover .dc-anim {
+  animation-play-state: running !important;
+}
+
+.dc-trigger-paused .dc-anim {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-anim {
+    animation: none !important;
+  }
+}
