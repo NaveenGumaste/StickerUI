@@ -22,11 +22,31 @@ interface ReleaseEntry {
 
 const RELEASES: ReleaseEntry[] = [
   {
+    version: 'v1.5',
+    date: 'December 2026',
+    title: 'Static Illustrated Collection, Mascots & View-Transition Theme Toggle',
+    summary:
+      'Expanded Stickerbook with a full collection of static illustrated vinyl die-cut stickers, two new browsing categories, one-click Animated/Static filtering, and a View Transitions API theme toggle.',
+    stickerId: 'cobalt-pup',
+    highlights: [
+      'Added a crisp collection of static illustrated die-cut stickers across Characters & Mascots, Food & Lifestyle, Developer & Code, Dashboard & Status, Celebration & Feedback, Editorial & Objects, and UI & Navigation.',
+      'Introduced one-click All / Animated / Static filtering in Stickerbook with synced ?motion= URL parameters and streamlined Inspector controls for static artwork.',
+      'Upgraded Light and Dark theme switching with the View Transitions API radial clip-path reveal.',
+      'Added scroll-velocity compression physics and a luminous rising gradient reveal to the footer wordmark.',
+    ],
+    featuredIds: [
+      'cobalt-pup',
+      'fresh-strawberry',
+      'matcha-cup',
+      'tokyo-stamp',
+    ],
+  },
+  {
     version: 'v1.4',
     date: 'December 2026',
     title: 'StickerUI Rebrand, Dedicated Stickerbook, FAQ & SEO Suite',
     summary:
-      'Renamed the project to StickerUI, separated the full 45-sticker catalog onto its own /stickerbook route with instant keyword and #tag filtering, and shipped the landing FAQ along with full SEO, AEO, favicons, and per-route embed cards.',
+      'Renamed the project to StickerUI, separated the full catalog onto its own /stickerbook route with instant keyword and #tag filtering, and shipped the landing FAQ along with full SEO, AEO, favicons, and per-route embed cards.',
     stickerId: 'open-source-heart',
     highlights: [
       'Rebranded the entire interface, exported React pack headers, and localStorage keys (with automatic legacy migration) to StickerUI, complete with a new geometric S monogram.',

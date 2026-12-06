@@ -23,11 +23,11 @@ const CARD_SPECS: Record<OgCardKey, OgCardSpec> = {
     eyebrow: 'StickerUI',
     headline: 'Animated vector stickers for modern interfaces.',
     description:
-      '45 crisp illustrated vinyl stickers with interactive peel effect and flat, glossy, or foil finishes. Copy zero-dependency code instantly.',
+      'Crisp illustrated animated and static vinyl stickers with interactive peel effect and flat, glossy, or foil finishes. Copy zero-dependency code instantly.',
     pills: ['React TSX', 'Pure SVG', 'HTML / CSS'],
     stickers: [
       {
-        label: '45 STICKERS',
+        label: 'ANIMATED + STATIC',
         bg: '#2563EB',
         fg: '#FFFFFF',
         rotate: '-4deg',
@@ -53,10 +53,10 @@ const CARD_SPECS: Record<OgCardKey, OgCardSpec> = {
   },
   stickerbook: {
     eyebrow: 'StickerUI / Stickerbook',
-    headline: '45 animated die-cut stickers, ready to copy.',
+    headline: 'Animated & static die-cut stickers, ready to copy.',
     description:
-      'Search by keyword or #tag, filter across 5 categories and 3 physical finishes, and export React TSX, Pure SVG, or HTML/CSS.',
-    pills: ['5 Categories', '3 Finishes', 'Live Inspector'],
+      'Search by keyword or #tag, filter across collections and physical finishes, and export React TSX, Pure SVG, or HTML/CSS.',
+    pills: ['Animated + Static', '3 Finishes', 'Live Inspector'],
     stickers: [
       {
         label: 'DASHBOARD & STATUS',

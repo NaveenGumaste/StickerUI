@@ -228,7 +228,7 @@ function StickerRendererBase({
       height={config.size}
       viewBox={sticker.viewBox}
       role="img"
-      aria-label={`${sticker.name} animated sticker`}
+      aria-label={`${sticker.name} ${sticker.isStatic ? 'die-cut' : 'animated'} sticker`}
       className={`inline-block overflow-visible select-none ${triggerClass} ${peelClass} ${className}`.trim()}
       style={{ filter: filter === 'none' ? undefined : filter }}
     >

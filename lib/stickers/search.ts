@@ -9,12 +9,14 @@ import {
 } from './types';
 
 export type CatalogSortOption = 'featured' | 'name-asc' | 'name-desc';
+export type CatalogMotionFilter = 'all' | 'animated' | 'static';
 
 export interface CatalogFilterState {
   query: string;
   category: StickerCategory | 'All';
   selectedTags: string[];
   finish: StickerFinish | 'all';
+  motion: CatalogMotionFilter;
   onlySaved: boolean;
   sortBy: CatalogSortOption;
 }
@@ -96,6 +98,13 @@ export function scoreStickerMatch(
       tokenScore = Math.max(tokenScore, 40);
     }
 
+    if (
+      (token === 'static' && sticker.isStatic) ||
+      (token === 'animated' && !sticker.isStatic)
+    ) {
+      tokenScore = Math.max(tokenScore, 65);
+    }
+
     if (useCaseLower.includes(token) || descLower.includes(token)) {
       tokenScore = Math.max(tokenScore, 25);
     }
@@ -123,6 +132,8 @@ export function filterAndSortStickers(
   stickers.forEach((sticker, index) => {
     if (state.onlySaved && !savedIds.includes(sticker.id)) return;
     if (state.category !== 'All' && sticker.category !== state.category) return;
+    if (state.motion === 'animated' && sticker.isStatic) return;
+    if (state.motion === 'static' && !sticker.isStatic) return;
 
     const effectiveFinish = mergeWithDefaults(
       sticker,
@@ -377,6 +388,7 @@ export function findMatchedTag(
 }
 
 const VALID_FINISHES: ReadonlySet<string> = new Set(['flat', 'glossy', 'foil']);
+const VALID_MOTIONS: ReadonlySet<string> = new Set(['animated', 'static']);
 const VALID_SORTS: ReadonlySet<string> = new Set([
   'featured',
   'name-asc',
@@ -417,6 +429,11 @@ export function parseFilterParams(
     patch.finish = finish as StickerFinish;
   }
 
+  const motion = params.get('motion');
+  if (motion && VALID_MOTIONS.has(motion)) {
+    patch.motion = motion as CatalogMotionFilter;
+  }
+
   const sort = params.get('sort');
   if (sort && VALID_SORTS.has(sort)) {
     patch.sortBy = sort as CatalogSortOption;
@@ -437,6 +454,7 @@ export function serializeFilterParams(state: CatalogFilterState): string {
     params.set('tags', state.selectedTags.join(','));
   }
   if (state.finish !== 'all') params.set('finish', state.finish);
+  if (state.motion !== 'all') params.set('motion', state.motion);
   if (state.sortBy !== 'featured') params.set('sort', state.sortBy);
   if (state.onlySaved) params.set('saved', '1');
   return params.toString();

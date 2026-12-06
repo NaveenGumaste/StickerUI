@@ -124,12 +124,12 @@ export function ShowcaseSection({
             <RevealMoment delay={0.05} className="w-full">
               <PointerSpotlightCard
                 spotlightTone="dark-surface"
-                className="h-full rounded-2xl border border-[#1E293B] dark:border-neutral-800 bg-[#0B0F17] dark:bg-[#141414] shadow-[0_18px_40px_rgba(15,23,42,0.12)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.65)]"
+                className="h-full rounded-2xl border border-neutral-800 bg-[#111111] dark:bg-[#141414] shadow-[0_18px_40px_rgba(0,0,0,0.16)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.65)]"
               >
-                <div className="h-full flex flex-col justify-between p-6 sm:p-8 text-slate-100 dark:text-neutral-100">
+                <div className="h-full flex flex-col justify-between p-6 sm:p-8 text-neutral-100">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <p className="text-xs font-medium text-slate-400 dark:text-neutral-400">
+                      <p className="text-xs font-medium text-neutral-400">
                         Dashboard · Billing
                       </p>
                       <h3 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-white">
@@ -163,9 +163,9 @@ export function ShowcaseSection({
                     </div>
                   </div>
 
-                  <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3 border-t border-slate-800 dark:border-neutral-800 pt-6">
+                  <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3 border-t border-neutral-800 pt-6">
                     <div>
-                      <p className="text-xs text-slate-400 dark:text-neutral-400">
+                      <p className="text-xs text-neutral-400">
                         Monthly Recurring
                       </p>
                       <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-white">
@@ -176,30 +176,30 @@ export function ShowcaseSection({
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-slate-400 dark:text-neutral-400">
+                      <p className="text-xs text-neutral-400">
                         API Availability
                       </p>
                       <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-white">
                         99.98%
                       </p>
-                      <p className="mt-1 text-xs text-slate-400 dark:text-neutral-400">
+                      <p className="mt-1 text-xs text-neutral-400">
                         Zero incidents
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-slate-400 dark:text-neutral-400">
+                      <p className="text-xs text-neutral-400">
                         Median Latency
                       </p>
                       <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-white">
                         34 ms
                       </p>
-                      <p className="mt-1 text-xs text-slate-400 dark:text-neutral-400">
+                      <p className="mt-1 text-xs text-neutral-400">
                         Global edge
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 dark:border-neutral-800 pt-5">
+                  <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-neutral-800 pt-5">
                     <div className="flex items-center gap-3">
                       <AnimatePresence mode="popLayout">
                         {showStickers && verified && (
@@ -227,7 +227,7 @@ export function ShowcaseSection({
                         <p className="text-sm font-semibold text-white">
                           SOC 2 Type II Audited
                         </p>
-                        <p className="text-xs text-slate-400 dark:text-neutral-400">
+                        <p className="text-xs text-neutral-400">
                           Payouts active across 42 regions
                         </p>
                       </div>

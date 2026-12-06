@@ -45,6 +45,7 @@ const INITIAL_FILTER_STATE: CatalogFilterState = {
   category: 'All',
   selectedTags: [],
   finish: 'all',
+  motion: 'all',
   onlySaved: false,
   sortBy: 'featured',
 };

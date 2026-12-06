@@ -1,12 +1,14 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowUpDown,
   Bookmark,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Hash,
   Layers,
   Monitor,
@@ -33,6 +35,7 @@ import {
   computeCategoryCounts,
   computeTagFacets,
   type CatalogFilterState,
+  type CatalogMotionFilter,
   type CatalogSortOption,
   type SearchSuggestion,
 } from '@/lib/stickers/search';
@@ -61,6 +64,12 @@ const FINISH_OPTIONS: { id: StickerFinish | 'all'; label: string }[] = [
   { id: 'flat', label: 'Flat' },
   { id: 'glossy', label: 'Glossy' },
   { id: 'foil', label: 'Foil' },
+];
+
+const MOTION_OPTIONS: { id: CatalogMotionFilter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'animated', label: 'Animated' },
+  { id: 'static', label: 'Static' },
 ];
 
 const SURFACE_OPTIONS: { id: GridSurface; label: string }[] = [
@@ -110,11 +119,55 @@ export function CatalogSearchFilter({
   const inputRef = useRef<HTMLInputElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<HTMLDivElement>(null);
+  const tabListRef = useRef<HTMLDivElement>(null);
 
   const [isInputFocused, setIsInputFocused] = useState(false);
   const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(-1);
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const [tagSearch, setTagSearch] = useState('');
+  const [tabScrollState, setTabScrollState] = useState({
+    canLeft: false,
+    canRight: false,
+  });
+
+  const updateTabScrollState = useCallback(() => {
+    const el = tabListRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    const canLeft = el.scrollLeft > 4;
+    const canRight = maxScroll - el.scrollLeft > 4;
+    setTabScrollState((prev) =>
+      prev.canLeft === canLeft && prev.canRight === canRight
+        ? prev
+        : { canLeft, canRight }
+    );
+  }, []);
+
+  useEffect(() => {
+    const el = tabListRef.current;
+    if (!el) return;
+    updateTabScrollState();
+    const observer = new ResizeObserver(updateTabScrollState);
+    observer.observe(el);
+    const handleWheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    };
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    window.addEventListener('resize', updateTabScrollState);
+    return () => {
+      observer.disconnect();
+      el.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('resize', updateTabScrollState);
+    };
+  }, [updateTabScrollState]);
+
+  const scrollTabsBy = useCallback((delta: number) => {
+    tabListRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
+  }, []);
 
   // Global "/" or Cmd/Ctrl+K shortcut to focus search & Escape to dismiss popovers
   useEffect(() => {
@@ -185,6 +238,7 @@ export function CatalogSearchFilter({
           category: 'All',
           selectedTags: [],
           finish: 'all',
+          motion: 'all',
           onlySaved: false,
           sortBy: 'featured',
         },
@@ -233,10 +287,11 @@ export function CatalogSearchFilter({
   // Whether Display settings differ from defaults
   const isCustomDisplay = surface !== 'auto' || globalTrigger !== 'hover';
 
-  // Total active filters across search, category, finish, tags, saved
+  // Total active filters across search, category, motion, finish, tags, saved
   const totalActiveFilterCount =
     (filterState.query.trim() ? 1 : 0) +
     (filterState.category !== 'All' ? 1 : 0) +
+    (filterState.motion !== 'all' ? 1 : 0) +
     popoverFilterCount;
 
   const activeSortLabel =
@@ -302,7 +357,7 @@ export function CatalogSearchFilter({
       {/* Row 1: Single Clean Command Bar — Spacious Search + 3 Compact Dropdowns */}
       <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
         {/* Search Input with Live Autocomplete */}
-        <div ref={searchBoxRef} className="relative flex-1 md:max-w-xl">
+        <div ref={searchBoxRef} className="relative flex-1 md:max-w-md lg:max-w-lg">
           <label htmlFor="sticker-search" className="sr-only">
             Search stickers by name, category, tag, or finish
           </label>
@@ -464,11 +519,37 @@ export function CatalogSearchFilter({
           </AnimatePresence>
         </div>
 
-        {/* Right Controls: Strictly 3 Clean Popover Buttons (Filters · Display · Sort) */}
+        {/* Right Controls: Motion Switcher + 3 Clean Popover Buttons (Filters · Display · Sort) */}
         <div
           ref={controlsRef}
           className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap"
         >
+          {/* Animated / Static Quick Switcher */}
+          <div
+            role="group"
+            aria-label="Filter by sticker style"
+            className="inline-flex h-10 items-center rounded-xl border border-[#E2E8F0] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#131313] p-1 shrink-0"
+          >
+            {MOTION_OPTIONS.map((opt) => {
+              const active = filterState.motion === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onChangeFilter({ motion: opt.id })}
+                  className={`h-full rounded-lg px-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-white dark:bg-[#262626] text-[#0F172A] dark:text-white shadow-2xs'
+                      : 'text-[#64748B] dark:text-neutral-400 hover:text-[#0F172A] dark:hover:text-white'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
           {/* 1. Filters Popover (Finish, Saved, Searchable Tags) */}
           <div className="relative">
             <button
@@ -658,7 +739,7 @@ export function CatalogSearchFilter({
                     <button
                       type="button"
                       onClick={() => setOpenMenu(null)}
-                      className="rounded-lg bg-[#0F172A] dark:bg-white px-3 py-1.5 text-xs font-medium text-white dark:text-neutral-950 hover:bg-[#1E293B] dark:hover:bg-neutral-200 transition-colors cursor-pointer"
+                      className="rounded-lg bg-[#111111] dark:bg-white px-3 py-1.5 text-xs font-medium text-white dark:text-neutral-950 hover:bg-[#262626] dark:hover:bg-neutral-200 transition-colors cursor-pointer"
                     >
                       Done
                     </button>
@@ -832,12 +913,14 @@ export function CatalogSearchFilter({
         </div>
       </div>
 
-      {/* Row 2: Minimal Linear-Style Hairline Category Underline Tabs */}
-      <div className="border-b border-[#E4E7EC] dark:border-neutral-800/90">
+      {/* Row 2: Scrollbar-Free Category Rail with Animated Edge Fades & Chevron Nudges */}
+      <div className="relative border-b border-[#E4E7EC] dark:border-neutral-800/90">
         <div
+          ref={tabListRef}
           role="tablist"
           aria-label="Sticker categories"
-          className="flex items-center gap-6 overflow-x-auto -mb-px"
+          onScroll={updateTabScrollState}
+          className="flex items-center gap-4 xl:gap-5 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mb-px"
         >
           {(['All', ...STICKER_CATEGORIES] as const).map((cat) => {
             const active = filterState.category === cat;
@@ -848,7 +931,14 @@ export function CatalogSearchFilter({
                 role="tab"
                 aria-selected={active}
                 type="button"
-                onClick={() => onChangeFilter({ category: cat })}
+                onClick={(e) => {
+                  onChangeFilter({ category: cat });
+                  e.currentTarget.scrollIntoView({
+                    behavior: 'smooth',
+                    inline: 'center',
+                    block: 'nearest',
+                  });
+                }}
                 className={`relative inline-flex items-center gap-1.5 pb-3 pt-1 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'text-[#0F172A] dark:text-white'
@@ -873,13 +963,61 @@ export function CatalogSearchFilter({
                       stiffness: 420,
                       damping: 32,
                     }}
-                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[#0F172A] dark:bg-white rounded-full"
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[#111111] dark:bg-white rounded-full"
                   />
                 )}
               </button>
             );
           })}
         </div>
+
+        {/* Left Animated Fade & Chevron Nudge */}
+        <AnimatePresence>
+          {tabScrollState.canLeft && (
+            <motion.div
+              initial={{ opacity: 0, x: -6 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -6 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center pb-2 pr-8 bg-gradient-to-r from-[#F8F9FA] via-[#F8F9FA]/95 to-transparent dark:from-[#090909] dark:via-[#090909]/95 dark:to-transparent"
+            >
+              <motion.button
+                type="button"
+                aria-label="Scroll categories left"
+                whileHover={{ scale: 1.06 }}
+                whileTap={{ scale: 0.92 }}
+                onClick={() => scrollTabsBy(-240)}
+                className="pointer-events-auto flex h-7 w-7 items-center justify-center rounded-full border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#161616] text-[#334155] dark:text-neutral-200 shadow-xs hover:border-[#CBD5E1] dark:hover:border-neutral-700 hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              </motion.button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Right Animated Fade & Chevron Nudge */}
+        <AnimatePresence>
+          {tabScrollState.canRight && (
+            <motion.div
+              initial={{ opacity: 0, x: 6 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 6 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="pointer-events-none absolute inset-y-0 right-0 z-10 flex items-center justify-end pb-2 pl-8 bg-gradient-to-l from-[#F8F9FA] via-[#F8F9FA]/95 to-transparent dark:from-[#090909] dark:via-[#090909]/95 dark:to-transparent"
+            >
+              <motion.button
+                type="button"
+                aria-label="Scroll categories right"
+                whileHover={{ scale: 1.06 }}
+                whileTap={{ scale: 0.92 }}
+                onClick={() => scrollTabsBy(240)}
+                className="pointer-events-auto flex h-7 w-7 items-center justify-center rounded-full border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#161616] text-[#334155] dark:text-neutral-200 shadow-xs hover:border-[#CBD5E1] dark:hover:border-neutral-700 hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer"
+              >
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </motion.button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Conditional Active Filter Strip (appears ONLY when filters are active) */}
@@ -922,6 +1060,21 @@ export function CatalogSearchFilter({
                 >
                   <span>{filterState.category}</span>
                   <X className="h-3 w-3 opacity-65" aria-hidden="true" />
+                </button>
+              )}
+
+              {filterState.motion !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => onChangeFilter({ motion: 'all' })}
+                  className="inline-flex items-center gap-1 rounded-md border border-[#2563EB]/35 dark:border-[#3B82F6]/45 bg-[#2563EB]/10 dark:bg-[#3B82F6]/15 px-2 py-0.5 font-medium text-[#1D4ED8] dark:text-[#60A5FA] cursor-pointer"
+                >
+                  <span>
+                    {filterState.motion === 'animated'
+                      ? 'Animated only'
+                      : 'Static only'}
+                  </span>
+                  <X className="h-3 w-3" aria-hidden="true" />
                 </button>
               )}
 

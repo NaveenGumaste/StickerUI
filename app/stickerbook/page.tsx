@@ -10,7 +10,7 @@ import {
 
 const STICKERBOOK_TITLE = 'Stickerbook · StickerUI';
 const STICKERBOOK_DESCRIPTION =
-  'Browse, search, filter, and customize all 45 animated die-cut vector stickers with instant React TSX, Pure SVG, and HTML/CSS export.';
+  'Browse, search, filter, and customize animated and static die-cut vector stickers with instant React TSX, Pure SVG, and HTML/CSS export.';
 
 export const metadata: Metadata = buildRouteMetadata({
   title: STICKERBOOK_TITLE,
@@ -18,7 +18,7 @@ export const metadata: Metadata = buildRouteMetadata({
   path: '/stickerbook',
   ogImagePath: '/og-image.png',
   ogImageAlt:
-    'StickerUI Stickerbook — 45 animated SVG stickers ready to copy for React, SVG, or CSS',
+    'StickerUI Stickerbook — Animated and static SVG stickers ready to copy for React, SVG, or CSS',
 });
 
 export default function StickerbookPage() {

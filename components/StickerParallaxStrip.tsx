@@ -27,24 +27,24 @@ interface StickerParallaxStripProps {
 
 const ROW_ONE_IDS = [
   'party-popper',
-  'gold-starburst',
+  'cobalt-pup',
   'rocket-launch',
-  'hot-flame',
+  'fresh-strawberry',
   'camera-snap',
-  'open-source-heart',
+  'matcha-cup',
   'pixel-palette',
-  'compass-dial',
+  'tokyo-stamp',
 ];
 
 const ROW_TWO_IDS = [
   'trophy-cup',
-  'vinyl-record',
+  'midnight-cat',
   'coffee-cup',
+  'ramen-bowl',
   'night-mode-moon',
-  'bell-alert',
-  'sparkle-cluster',
+  'happy-frog',
   'verified-seal',
-  'airmail-stamp',
+  'saturn-rings',
 ];
 
 export function StickerParallaxStrip({
@@ -123,8 +123,8 @@ export function StickerParallaxStrip({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <RevealMoment className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs sm:text-sm text-[#64748B] dark:text-neutral-400">
-            <span className="font-medium text-[#0F172A] dark:text-neutral-200 tabular-nums">
-              {stickers.length} stickers
+            <span className="font-medium text-[#0F172A] dark:text-neutral-200">
+              Animated &amp; static
             </span>{' '}
             · Flat Vinyl, Glossy &amp; Prism
           </p>

@@ -292,7 +292,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         <Navbar
           savedCount={savedIds.length}
           theme={theme}
-          onToggleTheme={toggleTheme}
+          onSetTheme={setTheme}
           onOpenSavedPack={openSavedPack}
         />
 

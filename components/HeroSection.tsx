@@ -9,13 +9,11 @@ import { useHydratedReducedMotion } from './MotionPrimitives';
 import { HeroSceneBackdrop } from './HeroSceneBackdrop';
 
 interface HeroSectionProps {
-  totalCount: number;
   allStickers: StickerDefinition[];
   onSelectSticker: (sticker: StickerDefinition) => void;
 }
 
 export function HeroSection({
-  totalCount,
   allStickers,
   onSelectSticker,
 }: HeroSectionProps) {
@@ -54,9 +52,10 @@ export function HeroSection({
             delay: 0.08,
             ease: [0.16, 1, 0.3, 1],
           }}
-          className="mt-4 max-w-[40ch] text-base font-medium leading-relaxed text-white/95 drop-shadow-[0_1px_12px_rgba(10,48,104,0.38)] dark:text-neutral-200 dark:drop-shadow-[0_1px_14px_rgba(0,0,0,0.65)] sm:text-lg"
+          className="mt-4 max-w-[44ch] text-base font-medium leading-relaxed text-white/95 drop-shadow-[0_1px_12px_rgba(10,48,104,0.38)] dark:text-neutral-200 dark:drop-shadow-[0_1px_14px_rgba(0,0,0,0.65)] sm:text-lg"
         >
-          {totalCount} animated SVG stickers. Copy for React, SVG, or CSS.
+          Crisp animated and static die-cut stickers, built to copy for React,
+          SVG, and CSS.
         </motion.p>
 
         <motion.div
@@ -79,7 +78,7 @@ export function HeroSection({
 
           <a
             href="#in-context"
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/40 bg-[#0F172A]/22 backdrop-blur-md px-5 py-3 text-sm font-semibold text-white hover:bg-[#0F172A]/34 hover:border-white/60 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/40 bg-black/22 backdrop-blur-md px-5 py-3 text-sm font-semibold text-white hover:bg-black/34 hover:border-white/60 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <span>See Examples</span>
             <ArrowDown className="h-4 w-4 text-white/90" aria-hidden="true" />

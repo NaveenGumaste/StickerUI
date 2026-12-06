@@ -22,7 +22,6 @@ import {
 } from './MotionPrimitives';
 
 interface UsageGuideSectionProps {
-  totalCount: number;
   stickers: StickerDefinition[];
   onSelectSticker: (sticker: StickerDefinition) => void;
   onOpenFirstSticker: () => void;
@@ -68,7 +67,6 @@ const DEMO_STICKER_IDS = [
 ];
 
 export function UsageGuideSection({
-  totalCount,
   stickers,
   onSelectSticker,
   onOpenFirstSticker,
@@ -204,14 +202,14 @@ export function UsageGuideSection({
             <RevealMoment delay={0.08} className="lg:col-span-7">
               <PointerSpotlightCard
                 spotlightTone="dark-surface"
-                className="rounded-2xl border border-[#1E293B] dark:border-neutral-800 bg-[#0D1117] dark:bg-[#121212] shadow-[0_18px_42px_rgba(15,23,42,0.12)] dark:shadow-[0_24px_56px_rgba(0,0,0,0.7)]"
+                className="rounded-2xl border border-neutral-800 bg-[#111111] dark:bg-[#121212] shadow-[0_18px_42px_rgba(0,0,0,0.16)] dark:shadow-[0_24px_56px_rgba(0,0,0,0.7)]"
               >
                 {/* Top Bar: Animated Format Tabs + Copy Button */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800/90 px-4 py-3 sm:px-5">
                   <div
                     role="tablist"
                     aria-label="Live code format preview"
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#161B22] dark:bg-[#0A0A0A] p-1 border border-neutral-800/80"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#0A0A0A] p-1 border border-neutral-800/80"
                   >
                     {FORMAT_ITEMS.map((item) => {
                       const active = activeFormat === item.id;
@@ -285,7 +283,7 @@ export function UsageGuideSection({
                 </div>
 
                 {/* Live Mini Sticker Switcher Strip */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800/80 bg-[#10141B] dark:bg-[#161616] px-4 py-3 sm:px-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800/80 bg-[#161616] px-4 py-3 sm:px-5">
                   <div className="flex items-center gap-2.5">
                     {demoStickers.map((sticker, idx) => {
                       const selected = idx === demoIndex;
@@ -372,7 +370,8 @@ export function UsageGuideSection({
                       Customize before you copy.
                     </h2>
                     <p className="mt-2.5 text-sm leading-relaxed text-[#475569] dark:text-neutral-400">
-                      Adjust size, color, finish, and speed across {totalCount} stickers.
+                      Adjust size, color, finish, peel, and motion across
+                      animated and static stickers.
                     </p>
                   </div>
 

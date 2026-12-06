@@ -15,7 +15,6 @@ export function StickerUIApp() {
   return (
     <>
       <HeroSection
-        totalCount={STICKER_CATALOG.length}
         allStickers={STICKER_CATALOG}
         onSelectSticker={selectSticker}
       />
@@ -31,7 +30,6 @@ export function StickerUIApp() {
       />
 
       <UsageGuideSection
-        totalCount={STICKER_CATALOG.length}
         stickers={STICKER_CATALOG}
         onSelectSticker={selectSticker}
         onOpenFirstSticker={() => selectSticker(STICKER_CATALOG[0])}

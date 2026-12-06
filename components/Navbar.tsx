@@ -3,21 +3,22 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bookmark, Moon, Sun } from 'lucide-react';
+import { Bookmark } from 'lucide-react';
 import type { ThemeMode } from './StudioProvider';
 import { ScrollProgressBar } from './MotionPrimitives';
+import { AnimatedThemeToggler } from './ui/animated-theme-toggler';
 
 interface NavbarProps {
   savedCount: number;
   theme: ThemeMode;
-  onToggleTheme: () => void;
+  onSetTheme: (next: ThemeMode) => void;
   onOpenSavedPack: () => void;
 }
 
 export function Navbar({
   savedCount,
   theme,
-  onToggleTheme,
+  onSetTheme,
   onOpenSavedPack,
 }: NavbarProps) {
   const pathname = usePathname();
@@ -76,11 +77,13 @@ export function Navbar({
           </Link>
         </nav>
 
-        {/* Zone 3: Compact theme switch + primary Saved Pack action */}
+        {/* Zone 3: Animated View-Transition theme switch + primary Saved Pack action */}
         <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={onToggleTheme}
+          <AnimatedThemeToggler
+            theme={theme}
+            onThemeChange={onSetTheme}
+            duration={460}
+            variant="circle"
             aria-label={
               theme === 'dark' ? 'Switch to Light mode' : 'Switch to Dark mode'
             }
@@ -88,13 +91,7 @@ export function Navbar({
               theme === 'dark' ? 'Switch to Light mode' : 'Switch to Dark mode'
             }
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#161616] text-[#475569] dark:text-neutral-300 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] hover:text-[#0F172A] dark:hover:text-white active:scale-[0.96] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6]"
-          >
-            {theme === 'dark' ? (
-              <Sun className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Moon className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
+          />
 
           <button
             type="button"

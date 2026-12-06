@@ -217,7 +217,7 @@ export function InspectorDrawer({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#0F172A]/55 dark:bg-black/75 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-black/55 dark:bg-black/75 backdrop-blur-[2px]"
           />
 
           {/* Slide-over Panel */}
@@ -311,7 +311,9 @@ export function InspectorDrawer({
                   )}
 
                   {/* Quick Hover Hint */}
-                  {(config.trigger === 'hover' || config.peel) && (
+                  {(sticker.isStatic
+                    ? config.peel
+                    : config.trigger === 'hover' || config.peel) && (
                     <span
                       className={`absolute bottom-3 left-3.5 text-[11px] font-medium ${
                         surface === 'dark'
@@ -321,41 +323,45 @@ export function InspectorDrawer({
                             : 'text-[#64748B] dark:text-neutral-400'
                       }`}
                     >
-                      {config.trigger === 'hover' && config.peel
-                        ? 'Hover sticker to peel & animate'
-                        : config.peel
-                          ? 'Hover sticker to preview peel'
-                          : 'Hover sticker to preview motion'}
+                      {sticker.isStatic
+                        ? 'Hover sticker to preview peel'
+                        : config.trigger === 'hover' && config.peel
+                          ? 'Hover sticker to peel & animate'
+                          : config.peel
+                            ? 'Hover sticker to preview peel'
+                            : 'Hover sticker to preview motion'}
                     </span>
                   )}
 
-                  {/* Play / Pause Stage Control */}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onChangeConfig({
-                        ...config,
-                        trigger: config.trigger === 'loop' ? 'hover' : 'loop',
-                      })
-                    }
-                    className={`absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                      surface === 'dark'
-                        ? 'border-neutral-700 bg-[#1B1B1B]/95 text-neutral-200 hover:bg-[#262626]'
-                        : 'border-[#E2E8F0] bg-white/95 text-[#0F172A] hover:bg-[#F8FAFC]'
-                    }`}
-                  >
-                    {config.trigger === 'loop' ? (
-                      <>
-                        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Hover Mode</span>
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Auto Loop</span>
-                      </>
-                    )}
-                  </button>
+                  {/* Play / Pause Stage Control (Animated Stickers Only) */}
+                  {!sticker.isStatic && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChangeConfig({
+                          ...config,
+                          trigger: config.trigger === 'loop' ? 'hover' : 'loop',
+                        })
+                      }
+                      className={`absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                        surface === 'dark'
+                          ? 'border-neutral-700 bg-[#1B1B1B]/95 text-neutral-200 hover:bg-[#262626]'
+                          : 'border-[#E2E8F0] bg-white/95 text-[#0F172A] hover:bg-[#F8FAFC]'
+                      }`}
+                    >
+                      {config.trigger === 'loop' ? (
+                        <>
+                          <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Hover Mode</span>
+                        </>
+                      ) : (
+                        <>
+                          <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Auto Loop</span>
+                        </>
+                      )}
+                    </button>
+                  )}
                 </div>
 
                 {/* Quick Controls Row: Background Swatches + Peel Effect Toggle */}
@@ -405,7 +411,7 @@ export function InspectorDrawer({
                           onClick={() => setSurface(mode.id)}
                           className={`rounded-md px-2 py-1 text-xs font-medium transition-colors cursor-pointer ${
                             surface === mode.id
-                              ? 'bg-[#0F172A] dark:bg-white text-white dark:text-neutral-950'
+                              ? 'bg-[#111111] dark:bg-white text-white dark:text-neutral-950'
                               : 'text-[#64748B] dark:text-neutral-400 hover:bg-[#F1F5F9] dark:hover:bg-[#1E1E1E] hover:text-[#0F172A] dark:hover:text-white'
                           }`}
                         >
@@ -430,7 +436,7 @@ export function InspectorDrawer({
                       }
                       className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
                         config.peel
-                          ? 'bg-[#0F172A] dark:bg-white'
+                          ? 'bg-[#111111] dark:bg-white'
                           : 'bg-[#CBD5E1] dark:bg-neutral-700'
                       }`}
                     >
@@ -454,7 +460,9 @@ export function InspectorDrawer({
               <div className="space-y-5 border-t border-[#E4E7EC] dark:border-neutral-800 pt-5">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-semibold text-[#0F172A] dark:text-white">
-                    Customize Appearance &amp; Motion
+                    {sticker.isStatic
+                      ? 'Customize Appearance'
+                      : 'Customize Appearance & Motion'}
                   </h3>
                   <button
                     type="button"
@@ -613,66 +621,70 @@ export function InspectorDrawer({
 
                 {/* Speed, Trigger, Die-Cut & Shadow */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <span className="block text-xs font-medium text-[#334155] dark:text-neutral-300">
-                      Animation Speed
-                    </span>
-                    <div className={`mt-2 grid-cols-3 ${segGroupClass}`}>
-                      {(
-                        [
-                          { val: 0.5, label: 'Slow' },
-                          { val: 1, label: 'Normal' },
-                          { val: 1.6, label: 'Snappy' },
-                        ] as const
-                      ).map((opt) => (
-                        <button
-                          key={opt.val}
-                          type="button"
-                          onClick={() =>
-                            onChangeConfig({ ...config, speed: opt.val })
-                          }
-                          className={segBtnClass(config.speed === opt.val)}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  {!sticker.isStatic && (
+                    <>
+                      <div>
+                        <span className="block text-xs font-medium text-[#334155] dark:text-neutral-300">
+                          Animation Speed
+                        </span>
+                        <div className={`mt-2 grid-cols-3 ${segGroupClass}`}>
+                          {(
+                            [
+                              { val: 0.5, label: 'Slow' },
+                              { val: 1, label: 'Normal' },
+                              { val: 1.6, label: 'Snappy' },
+                            ] as const
+                          ).map((opt) => (
+                            <button
+                              key={opt.val}
+                              type="button"
+                              onClick={() =>
+                                onChangeConfig({ ...config, speed: opt.val })
+                              }
+                              className={segBtnClass(config.speed === opt.val)}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
 
-                  <div>
-                    <span className="block text-xs font-medium text-[#334155] dark:text-neutral-300">
-                      Motion Trigger
-                    </span>
-                    <div className={`mt-2 grid-cols-3 ${segGroupClass}`}>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onChangeConfig({ ...config, trigger: 'hover' })
-                        }
-                        className={segBtnClass(config.trigger === 'hover')}
-                      >
-                        Hover
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onChangeConfig({ ...config, trigger: 'loop' })
-                        }
-                        className={segBtnClass(config.trigger === 'loop')}
-                      >
-                        Loop
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onChangeConfig({ ...config, trigger: 'paused' })
-                        }
-                        className={segBtnClass(config.trigger === 'paused')}
-                      >
-                        Paused
-                      </button>
-                    </div>
-                  </div>
+                      <div>
+                        <span className="block text-xs font-medium text-[#334155] dark:text-neutral-300">
+                          Motion Trigger
+                        </span>
+                        <div className={`mt-2 grid-cols-3 ${segGroupClass}`}>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onChangeConfig({ ...config, trigger: 'hover' })
+                            }
+                            className={segBtnClass(config.trigger === 'hover')}
+                          >
+                            Hover
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onChangeConfig({ ...config, trigger: 'loop' })
+                            }
+                            className={segBtnClass(config.trigger === 'loop')}
+                          >
+                            Loop
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onChangeConfig({ ...config, trigger: 'paused' })
+                            }
+                            className={segBtnClass(config.trigger === 'paused')}
+                          >
+                            Paused
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  )}
 
                   <div>
                     <span className="block text-xs font-medium text-[#334155] dark:text-neutral-300">
@@ -769,8 +781,8 @@ export function InspectorDrawer({
                 </div>
 
                 {/* Code Block */}
-                <div className="mt-3 overflow-hidden rounded-xl border border-[#1E293B] dark:border-neutral-800 bg-[#0B0F17] dark:bg-[#0A0A0A]">
-                  <pre className="max-h-72 overflow-auto p-4 font-mono text-xs leading-relaxed text-slate-200 dark:text-neutral-200">
+                <div className="mt-3 overflow-hidden rounded-xl border border-neutral-800 bg-[#111111] dark:bg-[#0A0A0A]">
+                  <pre className="max-h-72 overflow-auto p-4 font-mono text-xs leading-relaxed text-neutral-200">
                     <code>{generatedCode}</code>
                   </pre>
                 </div>

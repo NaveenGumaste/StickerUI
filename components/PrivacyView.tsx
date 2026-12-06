@@ -224,7 +224,7 @@ export function PrivacyView() {
                     type="button"
                     onClick={handleClearData}
                     disabled={!hasStoredData}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.98] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer bg-[#111111] text-white hover:bg-[#262626] active:scale-[0.98] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
                   >
                     <Trash2 className="w-4 h-4" />
                     Clear Local Data

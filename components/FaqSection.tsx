@@ -87,7 +87,7 @@ export function FaqSection({ stickers, onSelectSticker }: FaqSectionProps) {
                       onClick={() => handleSelectTopic(topic)}
                       className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6] ${
                         isActive
-                          ? 'bg-[#0F172A] text-white dark:bg-white dark:text-neutral-950'
+                          ? 'bg-[#111111] text-white dark:bg-white dark:text-neutral-950'
                           : 'border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#141414] text-[#475569] dark:text-neutral-400 hover:text-[#0F172A] dark:hover:text-white hover:border-[#CBD5E1] dark:hover:border-neutral-700'
                       }`}
                     >

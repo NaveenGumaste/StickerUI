@@ -961,7 +961,7 @@ export function generateReactPackBundle(
 ): string {
   const header = `import React, { useId } from 'react';
 
-// StickerUI Saved Sticker Pack (${items.length} animated die-cut components)
+// StickerUI Saved Sticker Pack (${items.length} die-cut sticker components)
 // Zero external dependencies. Respects prefers-reduced-motion automatically.
 `;
 

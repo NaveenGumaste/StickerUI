@@ -3,7 +3,9 @@ export type StickerCategory =
   | 'Celebration & Feedback'
   | 'Developer & Code'
   | 'UI & Navigation'
-  | 'Editorial & Objects';
+  | 'Editorial & Objects'
+  | 'Characters & Mascots'
+  | 'Food & Lifestyle';
 
 export type StickerFinish = 'flat' | 'glossy' | 'foil';
 
@@ -81,6 +83,7 @@ export interface StickerDefinition {
   defaultAccent: string;
   defaultFinish: StickerFinish;
   viewBox: string;
+  isStatic?: boolean;
   featuredInHero?: boolean;
   dieCutShapes: SvgNode[];
   layers: SvgNode[];
@@ -125,6 +128,8 @@ export const STICKER_CATEGORIES: readonly StickerCategory[] = [
   'Developer & Code',
   'UI & Navigation',
   'Editorial & Objects',
+  'Characters & Mascots',
+  'Food & Lifestyle',
 ] as const;
 
 export const FINISH_LABELS: Record<StickerFinish, string> = {

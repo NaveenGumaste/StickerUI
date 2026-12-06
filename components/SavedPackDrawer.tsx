@@ -99,7 +99,7 @@ export function SavedPackDrawer({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#0F172A]/55 dark:bg-black/75 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-black/55 dark:bg-black/75 backdrop-blur-[2px]"
           />
 
           <motion.aside

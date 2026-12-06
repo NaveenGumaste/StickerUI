@@ -32,7 +32,7 @@ const WORKFLOW_STEPS = [
   {
     index: '01.',
     title: 'Pick a sticker',
-    body: 'Browse 45 animated die-cut specimens across dashboard, celebration, developer, navigation, and editorial collections.',
+    body: 'Browse animated and static die-cut specimens across status, celebration, developer, navigation, editorial, mascot, and lifestyle collections.',
   },
   {
     index: '02.',
@@ -153,7 +153,7 @@ export function AboutView() {
               </div>
 
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#2563EB] dark:text-[#60A5FA] mb-3">
-                About StickerUI · {STICKER_CATALOG.length} Specimens · MIT License
+                About StickerUI · Animated &amp; Static · MIT License
               </p>
 
               <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-neutral-50 leading-[1.08] text-balance">
@@ -161,7 +161,7 @@ export function AboutView() {
               </h1>
 
               <p className="mt-4 text-base sm:text-lg text-slate-600 dark:text-neutral-400 leading-relaxed max-w-[60ch]">
-                StickerUI is a zero-dependency library of animated die-cut vector stickers built for dashboards, changelogs, and personal sites—designed to look tactile and paste cleanly into any codebase.
+                StickerUI is a zero-dependency library of animated and static die-cut vector stickers built for dashboards, changelogs, and personal sites—designed to look tactile and paste cleanly into any codebase.
               </p>
             </div>
 

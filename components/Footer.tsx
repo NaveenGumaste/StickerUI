@@ -17,6 +17,7 @@ import {
 } from '@/lib/stickers/types';
 import { useHydratedReducedMotion } from './MotionPrimitives';
 import { StickerRenderer } from './StickerRenderer';
+import { triggerThemeViewTransition } from './ui/animated-theme-toggler';
 import type { ThemeMode } from './StudioProvider';
 
 interface FooterProps {
@@ -260,7 +261,16 @@ export function Footer({
             >
               <button
                 type="button"
-                onClick={() => onSetTheme('light')}
+                onClick={(e) => {
+                  if (theme === 'light') return;
+                  triggerThemeViewTransition({
+                    originEl: e.currentTarget,
+                    nextTheme: 'light',
+                    apply: onSetTheme,
+                    duration: 460,
+                    variant: 'circle',
+                  });
+                }}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   theme === 'light'
                     ? 'bg-white text-[#0F172A] shadow-2xs'
@@ -272,7 +282,16 @@ export function Footer({
               </button>
               <button
                 type="button"
-                onClick={() => onSetTheme('dark')}
+                onClick={(e) => {
+                  if (theme === 'dark') return;
+                  triggerThemeViewTransition({
+                    originEl: e.currentTarget,
+                    nextTheme: 'dark',
+                    apply: onSetTheme,
+                    duration: 460,
+                    variant: 'circle',
+                  });
+                }}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   theme === 'dark'
                     ? 'bg-white text-neutral-950 shadow-2xs'
