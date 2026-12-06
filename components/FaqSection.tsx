@@ -58,7 +58,7 @@ export function FaqSection({ stickers, onSelectSticker }: FaqSectionProps) {
           <div className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
             <RevealMoment>
               <p className="text-sm font-medium text-[#2563EB] dark:text-[#60A5FA]">
-                Frequently Asked Questions
+                FAQ
               </p>
               <h2
                 id="faq-heading"
@@ -67,7 +67,7 @@ export function FaqSection({ stickers, onSelectSticker }: FaqSectionProps) {
                 Common questions.
               </h2>
               <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[#475569] dark:text-neutral-400 max-w-[36ch]">
-                Licensing, customization, and setup basics.
+                Licensing, customization, and setup.
               </p>
 
               {/* Topic filter bar */}

@@ -7,7 +7,6 @@ import { ArrowDown, ArrowRight } from 'lucide-react';
 import type { StickerDefinition } from '@/lib/stickers/types';
 import { useHydratedReducedMotion } from './MotionPrimitives';
 import { HeroSceneBackdrop } from './HeroSceneBackdrop';
-import { useStudio } from './StudioProvider';
 
 interface HeroSectionProps {
   totalCount: number;
@@ -20,7 +19,6 @@ export function HeroSection({
   allStickers,
   onSelectSticker,
 }: HeroSectionProps) {
-  const { theme } = useStudio();
   const sectionRef = useRef<HTMLElement>(null);
   const prefersReduced = useHydratedReducedMotion();
 
@@ -30,9 +28,8 @@ export function HeroSection({
       ref={sectionRef}
       className="relative -mt-16 flex min-h-[620px] sm:min-h-[700px] lg:min-h-[780px] max-h-[860px] flex-col items-center justify-start overflow-x-clip bg-[#F8F9FA] dark:bg-[#090909] transition-colors"
     >
-      {/* Full-bleed bright-day / starry-night scenery populated with interactive StickerUI stickers */}
+      {/* Unified full-bleed scenery populated with interactive StickerUI stickers */}
       <HeroSceneBackdrop
-        theme={theme}
         stickers={allStickers}
         onSelectSticker={onSelectSticker}
         sectionRef={sectionRef}
@@ -46,7 +43,7 @@ export function HeroSection({
           transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
           className="font-display text-4xl font-bold tracking-tight text-white leading-[1.04] text-balance drop-shadow-[0_2px_18px_rgba(10,48,104,0.34)] dark:drop-shadow-[0_2px_22px_rgba(0,0,0,0.65)] sm:text-5xl lg:text-6xl"
         >
-          Tactile stickers for modern UI.
+          Stickers for modern UI.
         </motion.h1>
 
         <motion.p
@@ -59,7 +56,7 @@ export function HeroSection({
           }}
           className="mt-4 max-w-[40ch] text-base font-medium leading-relaxed text-white/95 drop-shadow-[0_1px_12px_rgba(10,48,104,0.38)] dark:text-neutral-200 dark:drop-shadow-[0_1px_14px_rgba(0,0,0,0.65)] sm:text-lg"
         >
-          {totalCount} vector stickers for React, SVG, and CSS. Zero dependencies.
+          {totalCount} animated SVG stickers. Copy for React, SVG, or CSS.
         </motion.p>
 
         <motion.div

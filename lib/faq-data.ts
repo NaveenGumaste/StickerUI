@@ -20,48 +20,48 @@ export const FAQ_ITEMS: FaqItem[] = [
     topic: 'Licensing',
     question: 'Can I use StickerUI in commercial projects?',
     answer:
-      'Yes. Everything in StickerUI is open source under the MIT License—free for personal sites, client work, and commercial apps with no attribution required.',
+      'Yes. All stickers are MIT-licensed—free for personal, client, and commercial projects with no attribution required.',
   },
   {
     id: 'no-account-privacy',
     topic: 'Licensing',
     question: 'Do I need an account or API key?',
     answer:
-      'No. StickerUI runs entirely in your browser with no sign-up, tracking, or external CDN calls.',
+      'No. StickerUI runs in your browser with no sign-up, tracking, or CDN requests.',
   },
   {
     id: 'customization-controls',
     topic: 'Customization',
     question: 'What can I customize before copying?',
     answer:
-      'Adjust size, accent color, animation speed, trigger mode (Loop, Hover, or Paused), die-cut border, and finish (Matte, Glossy Vinyl, or Prism Foil).',
+      'Size, accent color, speed, trigger mode (Loop, Hover, Paused), die-cut border, and finish (Matte, Glossy, Prism).',
   },
   {
     id: 'saved-pack-export',
     topic: 'Customization',
     question: 'Can I export multiple stickers together?',
     answer:
-      'Yes. Bookmark stickers into your Saved Pack to export all your customized selections as a single React TSX file.',
+      'Yes. Save stickers to your Saved Pack to export them as one React TSX file.',
   },
   {
     id: 'integration-formats',
     topic: 'Integration',
     question: 'Which frameworks are supported?',
     answer:
-      'Copy any sticker as React TSX, Pure SVG, or HTML + CSS. Every snippet is self-contained and requires zero packages.',
+      'Any stack. Export as React TSX, Pure SVG, or HTML + CSS with zero packages.',
   },
   {
     id: 'svg-id-collisions',
     topic: 'Integration',
-    question: 'Can I render multiple stickers on the same page?',
+    question: 'Can I render multiple stickers on one page?',
     answer:
-      'Yes. React exports scope gradient and clip IDs with useId(), and SVG/HTML exports use unique prefixes so stickers never conflict.',
+      'Yes. React exports use useId(), and SVG/HTML exports use unique prefixes to prevent ID collisions.',
   },
   {
     id: 'performance-reduced-motion',
     topic: 'Integration',
     question: 'Are the animations lightweight and accessible?',
     answer:
-      'All motion uses GPU transforms and opacity for smooth 60 fps playback, with prefers-reduced-motion support included automatically.',
+      'Yes. Motion runs on GPU transforms and opacity at 60 fps, with prefers-reduced-motion built in.',
   },
 ];

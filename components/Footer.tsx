@@ -51,7 +51,7 @@ export function Footer({
               StickerUI
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#475569] dark:text-neutral-400">
-              Tactile vector stickers for React, SVG, and CSS. Zero dependencies.
+              Animated SVG stickers for React, HTML, and CSS. Zero dependencies.
             </p>
 
             {/* Tasteful clickable studio stickers */}
@@ -187,13 +187,10 @@ export function Footer({
             <h3 className="text-xs font-semibold text-[#0F172A] dark:text-neutral-200">
               Appearance
             </h3>
-            <p className="mt-3 text-xs leading-relaxed text-[#64748B] dark:text-neutral-400">
-              Light or dark theme.
-            </p>
             <div
               role="group"
               aria-label="Theme mode"
-              className="mt-3 inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#141414] p-1"
+              className="mt-3.5 inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#141414] p-1"
             >
               <button
                 type="button"

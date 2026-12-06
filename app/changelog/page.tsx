@@ -7,7 +7,7 @@ export const metadata: Metadata = buildRouteMetadata({
   description:
     'Release history for StickerUI animated vector stickers, studio shading upgrades, and code compilers.',
   path: '/changelog',
-  ogImagePath: '/og/changelog.png',
+  ogImagePath: '/og-image.png',
   ogImageAlt: 'StickerUI Changelog — Release history and studio upgrades',
 });
 

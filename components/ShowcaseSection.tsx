@@ -85,10 +85,10 @@ export function ShowcaseSection({
               In Context
             </p>
             <h2 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] dark:text-white sm:text-4xl text-balance">
-              Made for real interfaces.
+              Built for real UI.
             </h2>
             <p className="mt-2 text-base text-[#475569] dark:text-neutral-400">
-              Toggle stickers on or off. Click any sticker to copy.
+              Toggle stickers on or off. Click one to copy.
             </p>
           </div>
 
@@ -130,10 +130,10 @@ export function ShowcaseSection({
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-medium text-slate-400 dark:text-neutral-400">
-                        Professional Dashboard · Revenue &amp; Telemetry
+                        Dashboard · Billing
                       </p>
                       <h3 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-white">
-                        Q4 Billing Infrastructure
+                        Q4 Billing
                       </h3>
                     </div>
 
@@ -228,7 +228,7 @@ export function ShowcaseSection({
                           SOC 2 Type II Audited
                         </p>
                         <p className="text-xs text-slate-400 dark:text-neutral-400">
-                          Automated payouts verified across 42 regions
+                          Payouts active across 42 regions
                         </p>
                       </div>
                     </div>
@@ -269,7 +269,7 @@ export function ShowcaseSection({
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-medium text-[#64748B] dark:text-neutral-400">
-                        Personal Site · Indie Release Note
+                        Personal Site · Release Note
                       </p>
                       <h3 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white">
                         Miroslav&apos;s Design Notebook
@@ -310,9 +310,8 @@ export function ShowcaseSection({
                   </div>
 
                   <p className="mt-5 text-sm leading-relaxed text-[#475569] dark:text-neutral-400">
-                    Just published my open-source typography scale calculator
-                    and three CSS layout essays. Built over two rainy weekends
-                    with zero runtime dependencies.
+                    Published an open-source type scale tool and three CSS
+                    essays. Zero dependencies.
                   </p>
 
                   <div className="mt-6 flex items-center justify-between gap-4 border-t border-[#F1F5F9] dark:border-neutral-800 pt-5">

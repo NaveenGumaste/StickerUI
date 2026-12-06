@@ -37,7 +37,7 @@ const jetbrains = JetBrains_Mono({
   display: 'swap',
 });
 
-const homeOgImageUrl = absoluteUrl('/og/home.png');
+const homeOgImageUrl = absoluteUrl('/og-image.png');
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),

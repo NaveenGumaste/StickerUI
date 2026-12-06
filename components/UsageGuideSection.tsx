@@ -41,25 +41,22 @@ const FORMAT_ITEMS: {
     id: 'react',
     index: '01.',
     label: 'React TSX',
-    title: 'Typed React component',
-    description:
-      'Ready for Next.js and Vite with size, color, and className props.',
+    title: 'React component',
+    description: 'Typed props for size, color, and className.',
   },
   {
     id: 'svg',
     index: '02.',
     label: 'Pure SVG',
-    title: 'Single-file vector',
-    description:
-      'Self-contained animated SVG that works in any HTML page or doc.',
+    title: 'Standalone SVG',
+    description: 'Single file with inline styles and keyframes.',
   },
   {
     id: 'html',
     index: '03.',
     label: 'HTML + CSS',
-    title: 'Markup & stylesheet',
-    description:
-      'Clean SVG markup and scoped keyframes with zero build step.',
+    title: 'HTML & CSS',
+    description: 'Clean markup and scoped CSS. No build step.',
   },
 ];
 
@@ -152,10 +149,10 @@ export function UsageGuideSection({
               Export Formats
             </p>
             <h2 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] dark:text-white sm:text-4xl text-balance">
-              Copy in your favorite format.
+              Three formats, ready to paste.
             </h2>
             <p className="mt-2 text-base text-[#475569] dark:text-neutral-400">
-              Clean, self-contained code ready to paste anywhere.
+              Pick a format and copy directly.
             </p>
           </RevealMoment>
 
@@ -372,10 +369,10 @@ export function UsageGuideSection({
                       Get Started
                     </p>
                     <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white sm:text-3xl text-balance">
-                      Customize every detail before you copy.
+                      Customize before you copy.
                     </h2>
                     <p className="mt-2.5 text-sm leading-relaxed text-[#475569] dark:text-neutral-400">
-                      Tune size, accent color, finish, and speed across all {totalCount} stickers.
+                      Adjust size, color, finish, and speed across {totalCount} stickers.
                     </p>
                   </div>
 
@@ -392,7 +389,7 @@ export function UsageGuideSection({
                       onClick={onOpenFirstSticker}
                       className="inline-flex items-center justify-center rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#1A1A1A] px-5 py-3 text-sm font-semibold text-[#0F172A] dark:text-neutral-100 hover:border-[#94A3B8] dark:hover:border-neutral-700 hover:bg-[#F8FAFC] dark:hover:bg-[#222222] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      Open Live Customizer
+                      Live Customizer
                     </button>
                   </div>
                 </div>

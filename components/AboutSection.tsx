@@ -32,22 +32,22 @@ export function AboutSection({ stickers, onSelectSticker }: AboutSectionProps) {
   const principles = [
     {
       index: '01.',
-      title: 'Custom Finishes',
-      body: 'Switch between Matte, Glossy Vinyl, and Prism Foil with any accent color.',
+      title: 'Three Finishes',
+      body: 'Matte, Glossy Vinyl, and Prism Foil with custom accent colors.',
       sticker: palette,
       baseRotate: -6,
     },
     {
       index: '02.',
       title: 'Zero Dependencies',
-      body: 'Pure SVG and CSS snippets. No Lottie players, libraries, or extra weight.',
+      body: 'Pure inline SVG and CSS. No packages or runtimes.',
       sticker: zeroDeps,
       baseRotate: 6,
     },
     {
       index: '03.',
-      title: 'Smooth & Accessible',
-      body: 'Lightweight 60 fps motion with reduced-motion support baked into every snippet.',
+      title: '60 FPS & Accessible',
+      body: 'GPU-composited motion with prefers-reduced-motion built in.',
       sticker: fpsDial,
       baseRotate: -4,
     },
@@ -89,13 +89,13 @@ export function AboutSection({ stickers, onSelectSticker }: AboutSectionProps) {
               Why StickerUI
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0F172A] dark:text-white sm:text-4xl text-balance">
-              Small details make software feel cared for.
+              Small details that stand out.
             </h2>
           </RevealMoment>
 
           <RevealMoment delay={0.08} className="lg:col-span-5">
             <p className="text-base leading-relaxed text-[#475569] dark:text-neutral-400">
-              Go beyond flat icons. Drop tactile motion into your UI in seconds.
+              Go beyond flat icons. Paste animated stickers in seconds.
             </p>
             <div className="mt-4 flex items-center gap-5 text-sm font-medium">
               <Link

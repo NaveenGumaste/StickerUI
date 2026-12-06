@@ -16,9 +16,9 @@ export const metadata: Metadata = buildRouteMetadata({
   title: STICKERBOOK_TITLE,
   description: STICKERBOOK_DESCRIPTION,
   path: '/stickerbook',
-  ogImagePath: '/og/stickerbook.png',
+  ogImagePath: '/og-image.png',
   ogImageAlt:
-    'StickerUI Stickerbook — 45 animated die-cut vector stickers ready to copy as React TSX, Pure SVG, and HTML/CSS',
+    'StickerUI Stickerbook — 45 animated SVG stickers ready to copy for React, SVG, or CSS',
 });
 
 export default function StickerbookPage() {

@@ -12,7 +12,7 @@ export const ROOT_TITLE =
 export const ROOT_DESCRIPTION =
   'Animated die-cut vector stickers and tactile badges ready to copy as React TSX, Pure SVG, and HTML/CSS for dashboards and personal sites.';
 export const OG_IMAGE_ALT =
-  'StickerUI — Animated die-cut vector stickers ready to copy as React TSX, Pure SVG, and HTML/CSS';
+  'StickerUI — Stickers for modern UI. 45 animated SVG stickers for React, SVG, and CSS.';
 
 function parseValidOrigin(candidate?: string): string | null {
   if (!candidate) return null;
@@ -61,7 +61,7 @@ export function buildRouteMetadata({
   title,
   description,
   path,
-  ogImagePath = '/og/home.png',
+  ogImagePath = '/og-image.png',
   ogImageAlt = OG_IMAGE_ALT,
 }: {
   title: string;

@@ -124,9 +124,9 @@ export function StickerParallaxStrip({
         <RevealMoment className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs sm:text-sm text-[#64748B] dark:text-neutral-400">
             <span className="font-medium text-[#0F172A] dark:text-neutral-200 tabular-nums">
-              {stickers.length} vector stickers
+              {stickers.length} stickers
             </span>{' '}
-            · Matte, Glossy &amp; Prism finishes
+            · Matte, Glossy &amp; Prism
           </p>
           <Link
             href="/stickerbook"

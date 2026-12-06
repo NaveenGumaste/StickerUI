@@ -7,7 +7,7 @@ export const metadata: Metadata = buildRouteMetadata({
   description:
     'StickerUI runs 100% client-side with zero tracking cookies, zero analytics, and transparent local browser storage controls.',
   path: '/privacy',
-  ogImagePath: '/og/privacy.png',
+  ogImagePath: '/og-image.png',
   ogImageAlt: 'StickerUI Privacy Policy — 100% client-side with zero tracking',
 });
 
