@@ -126,7 +126,7 @@ export function StickerParallaxStrip({
             <span className="font-medium text-[#0F172A] dark:text-neutral-200 tabular-nums">
               {stickers.length} stickers
             </span>{' '}
-            · Matte, Glossy &amp; Prism
+            · Flat Vinyl, Glossy &amp; Prism
           </p>
           <Link
             href="/stickerbook"

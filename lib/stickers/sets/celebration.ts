@@ -7,73 +7,72 @@ export const CELEBRATION_STICKERS: StickerDefinition[] = [
     componentName: 'ShippedStampSticker',
     category: 'Celebration & Feedback',
     motionLabel: 'Stamp Press',
-    description: 'Authentic ink-bordered postal ticket stamp with corner rivets and a crisp press bounce.',
+    description: 'Punchy tilted coral stamp ticket with dashed frame and crisp press bounce.',
     useCase: 'Release notes, roadmap items, completed milestones',
     tags: ['shipped', 'stamp', 'launch', 'changelog', 'done', 'release'],
-    defaultAccent: '#EA580C',
-    defaultFinish: 'matte',
+    defaultAccent: '#FF5A52',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     featuredInHero: true,
     dieCutShapes: [
       {
         tag: 'rect',
-        attrs: { x: 10, y: 31, width: 100, height: 58, rx: 11, transform: 'rotate(-6 60 60)' },
+        attrs: {
+          x: 10,
+          y: 31,
+          width: 100,
+          height: 58,
+          rx: 14,
+        },
       },
     ],
     layers: [
       {
         tag: 'g',
-        anim: { name: 'dc-stamp', duration: 2.8, origin: '60px 60px' },
+        anim: { name: 'dc-stamp', duration: 2.7, origin: '60px 60px' },
         children: [
-          // Depth edge
-          {
-            tag: 'rect',
-            attrs: { x: 10, y: 35, width: 100, height: 56, rx: 11, fill: '$accentDark' },
-          },
-          // Matte heavy cardstock
           {
             tag: 'rect',
             attrs: {
               x: 10,
               y: 31,
               width: 100,
-              height: 56,
-              rx: 11,
-              fill: '$gradPaper',
-              stroke: '$ink',
-              strokeWidth: 2.8,
+              height: 58,
+              rx: 14,
+              fill: '$accent',
             },
           },
-          // Inner tinted postal frame
           {
             tag: 'rect',
             attrs: {
-              x: 16,
-              y: 37,
-              width: 88,
+              x: 17,
+              y: 38,
+              width: 86,
               height: 44,
-              rx: 7,
-              fill: '$gradSoft',
-              stroke: '$accent',
-              strokeWidth: 2.2,
-              strokeDasharray: '5 3',
+              rx: 9,
+              fill: 'none',
+              stroke: '#FFFFFF',
+              strokeWidth: 2.6,
+              strokeDasharray: '6 4',
+              strokeOpacity: 0.85,
             },
           },
-          // Top and bottom micro rules
-          { tag: 'line', attrs: { x1: 26, y1: 45, x2: 94, y2: 45, stroke: '$accent', strokeWidth: 1.2, strokeOpacity: 0.55 } },
-          { tag: 'line', attrs: { x1: 26, y1: 73, x2: 94, y2: 73, stroke: '$accent', strokeWidth: 1.2, strokeOpacity: 0.55 } },
-          // Corner star rivets
-          { tag: 'circle', attrs: { cx: 23, cy: 59, r: 2.3, fill: '$accent' } },
-          { tag: 'circle', attrs: { cx: 97, cy: 59, r: 2.3, fill: '$accent' } },
-          // Bold stamped typography
+          {
+            tag: 'circle',
+            attrs: { cx: 24, cy: 60, r: 3.2, fill: '#F7C631' },
+          },
+          {
+            tag: 'circle',
+            attrs: { cx: 96, cy: 60, r: 3.2, fill: '#F7C631' },
+          },
           {
             tag: 'text',
             attrs: {
               x: 60,
-              y: 64.5,
+              y: 66,
               textAnchor: 'middle',
-              fill: '$accentDark',
-              fontSize: 15.5,
+              fill: '#FFFFFF',
+              fontSize: 16.5,
               fontWeight: 900,
               fontFamily: 'ui-sans-serif, system-ui, sans-serif',
               letterSpacing: '0.09em',
@@ -90,95 +89,70 @@ export const CELEBRATION_STICKERS: StickerDefinition[] = [
     componentName: 'FreshReleaseSticker',
     category: 'Celebration & Feedback',
     motionLabel: 'Corner Peel',
-    description: 'Vibrant square vinyl decal with a realistic lifting corner flap and cast peel shadow.',
+    description: 'Saturated royal cobalt vinyl square with a sunny lifting corner flap.',
     useCase: 'Feature callouts, navigation highlights, product drops',
     tags: ['new', 'peel', 'corner', 'release', 'feature', 'fresh'],
-    defaultAccent: '#2563EB',
-    defaultFinish: 'glossy',
+    defaultAccent: '#3B55E6',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     featuredInHero: true,
     dieCutShapes: [
-      { tag: 'path', attrs: { d: 'M18 18 H78 L102 42 V102 H18 Z' } },
+      { tag: 'path', attrs: { d: 'M17 17 H77 L103 43 V103 H17 Z' } },
     ],
     layers: [
-      // Main vibrant square vinyl body
       {
         tag: 'path',
         attrs: {
-          d: 'M18 24 C18 20.6 20.6 18 24 18 H78 L102 42 V96 C102 99.4 99.4 102 96 102 H24 C20.6 102 18 99.4 18 96 Z',
-          fill: '$gradMain',
-          stroke: '$ink',
-          strokeWidth: 2.8,
-          strokeLinejoin: 'round',
+          d: 'M17 26 C17 21 21 17 26 17 H77 L103 43 V94 C103 99 99 103 94 103 H26 C21 103 17 99 17 94 Z',
+          fill: '$accent',
         },
       },
-      // Inner subtle framing hairline
+      // Cast shadow under corner fold
       {
         tag: 'path',
         attrs: {
-          d: 'M25 26 H73 L95 48 V95 H25 Z',
-          fill: 'none',
-          stroke: '$paper',
-          strokeWidth: 1.4,
-          strokeOpacity: 0.35,
-          strokeLinejoin: 'round',
+          d: 'M74 19 L72 47 L100 48 L77 17 Z',
+          fill: '$accentDark',
+          fillOpacity: 0.65,
         },
       },
-      // Cast shadow directly beneath folded peel flap
+      // Animated sunny marigold peeling flap
       {
         tag: 'path',
         attrs: {
-          d: 'M75 21 L72 44 L99 47 L78 20 Z',
-          fill: '$accentDeep',
-          fillOpacity: 0.45,
-        },
-      },
-      // Animated peeling corner flap
-      {
-        tag: 'path',
-        attrs: {
-          d: 'M78 18 V37 C78 39.8 80.2 42 83 42 H102 Z',
-          fill: '$gradPaper',
-          stroke: '$ink',
-          strokeWidth: 2.8,
-          strokeLinejoin: 'round',
+          d: 'M77 17 V37 C77 40.3 79.7 43 83 43 H103 Z',
+          fill: '#F7C631',
         },
         anim: { name: 'dc-peel', duration: 2.2, origin: '86px 34px' },
       },
-      // Crisp embossed typography
       {
         tag: 'text',
         attrs: {
           x: 56,
           y: 72,
           textAnchor: 'middle',
-          fill: '$ink',
-          fillOpacity: 0.25,
-          fontSize: 23,
+          fill: '#FFFFFF',
+          fontSize: 25,
           fontWeight: 900,
           fontFamily: 'ui-sans-serif, system-ui, sans-serif',
           letterSpacing: '0.06em',
         },
         text: 'NEW',
       },
-      {
-        tag: 'text',
-        attrs: {
-          x: 56,
-          y: 70,
-          textAnchor: 'middle',
-          fill: '$paper',
-          fontSize: 23,
-          fontWeight: 900,
-          fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-          letterSpacing: '0.06em',
-        },
-        text: 'NEW',
-      },
-      // Accent bar below NEW
       {
         tag: 'rect',
-        attrs: { x: 35, y: 79, width: 42, height: 5, rx: 2.5, fill: '$accentSoft' },
+        attrs: {
+          x: 34,
+          y: 81,
+          width: 44,
+          height: 6,
+          rx: 3,
+          fill: '#F7C631',
+        },
+      },
+      {
+        tag: 'circle',
+        attrs: { cx: 31, cy: 33, r: 4, fill: '#FFFFFF', fillOpacity: 0.45 },
       },
     ],
   },
@@ -188,77 +162,52 @@ export const CELEBRATION_STICKERS: StickerDefinition[] = [
     componentName: 'GoldStarburstSticker',
     category: 'Celebration & Feedback',
     motionLabel: 'Orbital Spin',
-    description: 'Precision 12-point foil burst rotating smoothly behind a beveled enamel star medallion.',
+    description: 'Radiant golden 12-point sunburst spinning smoothly with a bright core.',
     useCase: 'Featured cards, pro highlights, editor picks',
     tags: ['star', 'burst', 'featured', 'spin', 'highlight', 'pro'],
-    defaultAccent: '#D97706',
-    defaultFinish: 'foil',
+    defaultAccent: '#F7C631',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
-      { tag: 'circle', attrs: { cx: 60, cy: 60, r: 46 } },
+      { tag: 'circle', attrs: { cx: 60, cy: 60, r: 49 } },
     ],
     layers: [
       {
         tag: 'g',
-        anim: { name: 'dc-spin-slow', duration: 12, origin: '60px 60px', easing: 'linear' },
+        anim: {
+          name: 'dc-spin-slow',
+          duration: 14,
+          origin: '60px 60px',
+          easing: 'linear',
+        },
         children: [
           {
             tag: 'path',
             attrs: {
-              d: 'M60 11 L68.5 29 L88 20 L85 40 L106 44 L92 60 L106 76 L85 80 L88 100 L68.5 91 L60 109 L51.5 91 L32 100 L35 80 L14 76 L28 60 L14 44 L35 40 L32 20 L51.5 29 Z',
-              fill: '$gradMain',
-              stroke: '$ink',
-              strokeWidth: 2.8,
-              strokeLinejoin: 'round',
-            },
-          },
-          // Subtle alternating metallic rays
-          {
-            tag: 'circle',
-            attrs: {
-              cx: 60,
-              cy: 60,
-              r: 31,
-              fill: 'none',
-              stroke: '$paper',
-              strokeWidth: 1.5,
-              strokeDasharray: '4 6',
-              strokeOpacity: 0.6,
+              d: 'M60 11 L69 28 L88 20 L86 40 L106 45 L93 60 L106 75 L86 80 L88 100 L69 92 L60 109 L51 92 L32 100 L34 80 L14 75 L27 60 L14 45 L34 40 L32 20 L51 28 Z',
+              fill: '$accent',
             },
           },
         ],
       },
-      // Center raised medallion
+      // Warm tangerine inner sun ring
       {
         tag: 'circle',
-        attrs: { cx: 60, cy: 62, r: 23, fill: '$accentDark' },
+        attrs: { cx: 60, cy: 60, r: 28, fill: '#FF9F1C' },
       },
+      // Luminous center core
       {
         tag: 'circle',
-        attrs: {
-          cx: 60,
-          cy: 60,
-          r: 23,
-          fill: '$gradPaper',
-          stroke: '$ink',
-          strokeWidth: 2.6,
-        },
+        attrs: { cx: 60, cy: 60, r: 21, fill: '#FFF3B0' },
       },
-      {
-        tag: 'circle',
-        attrs: { cx: 60, cy: 60, r: 18, fill: '$gradSoft' },
-      },
-      // Faceted center gleam
+      // Crisp twinkling four-point glint
       {
         tag: 'path',
         attrs: {
           d: 'M60 44 L64.5 55.5 L76 60 L64.5 64.5 L60 76 L55.5 64.5 L44 60 L55.5 55.5 Z',
-          fill: '$gradMain',
-          stroke: '$ink',
-          strokeWidth: 2.2,
-          strokeLinejoin: 'round',
+          fill: '#FFFFFF',
         },
-        anim: { name: 'dc-twinkle', duration: 2.2, origin: '60px 60px' },
+        anim: { name: 'dc-twinkle', duration: 2.3, origin: '60px 60px' },
       },
     ],
   },
@@ -268,117 +217,138 @@ export const CELEBRATION_STICKERS: StickerDefinition[] = [
     componentName: 'PartyPopperSticker',
     category: 'Celebration & Feedback',
     motionLabel: 'Burst Streamers',
-    description: 'Diagonally striped celebration cone with metallic rim bursting layered confetti shapes.',
+    description: 'Festive striped party cone bursting vivid geometric confetti.',
     useCase: 'Success modals, onboarding completion, milestone banners',
     tags: ['party', 'confetti', 'celebrate', 'success', 'win'],
-    defaultAccent: '#E11D48',
-    defaultFinish: 'foil',
+    defaultAccent: '#FF5A52',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
-      { tag: 'path', attrs: { d: 'M20 100 L42 46 L76 80 Z' } },
-      { tag: 'circle', attrs: { cx: 74, cy: 38, r: 24 } },
+      { tag: 'path', attrs: { d: 'M18 101 L42 44 L78 80 Z' } },
+      {
+        tag: 'g',
+        anim: { name: 'dc-confetti', duration: 1.75, origin: '72px 46px' },
+        children: [
+          { tag: 'circle', attrs: { cx: 74, cy: 40, r: 17 } },
+          {
+            tag: 'path',
+            attrs: {
+              d: 'M61 46 C63 34 73 27 83 30',
+              fill: 'none',
+              strokeWidth: 5,
+            },
+          },
+          {
+            tag: 'path',
+            attrs: {
+              d: 'M75 54 C84 48 93 49 101 56',
+              fill: 'none',
+              strokeWidth: 5,
+            },
+          },
+          { tag: 'circle', attrs: { cx: 59, cy: 25, r: 6.5 } },
+          {
+            tag: 'rect',
+            attrs: {
+              x: 82,
+              y: 19,
+              width: 13,
+              height: 13,
+              rx: 3.5,
+              transform: 'rotate(22 88.5 25.5)',
+            },
+          },
+          { tag: 'polygon', attrs: { points: '94,39 106,49 91,54' } },
+        ],
+      },
     ],
     layers: [
-      // Cone body with gradient
       {
         tag: 'path',
         attrs: {
-          d: 'M22 98 L44 45 L75 76 Z',
-          fill: '$gradMain',
-          stroke: '$ink',
-          strokeWidth: 2.8,
-          strokeLinejoin: 'round',
+          d: 'M20 99 L43 45 L76 78 Z',
+          fill: '$accent',
         },
       },
-      // Diagonal celebration bands
+      // Playful diagonal stripes
       {
         tag: 'path',
         attrs: {
-          d: 'M36 64 L57 85',
-          stroke: '$paper',
-          strokeWidth: 6,
+          d: 'M36 62 L58 84',
+          stroke: '#FFFFFF',
+          strokeWidth: 7.5,
           strokeLinecap: 'round',
         },
       },
       {
         tag: 'path',
         attrs: {
-          d: 'M29 80 L43 94',
-          stroke: '$gradGold',
-          strokeWidth: 5,
+          d: 'M28 79 L43 94',
+          stroke: '#F7C631',
+          strokeWidth: 7,
           strokeLinecap: 'round',
         },
       },
-      // Cone open mouth rim
+      // Cone open mouth
       {
         tag: 'ellipse',
         attrs: {
           cx: 59.5,
-          cy: 60.5,
-          rx: 22,
-          ry: 7.5,
-          transform: 'rotate(45 59.5 60.5)',
-          fill: '$gradDark',
-          stroke: '$ink',
-          strokeWidth: 2.6,
+          cy: 61.5,
+          rx: 23,
+          ry: 8.5,
+          transform: 'rotate(45 59.5 61.5)',
+          fill: '#141414',
         },
       },
-      // Animated bursting confetti cluster
+      // Bursting vivid confetti
       {
         tag: 'g',
-        anim: { name: 'dc-confetti', duration: 1.8, origin: '72px 46px' },
+        anim: { name: 'dc-confetti', duration: 1.75, origin: '72px 46px' },
         children: [
           {
             tag: 'path',
             attrs: {
-              d: 'M62 47 C64 36 74 30 82 32',
+              d: 'M61 46 C63 34 73 27 83 30',
               fill: 'none',
-              stroke: '$accent',
-              strokeWidth: 3.4,
+              stroke: '#3B55E6',
+              strokeWidth: 5,
               strokeLinecap: 'round',
             },
           },
           {
             tag: 'path',
             attrs: {
-              d: 'M74 53 C82 47 92 48 99 54',
+              d: 'M75 54 C84 48 93 49 101 56',
               fill: 'none',
-              stroke: '$ink',
-              strokeWidth: 3,
+              stroke: '#22C55E',
+              strokeWidth: 5,
               strokeLinecap: 'round',
             },
           },
           {
             tag: 'circle',
-            attrs: { cx: 61, cy: 28, r: 5.5, fill: '$gradGold', stroke: '$ink', strokeWidth: 2.2 },
+            attrs: { cx: 59, cy: 25, r: 6.5, fill: '#F7C631' },
           },
           {
             tag: 'rect',
             attrs: {
-              x: 80,
-              y: 22,
-              width: 11,
-              height: 11,
-              rx: 2.5,
-              transform: 'rotate(22 85.5 27.5)',
-              fill: '$gradMain',
-              stroke: '$ink',
-              strokeWidth: 2.2,
+              x: 82,
+              y: 19,
+              width: 13,
+              height: 13,
+              rx: 3.5,
+              transform: 'rotate(22 88.5 25.5)',
+              fill: '$accent',
             },
           },
           {
             tag: 'polygon',
-            attrs: {
-              points: '92,43 102,52 88,56',
-              fill: '$gradSoft',
-              stroke: '$ink',
-              strokeWidth: 2.2,
-              strokeLinejoin: 'round',
-            },
+            attrs: { points: '94,39 106,49 91,54', fill: '#6579F5' },
           },
           {
             tag: 'circle',
-            attrs: { cx: 76, cy: 40, r: 3.5, fill: '$paper', stroke: '$ink', strokeWidth: 2 },
+            attrs: { cx: 74, cy: 40, r: 4.5, fill: '#FF7A90' },
           },
         ],
       },
@@ -390,17 +360,17 @@ export const CELEBRATION_STICKERS: StickerDefinition[] = [
     componentName: 'TrophyCupSticker',
     category: 'Celebration & Feedback',
     motionLabel: 'Float & Gleam',
-    description: 'Sculpted championship chalice with metallic specular band, walnut base, and brass nameplate.',
+    description: 'Chunky golden chalice with crisp contrast base and sparkling star.',
     useCase: 'Leaderboards, top performer cards, achievement unlocks',
     tags: ['trophy', 'award', 'winner', 'rank', 'leaderboard'],
-    defaultAccent: '#D97706',
-    defaultFinish: 'glossy',
+    defaultAccent: '#F7C631',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
       {
         tag: 'path',
         attrs: {
-          d: 'M22 28 H98 V47 C98 59 87 67 77 67 C73 75 68 79 65 81 V90 H80 V102 H40 V90 H55 V81 C52 79 47 75 43 67 C33 67 22 59 22 47 Z',
+          d: 'M21 27 H99 V47 C99 60 88 68 77 68 C73 76 68 80 66 82 V90 H82 V103 H38 V90 H54 V82 C52 80 47 76 43 68 C32 68 21 60 21 47 Z',
         },
       },
     ],
@@ -413,10 +383,10 @@ export const CELEBRATION_STICKERS: StickerDefinition[] = [
           {
             tag: 'path',
             attrs: {
-              d: 'M37 33 H23 V45 C23 55 30 61 40 61',
+              d: 'M37 32 H23 V45 C23 56 30 62 41 62',
               fill: 'none',
-              stroke: '$ink',
-              strokeWidth: 5,
+              stroke: '#FF9F1C',
+              strokeWidth: 7.5,
               strokeLinecap: 'round',
               strokeLinejoin: 'round',
             },
@@ -424,112 +394,68 @@ export const CELEBRATION_STICKERS: StickerDefinition[] = [
           {
             tag: 'path',
             attrs: {
-              d: 'M37 33 H23 V45 C23 55 30 61 40 61',
+              d: 'M83 32 H97 V45 C97 56 90 62 79 62',
               fill: 'none',
-              stroke: '$accentLight',
-              strokeWidth: 2,
+              stroke: '#FF9F1C',
+              strokeWidth: 7.5,
               strokeLinecap: 'round',
               strokeLinejoin: 'round',
             },
           },
-          {
-            tag: 'path',
-            attrs: {
-              d: 'M83 33 H97 V45 C97 55 90 61 80 61',
-              fill: 'none',
-              stroke: '$ink',
-              strokeWidth: 5,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
-            },
-          },
-          {
-            tag: 'path',
-            attrs: {
-              d: 'M83 33 H97 V45 C97 55 90 61 80 61',
-              fill: 'none',
-              stroke: '$accentLight',
-              strokeWidth: 2,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
-            },
-          },
-          // Stem & collar
-          {
-            tag: 'path',
-            attrs: {
-              d: 'M53 74 H67 L69 89 H51 Z',
-              fill: '$gradMain',
-              stroke: '$ink',
-              strokeWidth: 2.6,
-              strokeLinejoin: 'round',
-            },
-          },
-          // Dark pedestal base
+          // Stem
           {
             tag: 'rect',
-            attrs: {
-              x: 38,
-              y: 88,
-              width: 44,
-              height: 14,
-              rx: 4,
-              fill: '$gradDark',
-              stroke: '$ink',
-              strokeWidth: 2.6,
-            },
+            attrs: { x: 52, y: 73, width: 16, height: 18, rx: 4, fill: '#FF9F1C' },
           },
-          // Engraved plaque on base
+          // Bold dark pedestal
           {
             tag: 'rect',
-            attrs: { x: 48, y: 92.5, width: 24, height: 5, rx: 1.5, fill: '$gradGold' },
+            attrs: { x: 37, y: 88, width: 46, height: 15, rx: 6, fill: '#141414' },
           },
-          // Main cup bowl
+          {
+            tag: 'rect',
+            attrs: { x: 48, y: 93, width: 24, height: 5, rx: 2.5, fill: '$accent' },
+          },
+          // Main golden chalice bowl
           {
             tag: 'path',
             attrs: {
-              d: 'M35 22 H85 V50 C85 66 74 77 60 77 C46 77 35 66 35 50 Z',
-              fill: '$gradMain',
-              stroke: '$ink',
-              strokeWidth: 2.8,
-              strokeLinejoin: 'round',
+              d: 'M34 22 H86 V50 C86 67 74 78 60 78 C46 78 34 67 34 50 Z',
+              fill: '$accent',
             },
           },
-          // Top rim lip
-          {
-            tag: 'rect',
-            attrs: {
-              x: 32,
-              y: 19,
-              width: 56,
-              height: 7,
-              rx: 3.5,
-              fill: '$gradSoft',
-              stroke: '$ink',
-              strokeWidth: 2.4,
-            },
-          },
-          // Vertical metallic reflection stripe on bowl
+          // Flat right-side shade plane
           {
             tag: 'path',
             attrs: {
-              d: 'M44 30 V51 C44 58 47 64 51 68',
+              d: 'M62 22 H86 V50 C86 66 75 77 62 78 Z',
+              fill: '#FF9F1C',
+              fillOpacity: 0.42,
+            },
+          },
+          // Top lip bar
+          {
+            tag: 'rect',
+            attrs: { x: 31, y: 18, width: 58, height: 8, rx: 4, fill: '#FFE46B' },
+          },
+          // Crisp highlight stroke
+          {
+            tag: 'path',
+            attrs: {
+              d: 'M43 32 V50 C43 57 46 63 50 67',
               fill: 'none',
-              stroke: '$paper',
-              strokeWidth: 3.5,
+              stroke: '#FFFFFF',
+              strokeWidth: 4.5,
               strokeLinecap: 'round',
-              strokeOpacity: 0.6,
+              strokeOpacity: 0.72,
             },
           },
-          // Center star emblem
+          // Sparkling center star
           {
             tag: 'path',
             attrs: {
-              d: 'M60 36 L63.5 44.5 L72.5 45.2 L65.5 51 L67.6 60 L60 55.2 L52.4 60 L54.5 51 L47.5 45.2 L56.5 44.5 Z',
-              fill: '$gradPaper',
-              stroke: '$ink',
-              strokeWidth: 2.2,
-              strokeLinejoin: 'round',
+              d: 'M60 36 L63.8 45 L73 45.8 L65.8 51.8 L68 61 L60 56 L52 61 L54.2 51.8 L47 45.8 L56.2 45 Z',
+              fill: '#FFFFFF',
             },
             anim: { name: 'dc-twinkle', duration: 2.4, origin: '60px 49px' },
           },
@@ -543,73 +469,65 @@ export const CELEBRATION_STICKERS: StickerDefinition[] = [
     componentName: 'KudosClapSticker',
     category: 'Celebration & Feedback',
     motionLabel: 'Playful Rock',
-    description: 'Circular studio badge with a sculpted contoured hand and radiating celebration sparks.',
+    description: 'Cheerful waving hand decal framed by vibrant coral and spark ticks.',
     useCase: 'Team shoutouts, comment reactions, welcome sections',
     tags: ['wave', 'hello', 'kudos', 'hand', 'welcome', 'reaction'],
-    defaultAccent: '#EA580C',
-    defaultFinish: 'glossy',
+    defaultAccent: '#FF6B4A',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
       { tag: 'circle', attrs: { cx: 60, cy: 60, r: 45 } },
     ],
     layers: [
-      // Outer ring badge
       {
         tag: 'circle',
-        attrs: { cx: 60, cy: 60, r: 45, fill: '$gradMain', stroke: '$ink', strokeWidth: 2.8 },
+        attrs: { cx: 60, cy: 60, r: 45, fill: '$accent' },
       },
-      // Inner soft sky disc
       {
         tag: 'circle',
-        attrs: { cx: 60, cy: 60, r: 37, fill: '$gradSoft', stroke: '$ink', strokeWidth: 2.2 },
+        attrs: { cx: 60, cy: 60, r: 37, fill: '#FFF5EB' },
       },
       {
         tag: 'g',
         anim: { name: 'dc-swing', duration: 1.7, origin: '60px 85px' },
         children: [
-          // Motion echo arcs
           {
             tag: 'path',
             attrs: {
-              d: 'M30 46 C28 39 31 33 36 29',
+              d: 'M29 46 C27 38 30 32 36 28',
               fill: 'none',
               stroke: '$accent',
-              strokeWidth: 2.8,
+              strokeWidth: 4.2,
               strokeLinecap: 'round',
             },
           },
           {
             tag: 'path',
             attrs: {
-              d: 'M85 33 C90 38 92 44 90 50',
+              d: 'M85 31 C91 36 93 43 90 50',
               fill: 'none',
-              stroke: '$accent',
-              strokeWidth: 2.8,
+              stroke: '#3B55E6',
+              strokeWidth: 4.2,
               strokeLinecap: 'round',
             },
           },
-          // Sculpted palm silhouette
           {
             tag: 'path',
             attrs: {
-              d: 'M43 65 V43 C43 39.5 48.5 39.5 48.5 43 V54 V35 C48.5 31.5 54.5 31.5 54.5 35 V52 V32.5 C54.5 29 60.5 29 60.5 32.5 V52 V36.5 C60.5 33 66.5 33 66.5 36.5 V59 L73 51.5 C76 48.5 81 51.5 79 56.5 L72 75 C69 83 62 87 53 87 C44 87 38 80 38 71 V53 C38 49.5 43 49.5 43 53 Z',
-              fill: '$gradWarm',
-              stroke: '$ink',
-              strokeWidth: 2.8,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
+              d: 'M43 65 V42 C43 38.5 49 38.5 49 42 V54 V34 C49 30.5 55 30.5 55 34 V52 V31.5 C55 28 61 28 61 31.5 V52 V36 C61 32.5 67 32.5 67 36 V59 L73.5 51.5 C76.5 48.5 82 51.5 80 57 L73 75 C70 83 62 88 53 88 C43 88 37 80 37 71 V53 C37 49.5 43 49.5 43 53 Z',
+              fill: '#F7C631',
             },
           },
-          // Palm crease line
+          // Expressive warm cheek/palm crease
           {
             tag: 'path',
             attrs: {
               d: 'M48 68 C53 64 60 65 65 69',
               fill: 'none',
-              stroke: '$accentDark',
-              strokeWidth: 2,
+              stroke: '#EA580C',
+              strokeWidth: 3.2,
               strokeLinecap: 'round',
-              strokeOpacity: 0.45,
+              strokeOpacity: 0.55,
             },
           },
         ],
@@ -622,124 +540,95 @@ export const CELEBRATION_STICKERS: StickerDefinition[] = [
     componentName: 'RocketLaunchSticker',
     category: 'Celebration & Feedback',
     motionLabel: 'Lift Hover',
-    description: 'Retro-modern orbital capsule with dual-tone fuselage shading, glazed porthole, and flickering plume.',
+    description: 'Bold illustrated retro rocket with coral nose cone, sky porthole, and vibrant plume.',
     useCase: 'Product launches, startup hero cards, onboarding kickoffs',
     tags: ['rocket', 'launch', 'ship', 'startup', 'space'],
-    defaultAccent: '#EA580C',
-    defaultFinish: 'glossy',
+    defaultAccent: '#FF5A52',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
       {
         tag: 'path',
         attrs: {
-          d: 'M60 12 C75 24 83 45 83 72 L95 85 L80 87 H40 L25 85 L37 72 C37 45 45 24 60 12 Z',
+          d: 'M60 11 C75 23 84 44 84 72 L96 86 L80 88 H40 L24 86 L36 72 C36 44 45 23 60 11 Z',
         },
       },
-      { tag: 'path', attrs: { d: 'M50 86 L60 110 L70 86 Z' } },
+      {
+        tag: 'path',
+        attrs: { d: 'M48 84 L60 110 L72 84 Z' },
+        anim: { name: 'dc-flicker', duration: 0.85, origin: '60px 85px' },
+      },
     ],
     layers: [
       {
         tag: 'g',
         anim: { name: 'dc-float', duration: 2.2, origin: '60px 60px' },
         children: [
-          // Dual-core exhaust plume
+          // Flickering bright plume
           {
             tag: 'g',
             anim: { name: 'dc-flicker', duration: 0.85, origin: '60px 85px' },
             children: [
               {
                 tag: 'path',
-                attrs: {
-                  d: 'M49 85 L60 109 L71 85 Z',
-                  fill: '$gradMain',
-                  stroke: '$ink',
-                  strokeWidth: 2.4,
-                  strokeLinejoin: 'round',
-                },
+                attrs: { d: 'M48 84 L60 110 L72 84 Z', fill: '$accent' },
               },
               {
                 tag: 'path',
-                attrs: {
-                  d: 'M54 85 L60 100 L66 85 Z',
-                  fill: '$gradGold',
-                },
+                attrs: { d: 'M53 84 L60 101 L67 84 Z', fill: '#F7C631' },
               },
             ],
           },
-          // Thruster nozzle
+          // Thruster collar
           {
             tag: 'path',
-            attrs: {
-              d: 'M48 80 H72 L75 88 H45 Z',
-              fill: '$gradDark',
-              stroke: '$ink',
-              strokeWidth: 2.4,
-              strokeLinejoin: 'round',
-            },
+            attrs: { d: 'M47 79 H73 L76 88 H44 Z', fill: '#141414' },
           },
-          // Left & right sculpted booster fins
+          // Swept side fins
           {
             tag: 'path',
-            attrs: {
-              d: 'M39 63 L24 84 L41 82 Z',
-              fill: '$gradMain',
-              stroke: '$ink',
-              strokeWidth: 2.8,
-              strokeLinejoin: 'round',
-            },
+            attrs: { d: 'M39 62 L23 85 L42 82 Z', fill: '$accent' },
           },
           {
             tag: 'path',
-            attrs: {
-              d: 'M81 63 L96 84 L79 82 Z',
-              fill: '$accentDark',
-              stroke: '$ink',
-              strokeWidth: 2.8,
-              strokeLinejoin: 'round',
-            },
+            attrs: { d: 'M81 62 L97 85 L78 82 Z', fill: '$accentDark' },
           },
-          // Main fuselage body
+          // Pure white fuselage
           {
             tag: 'path',
             attrs: {
-              d: 'M60 13 C74 25 81 45 81 82 H39 C39 45 46 25 60 13 Z',
-              fill: '$gradPaper',
-              stroke: '$ink',
-              strokeWidth: 2.8,
-              strokeLinejoin: 'round',
+              d: 'M60 12 C75 24 82 44 82 81 H38 C38 44 45 24 60 12 Z',
+              fill: '#FFFFFF',
             },
           },
-          // Right-side fuselage contour shadow
+          // Clean soft sky-blue right fuselage shadow
           {
             tag: 'path',
             attrs: {
-              d: 'M64 18 C74 30 79 49 79 80 H69 C70 50 67 31 64 18 Z',
-              fill: '#E2E8F0',
+              d: 'M64 17 C75 30 81 49 81 81 H69 C70 50 67 31 64 17 Z',
+              fill: '#DBEAFE',
             },
           },
-          // Colored nose cone
+          // Bold coral nose cone
           {
             tag: 'path',
             attrs: {
-              d: 'M47 31 H73 C69 23 65 17 60 13 C55 17 51 23 47 31 Z',
-              fill: '$gradMain',
-              stroke: '$ink',
-              strokeWidth: 2.6,
-              strokeLinejoin: 'round',
+              d: 'M45 33 H75 C70 23 65 16 60 12 C55 16 50 23 45 33 Z',
+              fill: '$accent',
             },
           },
-          // Glazed porthole bezel + window
+          // Porthole window
           {
             tag: 'circle',
-            attrs: { cx: 60, cy: 53, r: 12.5, fill: '$gradDark', stroke: '$ink', strokeWidth: 2.4 },
+            attrs: { cx: 60, cy: 54, r: 13.5, fill: '#141414' },
           },
           {
             tag: 'circle',
-            attrs: { cx: 60, cy: 53, r: 8.5, fill: '$gradSoft' },
+            attrs: { cx: 60, cy: 54, r: 9.2, fill: '#38BDF8' },
           },
           {
-            tag: 'path',
-            attrs: { d: 'M55 49 A6 6 0 0 1 63 47', fill: 'none', stroke: '$paper', strokeWidth: 2.4, strokeLinecap: 'round' },
+            tag: 'circle',
+            attrs: { cx: 56.8, cy: 50.8, r: 3.2, fill: '#FFFFFF' },
           },
         ],
       },
@@ -751,78 +640,47 @@ export const CELEBRATION_STICKERS: StickerDefinition[] = [
     componentName: 'ApprovedPillSticker',
     category: 'Celebration & Feedback',
     motionLabel: 'Stamp Press',
-    description: 'Chunky enameled studio capsule with 3D rim bevel, check pip, and crisp OK! stamp.',
+    description: 'Saturated emerald studio capsule with crisp check badge and OK! type.',
     useCase: 'Form confirmations, QA sign-offs, checklist completions',
     tags: ['ok', 'approved', 'confirm', 'success', 'check', 'done'],
-    defaultAccent: '#059669',
-    defaultFinish: 'glossy',
+    defaultAccent: '#22C55E',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
-      { tag: 'rect', attrs: { x: 11, y: 29, width: 98, height: 62, rx: 31 } },
+      { tag: 'rect', attrs: { x: 11, y: 31, width: 98, height: 58, rx: 29 } },
     ],
     layers: [
       {
         tag: 'g',
         anim: { name: 'dc-stamp', duration: 2.7, origin: '60px 60px' },
         children: [
-          // 3D enamel bottom lip
           {
             tag: 'rect',
-            attrs: { x: 12, y: 33, width: 96, height: 58, rx: 29, fill: '$accentDeep' },
+            attrs: { x: 11, y: 31, width: 98, height: 58, rx: 29, fill: '$accent' },
           },
-          // Outer pill frame
-          {
-            tag: 'rect',
-            attrs: {
-              x: 12,
-              y: 28,
-              width: 96,
-              height: 58,
-              rx: 29,
-              fill: '$gradMain',
-              stroke: '$ink',
-              strokeWidth: 2.8,
-            },
-          },
-          // Inner porcelain plate
-          {
-            tag: 'rect',
-            attrs: {
-              x: 20,
-              y: 36,
-              width: 80,
-              height: 42,
-              rx: 21,
-              fill: '$gradPaper',
-              stroke: '$ink',
-              strokeWidth: 2.3,
-            },
-          },
-          // Checkmark circle pip on left
           {
             tag: 'circle',
-            attrs: { cx: 38, cy: 57, r: 10, fill: '$gradMain', stroke: '$ink', strokeWidth: 2 },
+            attrs: { cx: 38, cy: 60, r: 15, fill: '#FFFFFF' },
           },
           {
             tag: 'path',
             attrs: {
-              d: 'M33.5 57 L36.8 60.5 L42.8 53.8',
+              d: 'M31 60.5 L36 65.5 L45.5 55',
               fill: 'none',
-              stroke: '$paper',
-              strokeWidth: 2.6,
+              stroke: '$accent',
+              strokeWidth: 4.5,
               strokeLinecap: 'round',
               strokeLinejoin: 'round',
             },
           },
-          // Crisp OK! typography
           {
             tag: 'text',
             attrs: {
-              x: 71,
-              y: 64.5,
+              x: 78,
+              y: 68,
               textAnchor: 'middle',
-              fill: '$ink',
-              fontSize: 21,
+              fill: '#FFFFFF',
+              fontSize: 23,
               fontWeight: 900,
               fontFamily: 'ui-sans-serif, system-ui, sans-serif',
               letterSpacing: '0.03em',

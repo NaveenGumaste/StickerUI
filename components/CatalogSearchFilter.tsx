@@ -58,7 +58,7 @@ type OpenMenu = 'filters' | 'display' | 'sort' | null;
 
 const FINISH_OPTIONS: { id: StickerFinish | 'all'; label: string }[] = [
   { id: 'all', label: 'All' },
-  { id: 'matte', label: 'Matte' },
+  { id: 'flat', label: 'Flat' },
   { id: 'glossy', label: 'Glossy' },
   { id: 'foil', label: 'Foil' },
 ];
@@ -231,7 +231,7 @@ export function CatalogSearchFilter({
     (filterState.onlySaved ? 1 : 0);
 
   // Whether Display settings differ from defaults
-  const isCustomDisplay = surface !== 'auto' || globalTrigger !== 'loop';
+  const isCustomDisplay = surface !== 'auto' || globalTrigger !== 'hover';
 
   // Total active filters across search, category, finish, tags, saved
   const totalActiveFilterCount =
@@ -750,7 +750,7 @@ export function CatalogSearchFilter({
                         type="button"
                         onClick={() => {
                           onChangeSurface('auto');
-                          onChangeTrigger('loop');
+                          onChangeTrigger('hover');
                         }}
                         className="text-xs font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline underline-offset-4 cursor-pointer"
                       >

@@ -103,9 +103,18 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${bricolage.variable} ${jakarta.variable} ${jetbrains.variable}`}
     >
+      <head>
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('stickerui:theme:v1')||localStorage.getItem('diecut:theme:v1');if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}`,
+          }}
+        />
+      </head>
       <body
         suppressHydrationWarning
         className="font-sans bg-[#F8F9FA] text-[#0F172A] dark:bg-[#090909] dark:text-neutral-100 antialiased selection:bg-[#2563EB]/20 selection:text-[#1D4ED8] dark:selection:bg-[#3B82F6]/30 dark:selection:text-blue-200"

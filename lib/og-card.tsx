@@ -23,7 +23,7 @@ const CARD_SPECS: Record<OgCardKey, OgCardSpec> = {
     eyebrow: 'StickerUI',
     headline: 'Animated vector stickers for modern interfaces.',
     description:
-      '45 tactile die-cut stickers with customizable matte, glossy, and holographic foil finishes. Copy zero-dependency code instantly.',
+      '45 crisp illustrated vinyl stickers with interactive peel effect and flat, glossy, or foil finishes. Copy zero-dependency code instantly.',
     pills: ['React TSX', 'Pure SVG', 'HTML / CSS'],
     stickers: [
       {
@@ -41,7 +41,7 @@ const CARD_SPECS: Record<OgCardKey, OgCardSpec> = {
         shadow: 'rgba(16, 185, 129, 0.24)',
       },
       {
-        label: 'FOIL · GLOSSY · MATTE',
+        label: 'FLAT · GLOSSY · FOIL',
         bg: '#0F172A',
         fg: '#F8FAFC',
         rotate: '-2deg',

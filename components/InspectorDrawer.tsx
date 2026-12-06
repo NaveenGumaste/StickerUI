@@ -41,7 +41,39 @@ interface InspectorDrawerProps {
   onToggleSave: (id: string) => void;
 }
 
-const SIZE_PRESETS = [48, 64, 96, 128] as const;
+const SIZE_PRESETS = [48, 96, 128, 168] as const;
+
+const BACKGROUND_SWATCHES: {
+  id: Extract<PreviewSurface, 'white' | 'dark' | 'yellow' | 'sky'>;
+  label: string;
+  hex: string;
+  borderClass: string;
+}[] = [
+  {
+    id: 'white',
+    label: 'Pure White',
+    hex: '#FFFFFF',
+    borderClass: 'border-[#CBD5E1] dark:border-neutral-600',
+  },
+  {
+    id: 'dark',
+    label: 'Obsidian',
+    hex: '#111111',
+    borderClass: 'border-[#111111] dark:border-neutral-600',
+  },
+  {
+    id: 'yellow',
+    label: 'Sunny Yellow',
+    hex: '#FEF08A',
+    borderClass: 'border-[#EAB308]/50',
+  },
+  {
+    id: 'sky',
+    label: 'Sky Blue',
+    hex: '#DBEAFE',
+    borderClass: 'border-[#60A5FA]/50',
+  },
+];
 
 export function InspectorDrawer({
   sticker,
@@ -51,7 +83,7 @@ export function InspectorDrawer({
   onChangeConfig,
   onToggleSave,
 }: InspectorDrawerProps) {
-  const [surface, setSurface] = useState<PreviewSurface>('grid');
+  const [surface, setSurface] = useState<PreviewSurface>('white');
   const [format, setFormat] = useState<ExportFormat>('react');
   const [hexDraft, setHexDraft] = useState<{
     stickerId: string;
@@ -60,8 +92,8 @@ export function InspectorDrawer({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const stickerId = sticker?.id ?? null;
-  const accentFromConfig = config?.accentColor ?? '#2563EB';
-  const activeCopyKey = `${stickerId ?? ''}:${format}:${accentFromConfig}:${config?.finish ?? ''}:${config?.size ?? ''}:${config?.speed ?? ''}:${config?.trigger ?? ''}:${config?.showDieCut ?? ''}:${config?.shadowStyle ?? ''}`;
+  const accentFromConfig = config?.accentColor ?? '#3B55E6';
+  const activeCopyKey = `${stickerId ?? ''}:${format}:${accentFromConfig}:${config?.finish ?? ''}:${config?.size ?? ''}:${config?.speed ?? ''}:${config?.trigger ?? ''}:${config?.showDieCut ?? ''}:${config?.shadowStyle ?? ''}:${config?.peel ?? true}`;
   const copied = copiedKey === activeCopyKey;
 
   const hexInput =
@@ -70,7 +102,7 @@ export function InspectorDrawer({
       : accentFromConfig.toUpperCase();
   const hexError =
     hexDraft && hexDraft.stickerId === stickerId && !isValidHex(hexDraft.value)
-      ? 'Enter a 6-digit hex color (e.g. #2563EB)'
+      ? 'Enter a 6-digit hex color (e.g. #3B55E6)'
       : null;
 
   useEffect(() => {
@@ -148,10 +180,17 @@ export function InspectorDrawer({
 
   const stageBgClass =
     surface === 'dark'
-      ? 'bg-[#1B1B1B] border-neutral-800'
-      : surface === 'grid'
-        ? 'bg-architectural-grid-adaptive border-[#E4E7EC] dark:border-neutral-800'
-        : 'bg-white border-[#E4E7EC] dark:border-neutral-800';
+      ? 'bg-[#111111] border-neutral-800'
+      : surface === 'yellow'
+        ? 'bg-[#FEF08A] border-[#FDE047]'
+        : surface === 'sky'
+          ? 'bg-[#DBEAFE] border-[#BFDBFE]'
+          : surface === 'grid'
+            ? 'bg-architectural-grid-adaptive border-[#E4E7EC] dark:border-neutral-800'
+            : 'bg-white border-[#E4E7EC] dark:border-neutral-800';
+
+  const isLightCustomSurface =
+    surface === 'white' || surface === 'yellow' || surface === 'sky';
 
   const segGroupClass =
     'grid gap-1 rounded-lg border border-[#E2E8F0] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#0D0D0D] p-1';
@@ -201,7 +240,7 @@ export function InspectorDrawer({
                 <p className="mt-0.5 text-xs text-[#64748B] dark:text-neutral-400">
                   <span>{sticker.category}</span>
                   <span aria-hidden="true"> · </span>
-                  <span>{FINISH_LABELS[config.finish]} Finish</span>
+                  <span>{FINISH_LABELS[config.finish]}</span>
                   <span aria-hidden="true"> · </span>
                   <span>{sticker.motionLabel}</span>
                 </p>
@@ -237,44 +276,10 @@ export function InspectorDrawer({
 
             {/* Scrollable Body */}
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
-              {/* Surface Preview Toolbar & Stage */}
+              {/* Live Stage & Instant Background Swatches + Peel Toggle */}
               <div>
-                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#0F172A] dark:text-neutral-100">
-                    Live Surface Preview
-                  </span>
-                  <div
-                    role="group"
-                    aria-label="Preview surface"
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#0D0D0D] p-1"
-                  >
-                    {(
-                      [
-                        { id: 'grid', label: 'Grid' },
-                        { id: 'light', label: 'Paper' },
-                        { id: 'dark', label: 'Dark' },
-                        { id: 'context', label: 'UI Card' },
-                      ] as const
-                    ).map((s) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => setSurface(s.id)}
-                        className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                          surface === s.id
-                            ? 'bg-white dark:bg-[#262626] text-[#0F172A] dark:text-white shadow-2xs'
-                            : 'text-[#64748B] dark:text-neutral-400 hover:text-[#0F172A] dark:hover:text-white'
-                        }`}
-                      >
-                        {s.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Live Stage */}
                 <div
-                  className={`relative flex min-h-[220px] items-center justify-center rounded-xl border p-6 transition-colors ${stageBgClass}`}
+                  className={`relative flex min-h-[248px] items-center justify-center rounded-2xl border p-6 transition-colors ${stageBgClass}`}
                 >
                   {surface === 'context' ? (
                     <div className="w-full max-w-md rounded-xl border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#1B1B1B] p-5 shadow-xs">
@@ -293,7 +298,10 @@ export function InspectorDrawer({
                         <div className="shrink-0">
                           <StickerRenderer
                             sticker={sticker}
-                            config={{ ...config, size: Math.min(config.size, 84) }}
+                            config={{
+                              ...config,
+                              size: Math.min(config.size, 84),
+                            }}
                           />
                         </div>
                       </div>
@@ -302,48 +310,142 @@ export function InspectorDrawer({
                     <StickerRenderer sticker={sticker} config={config} />
                   )}
 
+                  {/* Quick Hover Hint */}
+                  {(config.trigger === 'hover' || config.peel) && (
+                    <span
+                      className={`absolute bottom-3 left-3.5 text-[11px] font-medium ${
+                        surface === 'dark'
+                          ? 'text-neutral-400'
+                          : isLightCustomSurface
+                            ? 'text-[#475569]'
+                            : 'text-[#64748B] dark:text-neutral-400'
+                      }`}
+                    >
+                      {config.trigger === 'hover' && config.peel
+                        ? 'Hover sticker to peel & animate'
+                        : config.peel
+                          ? 'Hover sticker to preview peel'
+                          : 'Hover sticker to preview motion'}
+                    </span>
+                  )}
+
                   {/* Play / Pause Stage Control */}
                   <button
                     type="button"
                     onClick={() =>
                       onChangeConfig({
                         ...config,
-                        trigger: config.trigger === 'paused' ? 'loop' : 'paused',
+                        trigger: config.trigger === 'loop' ? 'hover' : 'loop',
                       })
                     }
                     className={`absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                       surface === 'dark'
-                        ? 'border-neutral-700 bg-[#121212]/90 text-neutral-200 hover:bg-[#222222]'
-                        : 'border-[#E2E8F0] dark:border-neutral-700 bg-white/95 dark:bg-[#121212]/95 text-[#0F172A] dark:text-neutral-100 hover:bg-[#F8FAFC] dark:hover:bg-[#222222]'
+                        ? 'border-neutral-700 bg-[#1B1B1B]/95 text-neutral-200 hover:bg-[#262626]'
+                        : 'border-[#E2E8F0] bg-white/95 text-[#0F172A] hover:bg-[#F8FAFC]'
                     }`}
                   >
-                    {config.trigger === 'paused' ? (
+                    {config.trigger === 'loop' ? (
                       <>
-                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Resume</span>
+                        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Hover Mode</span>
                       </>
                     ) : (
                       <>
-                        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Pause</span>
+                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Auto Loop</span>
                       </>
                     )}
                   </button>
-
-                  {config.trigger === 'hover' && (
-                    <span
-                      className={`absolute bottom-3 left-3 text-xs font-medium ${
-                        surface === 'dark'
-                          ? 'text-neutral-400'
-                          : 'text-[#64748B] dark:text-neutral-400'
-                      }`}
-                    >
-                      Hover over sticker to preview motion
-                    </span>
-                  )}
                 </div>
 
-                <p className="mt-2.5 text-xs leading-relaxed text-[#475569] dark:text-neutral-400">
+                {/* Quick Controls Row: Background Swatches + Peel Effect Toggle */}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="text-xs font-medium text-[#475569] dark:text-neutral-400">
+                      Background
+                    </span>
+                    <div
+                      role="group"
+                      aria-label="Preview background swatches"
+                      className="flex items-center gap-2"
+                    >
+                      {BACKGROUND_SWATCHES.map((swatch) => {
+                        const active = surface === swatch.id;
+                        return (
+                          <button
+                            key={swatch.id}
+                            type="button"
+                            title={swatch.label}
+                            aria-label={`Preview on ${swatch.label}`}
+                            aria-pressed={active}
+                            onClick={() => setSurface(swatch.id)}
+                            style={{ backgroundColor: swatch.hex }}
+                            className={`h-7 w-7 rounded-full border transition-all cursor-pointer ${swatch.borderClass} ${
+                              active
+                                ? 'ring-2 ring-offset-2 ring-[#0F172A] dark:ring-white dark:ring-offset-[#121212] scale-105'
+                                : 'hover:scale-105'
+                            }`}
+                          />
+                        );
+                      })}
+                    </div>
+
+                    <div className="h-4 w-px bg-[#E2E8F0] dark:bg-neutral-800" />
+
+                    <div className="inline-flex items-center gap-1">
+                      {(
+                        [
+                          { id: 'grid', label: 'Grid' },
+                          { id: 'context', label: 'UI Card' },
+                        ] as const
+                      ).map((mode) => (
+                        <button
+                          key={mode.id}
+                          type="button"
+                          onClick={() => setSurface(mode.id)}
+                          className={`rounded-md px-2 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                            surface === mode.id
+                              ? 'bg-[#0F172A] dark:bg-white text-white dark:text-neutral-950'
+                              : 'text-[#64748B] dark:text-neutral-400 hover:bg-[#F1F5F9] dark:hover:bg-[#1E1E1E] hover:text-[#0F172A] dark:hover:text-white'
+                          }`}
+                        >
+                          {mode.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Interactive Peel Effect Switch */}
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-xs font-medium text-[#475569] dark:text-neutral-400">
+                      Peel effect
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={config.peel}
+                      aria-label="Toggle interactive peel effect"
+                      onClick={() =>
+                        onChangeConfig({ ...config, peel: !config.peel })
+                      }
+                      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                        config.peel
+                          ? 'bg-[#0F172A] dark:bg-white'
+                          : 'bg-[#CBD5E1] dark:bg-neutral-700'
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-4.5 w-4.5 transform rounded-full transition-transform ${
+                          config.peel
+                            ? 'translate-x-5.5 bg-white dark:bg-neutral-950'
+                            : 'translate-x-1 bg-white dark:bg-neutral-200'
+                        }`}
+                      />
+                    </button>
+                  </div>
+                </div>
+
+                <p className="mt-3 text-xs leading-relaxed text-[#475569] dark:text-neutral-400">
                   {sticker.description}
                 </p>
               </div>
@@ -385,7 +487,7 @@ export function InspectorDrawer({
                       id="sticker-size-range"
                       type="range"
                       min={32}
-                      max={160}
+                      max={180}
                       step={4}
                       value={config.size}
                       onChange={(e) =>
@@ -394,7 +496,7 @@ export function InspectorDrawer({
                           size: Number(e.target.value),
                         })
                       }
-                      className="mt-2 w-full accent-[#2563EB] dark:accent-[#3B82F6] cursor-pointer"
+                      className="mt-2 w-full accent-[#0F172A] dark:accent-white cursor-pointer"
                     />
                     <div className="mt-2 flex items-center gap-1.5">
                       {SIZE_PRESETS.map((preset) => (
@@ -423,7 +525,7 @@ export function InspectorDrawer({
                     >
                       Accent Color
                     </label>
-                    <div className="mt-2 flex items-center gap-2">
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
                       {CURATED_SWATCHES.map((swatch) => {
                         const selected =
                           config.accentColor.toLowerCase() ===
@@ -442,7 +544,7 @@ export function InspectorDrawer({
                               });
                             }}
                             style={{ backgroundColor: swatch.hex }}
-                            className={`h-7 w-7 rounded-full border-2 transition-transform cursor-pointer ${
+                            className={`h-6.5 w-6.5 rounded-full border-2 transition-transform cursor-pointer ${
                               selected
                                 ? 'scale-110 border-[#0F172A] dark:border-white ring-2 ring-[#2563EB]/40 dark:ring-[#3B82F6]/50'
                                 : 'border-white dark:border-neutral-800 shadow-xs hover:scale-105'
@@ -481,7 +583,7 @@ export function InspectorDrawer({
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium text-[#334155] dark:text-neutral-300">
-                      Physical Sticker Finish
+                      Vinyl Finish
                     </span>
                     <span className="text-[11px] text-[#64748B] dark:text-neutral-400">
                       Default: {FINISH_LABELS[sticker.defaultFinish]}
@@ -490,8 +592,8 @@ export function InspectorDrawer({
                   <div className={`mt-2 grid-cols-3 ${segGroupClass}`}>
                     {(
                       [
-                        { id: 'matte', label: 'Tactile Matte' },
-                        { id: 'glossy', label: 'Glossy Vinyl' },
+                        { id: 'flat', label: 'Flat Vinyl' },
+                        { id: 'glossy', label: 'Glossy Sheen' },
                         { id: 'foil', label: 'Prism Foil' },
                       ] as { id: StickerFinish; label: string }[]
                     ).map((opt) => (
@@ -541,16 +643,7 @@ export function InspectorDrawer({
                     <span className="block text-xs font-medium text-[#334155] dark:text-neutral-300">
                       Motion Trigger
                     </span>
-                    <div className={`mt-2 grid-cols-2 ${segGroupClass}`}>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onChangeConfig({ ...config, trigger: 'loop' })
-                        }
-                        className={segBtnClass(config.trigger === 'loop')}
-                      >
-                        Always Loop
-                      </button>
+                    <div className={`mt-2 grid-cols-3 ${segGroupClass}`}>
                       <button
                         type="button"
                         onClick={() =>
@@ -558,14 +651,32 @@ export function InspectorDrawer({
                         }
                         className={segBtnClass(config.trigger === 'hover')}
                       >
-                        Play on Hover
+                        Hover
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChangeConfig({ ...config, trigger: 'loop' })
+                        }
+                        className={segBtnClass(config.trigger === 'loop')}
+                      >
+                        Loop
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChangeConfig({ ...config, trigger: 'paused' })
+                        }
+                        className={segBtnClass(config.trigger === 'paused')}
+                      >
+                        Paused
                       </button>
                     </div>
                   </div>
 
                   <div>
                     <span className="block text-xs font-medium text-[#334155] dark:text-neutral-300">
-                      Die-Cut Contour
+                      Kiss-Cut Border
                     </span>
                     <div className={`mt-2 grid-cols-2 ${segGroupClass}`}>
                       <button
@@ -575,7 +686,7 @@ export function InspectorDrawer({
                         }
                         className={segBtnClass(config.showDieCut)}
                       >
-                        Die-Cut Border
+                        White Vinyl
                       </button>
                       <button
                         type="button"
@@ -584,21 +695,21 @@ export function InspectorDrawer({
                         }
                         className={segBtnClass(!config.showDieCut)}
                       >
-                        No Outline
+                        Borderless
                       </button>
                     </div>
                   </div>
 
                   <div>
                     <span className="block text-xs font-medium text-[#334155] dark:text-neutral-300">
-                      Surface Lift Shadow
+                      Drop Shadow
                     </span>
                     <div className={`mt-2 grid-cols-3 ${segGroupClass}`}>
                       {(
                         [
                           { id: 'crisp', label: 'Crisp' },
                           { id: 'subtle', label: 'Subtle' },
-                          { id: 'flat', label: 'Flat' },
+                          { id: 'flat', label: 'None' },
                         ] as { id: ShadowStyle; label: string }[]
                       ).map((sh) => (
                         <button

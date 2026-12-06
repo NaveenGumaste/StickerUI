@@ -59,7 +59,7 @@ export function Navbar({
           <Link href="/#in-context" className={navLinkClass(false)}>
             In Context
           </Link>
-          <Link href="/#about" className={navLinkClass(false)}>
+          <Link href="/about" className={navLinkClass(pathname === '/about')}>
             About
           </Link>
           <Link

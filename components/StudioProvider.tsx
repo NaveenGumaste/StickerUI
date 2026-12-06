@@ -2,12 +2,15 @@
 
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
 } from 'react';
+import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
 import { STICKER_CATALOG } from '@/lib/stickers/catalog';
 import {
   mergeWithDefaults,
@@ -16,8 +19,17 @@ import {
 } from '@/lib/stickers/types';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
-import { InspectorDrawer } from './InspectorDrawer';
-import { SavedPackDrawer } from './SavedPackDrawer';
+import { PageTransition } from './PageTransition';
+
+const InspectorDrawer = dynamic(
+  () => import('./InspectorDrawer').then((mod) => mod.InspectorDrawer),
+  { ssr: false }
+);
+
+const SavedPackDrawer = dynamic(
+  () => import('./SavedPackDrawer').then((mod) => mod.SavedPackDrawer),
+  { ssr: false }
+);
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -31,6 +43,14 @@ const LEGACY_STORAGE_KEYS: Record<string, string> = {
   [CONFIG_STORAGE_KEY]: 'diecut:custom-configs:v1',
   [THEME_STORAGE_KEY]: 'diecut:theme:v1',
 };
+
+const PREFETCH_ROUTES = [
+  '/',
+  '/stickerbook',
+  '/about',
+  '/changelog',
+  '/privacy',
+] as const;
 
 function subscribeStorage(callback: () => void) {
   window.addEventListener('storage', callback);
@@ -95,8 +115,39 @@ export function useStudio() {
 }
 
 export function StudioProvider({ children }: { children: React.ReactNode }) {
-  const [selectedStickerId, setSelectedStickerId] = useState<string | null>(null);
+  const router = useRouter();
+  const [selectedStickerId, setSelectedStickerId] = useState<string | null>(
+    null
+  );
+  const [hasOpenedInspector, setHasOpenedInspector] = useState(false);
   const [isPackOpen, setIsPackOpen] = useState(false);
+  const [hasOpenedPack, setHasOpenedPack] = useState(false);
+
+  // Warm up secondary routes (especially /stickerbook) in idle time so page transitions feel instant
+  useEffect(() => {
+    const warmRoutes = () => {
+      for (const route of PREFETCH_ROUTES) {
+        router.prefetch(route);
+      }
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(warmRoutes, { timeout: 600 });
+      return () => {
+        if (typeof win.cancelIdleCallback === 'function') {
+          win.cancelIdleCallback(id);
+        }
+      };
+    }
+
+    const timer = window.setTimeout(warmRoutes, 150);
+    return () => window.clearTimeout(timer);
+  }, [router]);
 
   const rawTheme = useSyncExternalStore(
     subscribeStorage,
@@ -162,37 +213,53 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     [savedIds]
   );
 
-  const setTheme = (next: ThemeMode) => {
+  const setTheme = useCallback((next: ThemeMode) => {
     writeStorageString(THEME_STORAGE_KEY, next);
-  };
+  }, []);
 
-  const toggleTheme = () => {
+  const toggleTheme = useCallback(() => {
     setTheme(theme === 'dark' ? 'light' : 'dark');
-  };
+  }, [setTheme, theme]);
 
-  const toggleSave = (id: string) => {
-    const next = savedIds.includes(id)
-      ? savedIds.filter((item) => item !== id)
-      : [...savedIds, id];
-    writeStorageString(SAVED_STORAGE_KEY, JSON.stringify(next));
-  };
+  const toggleSave = useCallback(
+    (id: string) => {
+      const next = savedIds.includes(id)
+        ? savedIds.filter((item) => item !== id)
+        : [...savedIds, id];
+      writeStorageString(SAVED_STORAGE_KEY, JSON.stringify(next));
+    },
+    [savedIds]
+  );
 
-  const updateConfig = (next: StickerConfig) => {
-    if (!selectedStickerId) return;
-    writeStorageString(
-      CONFIG_STORAGE_KEY,
-      JSON.stringify({ ...customConfigs, [selectedStickerId]: next })
-    );
-  };
+  const selectSticker = useCallback((sticker: StickerDefinition) => {
+    setHasOpenedInspector(true);
+    setSelectedStickerId(sticker.id);
+  }, []);
 
-  const clearAllLocalData = () => {
+  const openSavedPack = useCallback(() => {
+    setHasOpenedPack(true);
+    setIsPackOpen(true);
+  }, []);
+
+  const updateConfig = useCallback(
+    (next: StickerConfig) => {
+      if (!selectedStickerId) return;
+      writeStorageString(
+        CONFIG_STORAGE_KEY,
+        JSON.stringify({ ...customConfigs, [selectedStickerId]: next })
+      );
+    },
+    [customConfigs, selectedStickerId]
+  );
+
+  const clearAllLocalData = useCallback(() => {
     removeStorageKeys([
       SAVED_STORAGE_KEY,
       CONFIG_STORAGE_KEY,
       THEME_STORAGE_KEY,
       ...Object.values(LEGACY_STORAGE_KEYS),
     ]);
-  };
+  }, []);
 
   const contextValue = useMemo<StudioContextValue>(
     () => ({
@@ -202,12 +269,21 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       savedIds,
       customConfigs,
       toggleSave,
-      selectSticker: (sticker) => setSelectedStickerId(sticker.id),
-      openSavedPack: () => setIsPackOpen(true),
+      selectSticker,
+      openSavedPack,
       clearAllLocalData,
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [theme, savedIds, customConfigs]
+    [
+      theme,
+      setTheme,
+      toggleTheme,
+      savedIds,
+      customConfigs,
+      toggleSave,
+      selectSticker,
+      openSavedPack,
+      clearAllLocalData,
+    ]
   );
 
   return (
@@ -217,43 +293,51 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
           savedCount={savedIds.length}
           theme={theme}
           onToggleTheme={toggleTheme}
-          onOpenSavedPack={() => setIsPackOpen(true)}
+          onOpenSavedPack={openSavedPack}
         />
 
-        <main className="flex-1">{children}</main>
+        <PageTransition>
+          <main className="flex-1">{children}</main>
 
-        <Footer
-          theme={theme}
-          onSetTheme={setTheme}
-          onOpenSavedPack={() => setIsPackOpen(true)}
-          onSelectSticker={(sticker) => setSelectedStickerId(sticker.id)}
-        />
+          <Footer
+            theme={theme}
+            onSetTheme={setTheme}
+            onOpenSavedPack={openSavedPack}
+            onSelectSticker={selectSticker}
+          />
+        </PageTransition>
 
-        <InspectorDrawer
-          sticker={selectedSticker}
-          config={activeConfig}
-          isSaved={selectedSticker ? savedIds.includes(selectedSticker.id) : false}
-          onClose={() => setSelectedStickerId(null)}
-          onChangeConfig={updateConfig}
-          onToggleSave={toggleSave}
-        />
+        {hasOpenedInspector && (
+          <InspectorDrawer
+            sticker={selectedSticker}
+            config={activeConfig}
+            isSaved={
+              selectedSticker ? savedIds.includes(selectedSticker.id) : false
+            }
+            onClose={() => setSelectedStickerId(null)}
+            onChangeConfig={updateConfig}
+            onToggleSave={toggleSave}
+          />
+        )}
 
-        <SavedPackDrawer
-          open={isPackOpen}
-          savedStickers={savedStickers}
-          customConfigs={customConfigs}
-          onClose={() => setIsPackOpen(false)}
-          onRemove={(id) =>
-            writeStorageString(
-              SAVED_STORAGE_KEY,
-              JSON.stringify(savedIds.filter((item) => item !== id))
-            )
-          }
-          onClearAll={() =>
-            writeStorageString(SAVED_STORAGE_KEY, JSON.stringify([]))
-          }
-          onInspect={(sticker) => setSelectedStickerId(sticker.id)}
-        />
+        {hasOpenedPack && (
+          <SavedPackDrawer
+            open={isPackOpen}
+            savedStickers={savedStickers}
+            customConfigs={customConfigs}
+            onClose={() => setIsPackOpen(false)}
+            onRemove={(id) =>
+              writeStorageString(
+                SAVED_STORAGE_KEY,
+                JSON.stringify(savedIds.filter((item) => item !== id))
+              )
+            }
+            onClearAll={() =>
+              writeStorageString(SAVED_STORAGE_KEY, JSON.stringify([]))
+            }
+            onInspect={selectSticker}
+          />
+        )}
       </div>
     </StudioContext.Provider>
   );

@@ -46,17 +46,23 @@ export function SavedPackDrawer({
     return () => window.removeEventListener('keydown', handleKey);
   }, [open, onClose]);
 
-  const bundleCode =
-    savedStickers.length > 0
-      ? generateReactPackBundle(
-          savedStickers.map((sticker) => ({
-            sticker,
-            config: mergeWithDefaults(sticker, customConfigs[sticker.id]),
-          }))
-        )
-      : '';
+  const bundleCode = React.useMemo(
+    () =>
+      open && savedStickers.length > 0
+        ? generateReactPackBundle(
+            savedStickers.map((sticker) => ({
+              sticker,
+              config: mergeWithDefaults(sticker, customConfigs[sticker.id]),
+            }))
+          )
+        : '',
+    [open, savedStickers, customConfigs]
+  );
 
-  const bundleSize = bundleCode ? getByteSizeLabel(bundleCode) : '0 B';
+  const bundleSize = React.useMemo(
+    () => (bundleCode ? getByteSizeLabel(bundleCode) : '0 B'),
+    [bundleCode]
+  );
 
   const handleCopyBundle = async () => {
     if (!bundleCode) return;

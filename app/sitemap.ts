@@ -8,6 +8,7 @@ const PUBLIC_ROUTES: Array<{
 }> = [
   { path: '/', changeFrequency: 'monthly', priority: 1.0 },
   { path: '/stickerbook', changeFrequency: 'weekly', priority: 0.9 },
+  { path: '/about', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/changelog', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/privacy', changeFrequency: 'yearly', priority: 0.4 },
 ];

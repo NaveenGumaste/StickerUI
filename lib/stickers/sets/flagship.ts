@@ -7,11 +7,11 @@ export const FLAGSHIP_STICKERS: StickerDefinition[] = [
     componentName: 'NightModeMoonSticker',
     category: 'UI & Navigation',
     motionLabel: 'Lunar Float',
-    description: 'Obsidian night medallion framing a golden sculpted crescent moon and twinkling companion star.',
+    description: 'Deep jet night disc with periwinkle rim, sunny crescent moon, and twinkling star.',
     useCase: 'Theme toggles, dark-mode announcements, night-owl footers',
     tags: ['dark', 'moon', 'night', 'theme', 'stars', 'mode'],
-    defaultAccent: '#2563EB',
-    defaultFinish: 'foil',
+    defaultAccent: '#6579F5',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
       { tag: 'circle', attrs: { cx: 60, cy: 60, r: 45 } },
@@ -21,45 +21,26 @@ export const FLAGSHIP_STICKERS: StickerDefinition[] = [
         tag: 'g',
         anim: { name: 'dc-float', duration: 3.4, origin: '60px 60px' },
         children: [
-          { tag: 'circle', attrs: { cx: 60, cy: 62, r: 44, fill: '#020617' } },
-          { tag: 'circle', attrs: { cx: 60, cy: 60, r: 44, fill: '$gradDark', stroke: '$ink', strokeWidth: 2.8 } },
-          { tag: 'circle', attrs: { cx: 60, cy: 60, r: 36, fill: 'none', stroke: '$accentLight', strokeWidth: 1.4, strokeDasharray: '3 4', strokeOpacity: 0.45 } },
-          // Sculpted golden crescent moon
+          { tag: 'circle', attrs: { cx: 60, cy: 60, r: 45, fill: '$accent' } },
+          { tag: 'circle', attrs: { cx: 60, cy: 60, r: 38, fill: '#141414' } },
+          // Lush golden crescent moon
           {
             tag: 'path',
             attrs: {
-              d: 'M64 31 C48 33 36 46 37 62 C38 78 52 90 68 88 C75 87 81 84 85 79 C73 80 61 72 59 59 C57 48 61 38 69 32 C67 31.3 65.5 31 64 31 Z',
-              fill: '$gradGold',
-              stroke: '$ink',
-              strokeWidth: 2.5,
-              strokeLinejoin: 'round',
+              d: 'M64 30 C47 32 35 46 36 62 C37 79 51 91 68 89 C75 88 82 84 86 79 C73 80 61 72 59 59 C57 48 61 38 70 31 C68 30.3 66 30 64 30 Z',
+              fill: '#F7C631',
             },
           },
-          // Crescent rim sheen
+          // Twinkling white star
           {
             tag: 'path',
             attrs: {
-              d: 'M44 58 C44 48 50 40 58 36',
-              fill: 'none',
-              stroke: '$paper',
-              strokeWidth: 2.6,
-              strokeLinecap: 'round',
-              strokeOpacity: 0.65,
+              d: 'M79 33 L82.5 42 L91.5 45.5 L82.5 49 L79 58 L75.5 49 L66.5 45.5 L75.5 42 Z',
+              fill: '#FFFFFF',
             },
+            anim: { name: 'dc-twinkle', duration: 2.2, origin: '79px 45.5px' },
           },
-          // Twinkling companion star
-          {
-            tag: 'path',
-            attrs: {
-              d: 'M79 34 L82 42 L90 45 L82 48 L79 56 L76 48 L68 45 L76 42 Z',
-              fill: '$gradPaper',
-              stroke: '$ink',
-              strokeWidth: 1.8,
-              strokeLinejoin: 'round',
-            },
-            anim: { name: 'dc-twinkle', duration: 2.2, origin: '79px 45px' },
-          },
-          { tag: 'circle', attrs: { cx: 74, cy: 64, r: 2.3, fill: '$accentLight' } },
+          { tag: 'circle', attrs: { cx: 73, cy: 65, r: 3, fill: '#FF7A90' } },
         ],
       },
     ],
@@ -70,49 +51,45 @@ export const FLAGSHIP_STICKERS: StickerDefinition[] = [
     componentName: 'ZeroDepsSealSticker',
     category: 'Developer & Code',
     motionLabel: 'Precision Tilt',
-    description: 'Octagonal foundry engineering stamp celebrating zero-dependency lightweight code.',
+    description: 'Vibrant emerald octagon badge celebrating zero-dependency lightweight code.',
     useCase: 'Library homepages, README badges, developer landing sections',
     tags: ['zero', 'deps', 'lightweight', 'fast', 'clean', 'code'],
-    defaultAccent: '#059669',
-    defaultFinish: 'glossy',
+    defaultAccent: '#22C55E',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
-      { tag: 'polygon', attrs: { points: '42,14 78,14 106,42 106,78 78,106 42,106 14,78 14,42' } },
+      {
+        tag: 'polygon',
+        attrs: { points: '42,13 78,13 107,42 107,78 78,107 42,107 13,78 13,42' },
+      },
     ],
     layers: [
       {
         tag: 'g',
         anim: { name: 'dc-tilt', duration: 3.4, origin: '60px 60px' },
         children: [
-          { tag: 'polygon', attrs: { points: '42,17 78,17 106,45 106,81 78,109 42,109 14,81 14,45', fill: '$accentDeep' } },
           {
             tag: 'polygon',
             attrs: {
-              points: '42,14 78,14 106,42 106,78 78,106 42,106 14,78 14,42',
-              fill: '$gradMain',
-              stroke: '$ink',
-              strokeWidth: 2.8,
-              strokeLinejoin: 'round',
+              points: '42,13 78,13 107,42 107,78 78,107 42,107 13,78 13,42',
+              fill: '$accent',
             },
           },
           {
             tag: 'polygon',
             attrs: {
               points: '45,22 75,22 98,45 98,75 75,98 45,98 22,75 22,45',
-              fill: '$gradPaper',
-              stroke: '$ink',
-              strokeWidth: 2.2,
-              strokeLinejoin: 'round',
+              fill: '#FFFFFF',
             },
           },
           {
             tag: 'text',
             attrs: {
               x: 60,
-              y: 61,
+              y: 62,
               textAnchor: 'middle',
-              fill: '$ink',
-              fontSize: 27,
+              fill: '#141414',
+              fontSize: 28,
               fontWeight: 900,
               fontFamily: 'ui-monospace, SFMono-Regular, monospace',
             },
@@ -122,10 +99,10 @@ export const FLAGSHIP_STICKERS: StickerDefinition[] = [
             tag: 'text',
             attrs: {
               x: 60,
-              y: 77,
+              y: 78,
               textAnchor: 'middle',
-              fill: '$accentDark',
-              fontSize: 10.5,
+              fill: '$accent',
+              fontSize: 11,
               fontWeight: 900,
               fontFamily: 'ui-sans-serif, system-ui, sans-serif',
               letterSpacing: '0.14em',
@@ -142,52 +119,70 @@ export const FLAGSHIP_STICKERS: StickerDefinition[] = [
     componentName: 'FpsDialSticker',
     category: 'Dashboard & Status',
     motionLabel: 'Needle Sweep',
-    description: 'Machined studio tachometer badge with high-speed gauge arc and animated sweeping needle.',
+    description: 'High-contrast graphic tachometer with cobalt speed arc and sweeping coral needle.',
     useCase: 'Performance callouts, animation showcases, speed benchmarks',
     tags: ['60fps', 'fps', 'speed', 'gauge', 'performance', 'motion'],
-    defaultAccent: '#2563EB',
-    defaultFinish: 'glossy',
+    defaultAccent: '#3B55E6',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
       { tag: 'circle', attrs: { cx: 60, cy: 60, r: 45 } },
     ],
     layers: [
-      { tag: 'circle', attrs: { cx: 60, cy: 62, r: 44, fill: '#020617' } },
-      { tag: 'circle', attrs: { cx: 60, cy: 60, r: 44, fill: '$gradDark', stroke: '$ink', strokeWidth: 2.8 } },
-      { tag: 'circle', attrs: { cx: 60, cy: 60, r: 36, fill: '$gradPaper', stroke: '$ink', strokeWidth: 2.2 } },
-      // Gauge track arc
+      { tag: 'circle', attrs: { cx: 60, cy: 60, r: 45, fill: '#141414' } },
+      { tag: 'circle', attrs: { cx: 60, cy: 60, r: 37, fill: '#FFFFFF' } },
+      // Gauge base arc
       {
         tag: 'path',
         attrs: {
           d: 'M34 70 A28 28 0 1 1 86 70',
           fill: 'none',
           stroke: '#E2E8F0',
-          strokeWidth: 7,
+          strokeWidth: 8,
           strokeLinecap: 'round',
         },
       },
-      // Active high-performance cobalt arc
+      // Active cobalt speed arc
       {
         tag: 'path',
         attrs: {
-          d: 'M34 70 A28 28 0 0 1 83 45',
+          d: 'M34 70 A28 28 0 0 1 82 44',
           fill: 'none',
-          stroke: '$gradMain',
-          strokeWidth: 7,
+          stroke: '$accent',
+          strokeWidth: 8,
           strokeLinecap: 'round',
         },
       },
-      // Sweeping tachometer needle
+      // Redline peak segment
+      {
+        tag: 'path',
+        attrs: {
+          d: 'M82 44 A28 28 0 0 1 86 70',
+          fill: 'none',
+          stroke: '#F7C631',
+          strokeWidth: 8,
+          strokeLinecap: 'round',
+        },
+      },
+      // Sweeping needle
       {
         tag: 'g',
         anim: { name: 'dc-compass', duration: 2.4, origin: '60px 64px' },
         children: [
           {
             tag: 'line',
-            attrs: { x1: 60, y1: 64, x2: 78, y2: 43, stroke: '#E11D48', strokeWidth: 4, strokeLinecap: 'round' },
+            attrs: {
+              x1: 60,
+              y1: 64,
+              x2: 79,
+              y2: 42,
+              stroke: '#FF5A52',
+              strokeWidth: 5,
+              strokeLinecap: 'round',
+            },
           },
-          { tag: 'circle', attrs: { cx: 60, cy: 64, r: 6.5, fill: '$gradDark', stroke: '$ink', strokeWidth: 2 } },
-          { tag: 'circle', attrs: { cx: 60, cy: 64, r: 2.3, fill: '$paper' } },
+          { tag: 'circle', attrs: { cx: 60, cy: 64, r: 6.5, fill: '#141414' } },
+          { tag: 'circle', attrs: { cx: 60, cy: 64, r: 2.5, fill: '#FFFFFF' } },
         ],
       },
       {
@@ -196,8 +191,8 @@ export const FLAGSHIP_STICKERS: StickerDefinition[] = [
           x: 60,
           y: 86,
           textAnchor: 'middle',
-          fill: '$ink',
-          fontSize: 11.5,
+          fill: '#141414',
+          fontSize: 12,
           fontWeight: 900,
           fontFamily: 'ui-monospace, SFMono-Regular, monospace',
           letterSpacing: '0.04em',
@@ -212,48 +207,35 @@ export const FLAGSHIP_STICKERS: StickerDefinition[] = [
     componentName: 'PixelPaletteSticker',
     category: 'Editorial & Objects',
     motionLabel: 'Fan Swing',
-    description: 'Tri-blade studio color swatch deck pivoted on a brass rivet for brand and theme craft.',
+    description: 'Tri-blade graphic color swatch deck fanning vibrant ink samples.',
     useCase: 'About sections, design systems, customization callouts',
     tags: ['palette', 'color', 'swatch', 'design', 'craft', 'studio'],
-    defaultAccent: '#EA580C',
-    defaultFinish: 'matte',
+    defaultAccent: '#FF5A52',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
-      { tag: 'rect', attrs: { x: 24, y: 18, width: 42, height: 84, rx: 10, transform: 'rotate(-16 54 88)' } },
-      { tag: 'rect', attrs: { x: 40, y: 18, width: 42, height: 84, rx: 10, transform: 'rotate(18 54 88)' } },
-    ],
-    layers: [
-      // Back left slate blade
       {
         tag: 'rect',
         attrs: {
-          x: 26,
-          y: 20,
+          x: 25,
+          y: 19,
           width: 38,
-          height: 82,
-          rx: 9,
+          height: 84,
+          rx: 10,
           transform: 'rotate(-20 52 86)',
-          fill: '$gradDark',
-          stroke: '$ink',
-          strokeWidth: 2.6,
         },
       },
-      // Middle gold blade
       {
         tag: 'rect',
         attrs: {
           x: 37,
-          y: 18,
+          y: 17,
           width: 38,
-          height: 82,
-          rx: 9,
+          height: 84,
+          rx: 10,
           transform: 'rotate(2 52 86)',
-          fill: '$gradGold',
-          stroke: '$ink',
-          strokeWidth: 2.6,
         },
       },
-      // Animated fanning foreground accent blade
       {
         tag: 'g',
         anim: { name: 'dc-swing', duration: 2.8, origin: '52px 86px' },
@@ -262,35 +244,77 @@ export const FLAGSHIP_STICKERS: StickerDefinition[] = [
             tag: 'rect',
             attrs: {
               x: 42,
-              y: 22,
+              y: 21,
               width: 38,
-              height: 82,
-              rx: 9,
+              height: 84,
+              rx: 10,
               transform: 'rotate(20 52 86)',
-              fill: '$gradPaper',
-              stroke: '$ink',
-              strokeWidth: 2.6,
+            },
+          },
+        ],
+      },
+    ],
+    layers: [
+      // Back jet blade
+      {
+        tag: 'rect',
+        attrs: {
+          x: 25,
+          y: 19,
+          width: 38,
+          height: 84,
+          rx: 10,
+          transform: 'rotate(-20 52 86)',
+          fill: '#141414',
+        },
+      },
+      // Middle sunny blade
+      {
+        tag: 'rect',
+        attrs: {
+          x: 37,
+          y: 17,
+          width: 38,
+          height: 84,
+          rx: 10,
+          transform: 'rotate(2 52 86)',
+          fill: '#F7C631',
+        },
+      },
+      // Fanning front swatch blade
+      {
+        tag: 'g',
+        anim: { name: 'dc-swing', duration: 2.8, origin: '52px 86px' },
+        children: [
+          {
+            tag: 'rect',
+            attrs: {
+              x: 42,
+              y: 21,
+              width: 38,
+              height: 84,
+              rx: 10,
+              transform: 'rotate(20 52 86)',
+              fill: '#FFFFFF',
             },
           },
           {
             tag: 'rect',
             attrs: {
               x: 47,
-              y: 27,
+              y: 26,
               width: 28,
               height: 44,
-              rx: 5,
+              rx: 6,
               transform: 'rotate(20 52 86)',
-              fill: '$gradMain',
-              stroke: '$ink',
-              strokeWidth: 1.8,
+              fill: '$accent',
             },
           },
         ],
       },
-      // Brass pivot grommet
-      { tag: 'circle', attrs: { cx: 52, cy: 86, r: 7.5, fill: '$gradGold', stroke: '$ink', strokeWidth: 2.3 } },
-      { tag: 'circle', attrs: { cx: 52, cy: 86, r: 2.8, fill: '$paper', stroke: '$ink', strokeWidth: 1.5 } },
+      // Pivot rivet
+      { tag: 'circle', attrs: { cx: 52, cy: 86, r: 8, fill: '#3B55E6' } },
+      { tag: 'circle', attrs: { cx: 52, cy: 86, r: 3, fill: '#FFFFFF' } },
     ],
   },
   {
@@ -299,53 +323,44 @@ export const FLAGSHIP_STICKERS: StickerDefinition[] = [
     componentName: 'DragPeelSticker',
     category: 'Celebration & Feedback',
     motionLabel: 'Corner Lift',
-    description: 'Circular die-cut studio sticker with an animated curling peel edge revealing crisp backing.',
+    description: 'Saturated cobalt vinyl sticker with an animated marigold curling peel flap.',
     useCase: 'Interactive hero accents, copy-paste tutorials, sticker packs',
     tags: ['peel', 'sticker', 'copy', 'paste', 'vinyl', 'craft'],
-    defaultAccent: '#2563EB',
-    defaultFinish: 'glossy',
+    defaultAccent: '#3B55E6',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
       { tag: 'circle', attrs: { cx: 60, cy: 60, r: 44 } },
     ],
     layers: [
-      // Revealed backing paper behind the peel
-      { tag: 'circle', attrs: { cx: 60, cy: 60, r: 43, fill: '$gradPaper', stroke: '$ink', strokeWidth: 2.6 } },
-      // Main vibrant disc clipped diagonally at bottom-right peel
+      { tag: 'circle', attrs: { cx: 60, cy: 60, r: 44, fill: '#F1F5F9' } },
       {
         tag: 'path',
         attrs: {
-          d: 'M60 17 A43 43 0 1 0 100 75 L71 71 L75 100 A43 43 0 0 0 103 60 A43 43 0 0 0 60 17 Z',
-          fill: '$gradMain',
-          stroke: '$ink',
-          strokeWidth: 2.6,
-          strokeLinejoin: 'round',
+          d: 'M60 16 A44 44 0 1 0 101 75 L71 71 L75 101 A44 44 0 0 0 104 60 A44 44 0 0 0 60 16 Z',
+          fill: '$accent',
         },
       },
-      // Crisp PEEL label
       {
         tag: 'text',
         attrs: {
           x: 56,
-          y: 62,
+          y: 63,
           textAnchor: 'middle',
-          fill: '$paper',
-          fontSize: 17,
+          fill: '#FFFFFF',
+          fontSize: 18,
           fontWeight: 900,
           fontFamily: 'ui-sans-serif, system-ui, sans-serif',
           letterSpacing: '0.08em',
         },
         text: 'PEEL',
       },
-      // Animated curling corner flap
+      // Curled marigold flap
       {
         tag: 'path',
         attrs: {
-          d: 'M69 99 C70 84 74 75 80 71 C84 76 92 75 100 74 C94 87 83 96 69 99 Z',
-          fill: '$gradSoft',
-          stroke: '$ink',
-          strokeWidth: 2.6,
-          strokeLinejoin: 'round',
+          d: 'M69 101 C70 84 74 75 80 71 C84 76 92 75 101 74 C95 88 84 98 69 101 Z',
+          fill: '#F7C631',
         },
         anim: { name: 'dc-peel', duration: 2.3, origin: '82px 82px' },
       },
@@ -357,79 +372,60 @@ export const FLAGSHIP_STICKERS: StickerDefinition[] = [
     componentName: 'PrivacyLockSticker',
     category: 'Dashboard & Status',
     motionLabel: 'Vault Tilt',
-    description: 'Sculpted steel-shackle vault padlock with metallic sheen and recessed keyhole plate.',
+    description: 'Chunky emerald vault padlock with jet shackle and crisp white keyhole plate.',
     useCase: 'Privacy pages, security docs, local-first storage badges',
     tags: ['privacy', 'lock', 'security', 'vault', 'local', 'safe'],
-    defaultAccent: '#059669',
-    defaultFinish: 'glossy',
+    defaultAccent: '#22C55E',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
-      { tag: 'path', attrs: { d: 'M38 52 V38 C38 24 48 16 60 16 C72 16 82 24 82 38 V52 Z' } },
-      { tag: 'rect', attrs: { x: 24, y: 48, width: 72, height: 56, rx: 14 } },
+      {
+        tag: 'path',
+        attrs: {
+          d: 'M37 52 V38 C37 23 47 14 60 14 C73 14 83 23 83 38 V52 Z',
+        },
+      },
+      { tag: 'rect', attrs: { x: 23, y: 47, width: 74, height: 58, rx: 16 } },
     ],
     layers: [
       {
         tag: 'g',
         anim: { name: 'dc-tilt', duration: 3.3, origin: '60px 66px' },
         children: [
-          // Steel U-shackle
           {
             tag: 'path',
             attrs: {
               d: 'M40 52 V38 C40 26 49 18 60 18 C71 18 80 26 80 38 V52',
               fill: 'none',
-              stroke: '$ink',
-              strokeWidth: 13,
+              stroke: '#141414',
+              strokeWidth: 12,
               strokeLinecap: 'round',
             },
           },
+          {
+            tag: 'rect',
+            attrs: { x: 23, y: 48, width: 74, height: 57, rx: 16, fill: '$accent' },
+          },
+          {
+            tag: 'rect',
+            attrs: { x: 42, y: 59, width: 36, height: 34, rx: 10, fill: '#FFFFFF' },
+          },
+          { tag: 'circle', attrs: { cx: 60, cy: 71, r: 6, fill: '#141414' } },
           {
             tag: 'path',
-            attrs: {
-              d: 'M40 52 V38 C40 26 49 18 60 18 C71 18 80 26 80 38 V52',
-              fill: 'none',
-              stroke: '$gradPaper',
-              strokeWidth: 6.5,
-              strokeLinecap: 'round',
-            },
+            attrs: { d: 'M57 74 L55.5 85 H64.5 L63 74 Z', fill: '#141414' },
           },
-          // Lock body bottom bevel
-          { tag: 'rect', attrs: { x: 24, y: 52, width: 72, height: 54, rx: 14, fill: '$accentDeep' } },
-          // Main padlock body
           {
             tag: 'rect',
             attrs: {
-              x: 24,
-              y: 48,
-              width: 72,
-              height: 54,
-              rx: 14,
-              fill: '$gradMain',
-              stroke: '$ink',
-              strokeWidth: 2.8,
+              x: 30,
+              y: 56,
+              width: 4.5,
+              height: 36,
+              rx: 2.25,
+              fill: '#FFFFFF',
+              fillOpacity: 0.45,
             },
-          },
-          // Recessed metallic center escutcheon
-          {
-            tag: 'rect',
-            attrs: {
-              x: 42,
-              y: 59,
-              width: 36,
-              height: 32,
-              rx: 9,
-              fill: '$gradPaper',
-              stroke: '$ink',
-              strokeWidth: 2.2,
-            },
-          },
-          // Keyhole
-          { tag: 'circle', attrs: { cx: 60, cy: 71, r: 5.5, fill: '$gradDark' } },
-          { tag: 'path', attrs: { d: 'M57.5 74 L56 84 H64 L62.5 74 Z', fill: '$gradDark' } },
-          // Side vertical highlight
-          {
-            tag: 'line',
-            attrs: { x1: 32, y1: 57, x2: 32, y2: 91, stroke: '$paper', strokeWidth: 3, strokeLinecap: 'round', strokeOpacity: 0.55 },
           },
         ],
       },

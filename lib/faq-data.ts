@@ -34,7 +34,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     topic: 'Customization',
     question: 'What can I customize before copying?',
     answer:
-      'Size, accent color, speed, trigger mode (Loop, Hover, Paused), die-cut border, and finish (Matte, Glossy, Prism).',
+      'Size, accent color, peel effect, speed, trigger mode (Hover, Loop, Paused), kiss-cut border, and finish (Flat Vinyl, Glossy, Prism Foil).',
   },
   {
     id: 'saved-pack-export',

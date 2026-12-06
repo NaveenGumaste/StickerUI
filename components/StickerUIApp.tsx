@@ -6,7 +6,6 @@ import { useStudio } from './StudioProvider';
 import { HeroSection } from './HeroSection';
 import { StickerParallaxStrip } from './StickerParallaxStrip';
 import { ShowcaseSection } from './ShowcaseSection';
-import { AboutSection } from './AboutSection';
 import { UsageGuideSection } from './UsageGuideSection';
 import { FaqSection } from './FaqSection';
 
@@ -27,11 +26,6 @@ export function StickerUIApp() {
       />
 
       <ShowcaseSection
-        stickers={STICKER_CATALOG}
-        onSelectSticker={selectSticker}
-      />
-
-      <AboutSection
         stickers={STICKER_CATALOG}
         onSelectSticker={selectSticker}
       />

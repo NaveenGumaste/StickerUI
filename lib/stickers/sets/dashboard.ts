@@ -7,18 +7,18 @@ export const DASHBOARD_STICKERS: StickerDefinition[] = [
     componentName: 'VerifiedSealSticker',
     category: 'Dashboard & Status',
     motionLabel: 'Draw Check',
-    description: 'Embossed 12-lobe notary seal with bevel shading and an animated ink checkmark.',
-    useCase: 'Account headers, audit logs, verified SaaS plans',
+    description: 'Vibrant scalloped vinyl rosette with an animated checkmark.',
+    useCase: 'Account headers, audit logs, verified plans',
     tags: ['verified', 'check', 'seal', 'trust', 'badge', 'dashboard'],
-    defaultAccent: '#2563EB',
-    defaultFinish: 'glossy',
+    defaultAccent: '#3B55E6',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     featuredInHero: true,
     dieCutShapes: [
       {
         tag: 'path',
         attrs: {
-          d: 'M60 11 L70 18 L83 17 L89 29 L101 35 L100 48 L108 60 L100 72 L101 85 L89 91 L83 103 L70 102 L60 109 L50 102 L37 103 L31 91 L19 85 L20 72 L12 60 L20 48 L19 35 L31 29 L37 17 L50 18 Z',
+          d: 'M60 12 C65 12 68 18 73 19 C78 20 84 16 88 20 C92 24 89 30 92 35 C95 40 102 41 103 46 C104 51 99 55 100 60 C101 65 106 69 103 74 C100 79 94 79 91 84 C88 89 91 96 86 99 C81 102 76 98 71 100 C66 102 65 108 60 108 C55 108 54 102 49 100 C44 98 39 102 34 99 C29 96 32 89 29 84 C26 79 20 79 17 74 C14 69 19 65 20 60 C21 55 16 51 17 46 C18 41 25 40 28 35 C31 30 28 24 32 20 C36 16 42 20 47 19 C52 18 55 12 60 12 Z',
         },
       },
     ],
@@ -27,88 +27,43 @@ export const DASHBOARD_STICKERS: StickerDefinition[] = [
         tag: 'g',
         anim: { name: 'dc-float', duration: 3.4, origin: '60px 60px' },
         children: [
-          // Deep bevel offset rim
           {
             tag: 'path',
             attrs: {
-              d: 'M60 14 L70 21 L83 20 L89 32 L101 38 L100 51 L108 62 L100 74 L101 86 L89 92 L83 104 L70 103 L60 110 L50 103 L37 104 L31 92 L19 86 L20 74 L12 62 L20 51 L19 38 L31 32 L37 20 L50 21 Z',
-              fill: '$accentDark',
+              d: 'M60 12 C65 12 68 18 73 19 C78 20 84 16 88 20 C92 24 89 30 92 35 C95 40 102 41 103 46 C104 51 99 55 100 60 C101 65 106 69 103 74 C100 79 94 79 91 84 C88 89 91 96 86 99 C81 102 76 98 71 100 C66 102 65 108 60 108 C55 108 54 102 49 100 C44 98 39 102 34 99 C29 96 32 89 29 84 C26 79 20 79 17 74 C14 69 19 65 20 60 C21 55 16 51 17 46 C18 41 25 40 28 35 C31 30 28 24 32 20 C36 16 42 20 47 19 C52 18 55 12 60 12 Z',
+              fill: '$accent',
             },
           },
-          // Main scalloped studio seal body
           {
-            tag: 'path',
+            tag: 'circle',
             attrs: {
-              d: 'M60 11 L70 18 L83 17 L89 29 L101 35 L100 48 L108 60 L100 72 L101 85 L89 91 L83 103 L70 102 L60 109 L50 102 L37 103 L31 91 L19 85 L20 72 L12 60 L20 48 L19 35 L31 29 L37 17 L50 18 Z',
-              fill: '$gradMain',
-              stroke: '$ink',
-              strokeWidth: 2.8,
-              strokeLinejoin: 'round',
+              cx: 60,
+              cy: 60,
+              r: 34,
+              fill: '$accentLight',
+              fillOpacity: 0.35,
             },
           },
-          // Top specular rim arc
+          {
+            tag: 'circle',
+            attrs: { cx: 60, cy: 60, r: 28, fill: '#FFFFFF' },
+          },
           {
             tag: 'path',
             attrs: {
-              d: 'M32 32 A38 38 0 0 1 86 30',
+              d: 'M46 61 L55.5 70.5 L75 50',
               fill: 'none',
-              stroke: '$paper',
-              strokeWidth: 2,
-              strokeLinecap: 'round',
-              strokeOpacity: 0.45,
-            },
-          },
-          // Outer embossed white ring
-          {
-            tag: 'circle',
-            attrs: {
-              cx: 60,
-              cy: 60,
-              r: 31,
-              fill: '$gradPaper',
-              stroke: '$ink',
-              strokeWidth: 2.5,
-            },
-          },
-          // Inner guilloche dashed recess
-          {
-            tag: 'circle',
-            attrs: {
-              cx: 60,
-              cy: 60,
-              r: 25,
-              fill: '$gradSoft',
               stroke: '$accent',
-              strokeWidth: 1.5,
-              strokeDasharray: '3.5 3',
-            },
-          },
-          // Subtle recessed shadow under checkmark
-          {
-            tag: 'path',
-            attrs: {
-              d: 'M46 62.5 L55.5 72 L75 51.5',
-              fill: 'none',
-              stroke: '$accentMid',
-              strokeWidth: 6,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
-              strokeOpacity: 0.55,
-            },
-          },
-          // Animated crisp checkmark
-          {
-            tag: 'path',
-            attrs: {
-              d: 'M46 60.5 L55.5 70 L75 49.5',
-              fill: 'none',
-              stroke: '$ink',
-              strokeWidth: 5.5,
+              strokeWidth: 7.5,
               strokeLinecap: 'round',
               strokeLinejoin: 'round',
               strokeDasharray: 48,
             },
-            anim: { name: 'dc-draw-check', duration: 2.6, origin: '60px 60px' },
+            anim: { name: 'dc-draw-check', duration: 2.5, origin: '60px 60px' },
+          },
+          {
+            tag: 'circle',
+            attrs: { cx: 88, cy: 29, r: 4.5, fill: '#F7C631' },
           },
         ],
       },
@@ -120,108 +75,50 @@ export const DASHBOARD_STICKERS: StickerDefinition[] = [
     componentName: 'LiveSignalSticker',
     category: 'Dashboard & Status',
     motionLabel: 'Radar Pulse',
-    description: 'Beveled hardware telemetry capsule with a glass LED lens and expanding broadcast rings.',
+    description: 'High-contrast jet capsule with a vibrant pulsing broadcast dot.',
     useCase: 'Real-time dashboards, deployment monitors, live streams',
     tags: ['live', 'signal', 'pulse', 'radar', 'status', 'active'],
-    defaultAccent: '#059669',
-    defaultFinish: 'glossy',
+    defaultAccent: '#22C55E',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     featuredInHero: true,
     dieCutShapes: [
-      { tag: 'rect', attrs: { x: 12, y: 27, width: 96, height: 66, rx: 33 } },
+      { tag: 'rect', attrs: { x: 11, y: 31, width: 98, height: 58, rx: 29 } },
     ],
     layers: [
-      // Bottom 3D thickness lip
       {
         tag: 'rect',
-        attrs: {
-          x: 12,
-          y: 31,
-          width: 96,
-          height: 64,
-          rx: 32,
-          fill: '$ink',
-        },
+        attrs: { x: 11, y: 31, width: 98, height: 58, rx: 29, fill: '#141414' },
       },
-      // Outer metallic capsule
-      {
-        tag: 'rect',
-        attrs: {
-          x: 12,
-          y: 26,
-          width: 96,
-          height: 64,
-          rx: 32,
-          fill: '$gradPaper',
-          stroke: '$ink',
-          strokeWidth: 2.8,
-        },
-      },
-      // Recessed soft screen well
-      {
-        tag: 'rect',
-        attrs: {
-          x: 19,
-          y: 33,
-          width: 82,
-          height: 50,
-          rx: 25,
-          fill: '$gradSoft',
-          stroke: '$accentMid',
-          strokeWidth: 1.5,
-        },
-      },
-      // Outer expanding radar wave
       {
         tag: 'circle',
         attrs: {
-          cx: 41,
-          cy: 58,
-          r: 12.5,
-          fill: 'none',
-          stroke: '$accent',
-          strokeWidth: 2.8,
+          cx: 38,
+          cy: 60,
+          r: 13.5,
+          fill: '$accent',
+          fillOpacity: 0.32,
         },
-        anim: { name: 'dc-ring-pulse', duration: 2.0, origin: '41px 58px' },
+        anim: { name: 'dc-ring-pulse', duration: 1.9, origin: '38px 60px' },
       },
-      // LED bezel ring
       {
         tag: 'circle',
-        attrs: {
-          cx: 41,
-          cy: 58,
-          r: 10,
-          fill: '$paper',
-          stroke: '$ink',
-          strokeWidth: 2,
-        },
+        attrs: { cx: 38, cy: 60, r: 9.5, fill: '$accent' },
       },
-      // Glowing LED core
       {
         tag: 'circle',
-        attrs: {
-          cx: 41,
-          cy: 58,
-          r: 7,
-          fill: '$gradMain',
-        },
+        attrs: { cx: 35, cy: 57, r: 2.6, fill: '#FFFFFF', fillOpacity: 0.85 },
       },
-      // Tiny glass catchlight on LED
-      {
-        tag: 'circle',
-        attrs: { cx: 38.8, cy: 55.5, r: 2.1, fill: '$paper', fillOpacity: 0.9 },
-      },
-      // Bold crisp label
       {
         tag: 'text',
         attrs: {
-          x: 57,
-          y: 64,
-          fill: '$ink',
-          fontSize: 16.5,
+          x: 56,
+          y: 66.5,
+          fill: '#FFFFFF',
+          fontSize: 18,
           fontWeight: 900,
           fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-          letterSpacing: '0.06em',
+          letterSpacing: '0.07em',
         },
         text: 'LIVE',
       },
@@ -233,73 +130,83 @@ export const DASHBOARD_STICKERS: StickerDefinition[] = [
     componentName: 'TrendingClimbSticker',
     category: 'Dashboard & Status',
     motionLabel: 'Kinetic Climb',
-    description: 'Studio metric tile with beveled chart bars, subtle gridlines, and a climbing vector arrow.',
+    description: 'Color-blocked rising bars with a sweeping upward growth arrow.',
     useCase: 'Revenue milestones, growth cards, analytics summaries',
     tags: ['chart', 'growth', 'trending', 'up', 'kpi', 'analytics'],
-    defaultAccent: '#059669',
-    defaultFinish: 'glossy',
+    defaultAccent: '#22C55E',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
-      { tag: 'rect', attrs: { x: 15, y: 16, width: 90, height: 88, rx: 20 } },
-    ],
-    layers: [
-      // Base bevel shadow
-      {
-        tag: 'rect',
-        attrs: { x: 15, y: 20, width: 90, height: 86, rx: 20, fill: '$ink' },
-      },
-      // Tile shell
-      {
-        tag: 'rect',
-        attrs: {
-          x: 15,
-          y: 16,
-          width: 90,
-          height: 84,
-          rx: 20,
-          fill: '$gradPaper',
-          stroke: '$ink',
-          strokeWidth: 2.8,
-        },
-      },
-      // Inner chart field
-      {
-        tag: 'rect',
-        attrs: {
-          x: 23,
-          y: 24,
-          width: 74,
-          height: 68,
-          rx: 12,
-          fill: '$gradSoft',
-          stroke: '$accentMid',
-          strokeWidth: 1.4,
-        },
-      },
-      // Subtle horizontal chart guides
-      { tag: 'line', attrs: { x1: 29, y1: 44, x2: 91, y2: 44, stroke: '$accentMid', strokeWidth: 1, strokeDasharray: '3 3', strokeOpacity: 0.7 } },
-      { tag: 'line', attrs: { x1: 29, y1: 62, x2: 91, y2: 62, stroke: '$accentMid', strokeWidth: 1, strokeDasharray: '3 3', strokeOpacity: 0.7 } },
-      // Bar 1
-      { tag: 'rect', attrs: { x: 32, y: 66, width: 11, height: 17, rx: 3, fill: '$gradPaper', stroke: '$ink', strokeWidth: 2.2 } },
-      // Bar 2
-      { tag: 'rect', attrs: { x: 48, y: 56, width: 11, height: 27, rx: 3, fill: '$gradPaper', stroke: '$ink', strokeWidth: 2.2 } },
-      // Bar 3 (accent highlight bar)
-      { tag: 'rect', attrs: { x: 64, y: 45, width: 11, height: 38, rx: 3, fill: '$gradMain', stroke: '$ink', strokeWidth: 2.2 } },
-      { tag: 'line', attrs: { x1: 67.5, y1: 49, x2: 67.5, y2: 78, stroke: '$paper', strokeWidth: 1.6, strokeLinecap: 'round', strokeOpacity: 0.55 } },
-      // Baseline axis
-      { tag: 'line', attrs: { x1: 29, y1: 83, x2: 91, y2: 83, stroke: '$ink', strokeWidth: 2.6, strokeLinecap: 'round' } },
-      // Animated climbing trendline
+      { tag: 'rect', attrs: { x: 16, y: 62, width: 20, height: 40, rx: 8 } },
+      { tag: 'rect', attrs: { x: 42, y: 48, width: 20, height: 54, rx: 8 } },
+      { tag: 'rect', attrs: { x: 68, y: 32, width: 20, height: 70, rx: 8 } },
       {
         tag: 'g',
-        anim: { name: 'dc-bounce-climb', duration: 1.9, origin: '64px 42px' },
+        anim: { name: 'dc-bounce-climb', duration: 1.85, origin: '66px 34px' },
         children: [
           {
             tag: 'path',
             attrs: {
-              d: 'M32 54 L51 43 L62 48 L84 30',
+              d: 'M21 50 L49 34 L63 40 L94 20',
               fill: 'none',
-              stroke: '$paper',
-              strokeWidth: 7,
+              strokeWidth: 7.5,
+            },
+          },
+          {
+            tag: 'path',
+            attrs: {
+              d: 'M81 18 L96.5 18.5 L94.5 34',
+              fill: 'none',
+              strokeWidth: 7.5,
+            },
+          },
+          { tag: 'circle', attrs: { cx: 49, cy: 34, r: 5.5 } },
+        ],
+      },
+    ],
+    layers: [
+      {
+        tag: 'rect',
+        attrs: { x: 16, y: 62, width: 20, height: 40, rx: 8, fill: '$accentMid' },
+      },
+      {
+        tag: 'rect',
+        attrs: {
+          x: 42,
+          y: 48,
+          width: 20,
+          height: 54,
+          rx: 8,
+          fill: '$accentLight',
+        },
+      },
+      {
+        tag: 'rect',
+        attrs: { x: 68, y: 32, width: 20, height: 70, rx: 8, fill: '$accent' },
+      },
+      {
+        tag: 'rect',
+        attrs: {
+          x: 73,
+          y: 38,
+          width: 4.5,
+          height: 22,
+          rx: 2.25,
+          fill: '#FFFFFF',
+          fillOpacity: 0.45,
+        },
+      },
+      {
+        tag: 'g',
+        anim: { name: 'dc-bounce-climb', duration: 1.85, origin: '66px 34px' },
+        children: [
+          {
+            tag: 'path',
+            attrs: {
+              d: 'M21 50 L49 34 L63 40 L94 20',
+              fill: 'none',
+              stroke: '#141414',
+              strokeWidth: 7.5,
               strokeLinecap: 'round',
               strokeLinejoin: 'round',
             },
@@ -307,26 +214,18 @@ export const DASHBOARD_STICKERS: StickerDefinition[] = [
           {
             tag: 'path',
             attrs: {
-              d: 'M32 54 L51 43 L62 48 L84 30',
+              d: 'M81 18 L96.5 18.5 L94.5 34',
               fill: 'none',
-              stroke: '$ink',
-              strokeWidth: 4,
+              stroke: '#FF5A52',
+              strokeWidth: 7.5,
               strokeLinecap: 'round',
               strokeLinejoin: 'round',
             },
           },
           {
-            tag: 'path',
-            attrs: {
-              d: 'M73 30 L85 29.5 L84.5 41.5',
-              fill: 'none',
-              stroke: '$accent',
-              strokeWidth: 4,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
-            },
+            tag: 'circle',
+            attrs: { cx: 49, cy: 34, r: 5.5, fill: '#F7C631' },
           },
-          { tag: 'circle', attrs: { cx: 51, cy: 43, r: 3.2, fill: '$paper', stroke: '$ink', strokeWidth: 2 } },
         ],
       },
     ],
@@ -337,95 +236,51 @@ export const DASHBOARD_STICKERS: StickerDefinition[] = [
     componentName: 'UptimeRibbonSticker',
     category: 'Dashboard & Status',
     motionLabel: 'Gentle Float',
-    description: 'Sculpted championship rosette with shaded twin silk tails and precision 99.9% medallion.',
+    description: 'Bold graphic championship ribbon celebrating 99.9% uptime.',
     useCase: 'SLA pages, status dashboards, trust footers',
     tags: ['uptime', 'ribbon', 'award', 'sla', 'reliability'],
-    defaultAccent: '#2563EB',
-    defaultFinish: 'foil',
+    defaultAccent: '#3B55E6',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
-      { tag: 'path', attrs: { d: 'M38 66 L28 106 L48 97 L58 107 L60 76 L62 107 L72 97 L92 106 L82 66 Z' } },
-      { tag: 'circle', attrs: { cx: 60, cy: 46, r: 33 } },
+      {
+        tag: 'path',
+        attrs: {
+          d: 'M40 62 L27 107 L47 97 L58 107 L60 76 L62 107 L73 97 L93 107 L80 62 Z',
+        },
+      },
+      { tag: 'circle', attrs: { cx: 60, cy: 46, r: 34 } },
     ],
     layers: [
       {
         tag: 'g',
         anim: { name: 'dc-float', duration: 3.1, origin: '60px 60px' },
         children: [
-          // Left silk ribbon tail with fold shading
           {
             tag: 'path',
             attrs: {
-              d: 'M43 64 L29 105 L47 96.5 L57 106 L61 70 Z',
-              fill: '$gradMain',
-              stroke: '$ink',
-              strokeWidth: 2.8,
-              strokeLinejoin: 'round',
+              d: 'M42 62 L27 107 L47 97 L58 107 L61 68 Z',
+              fill: '$accent',
             },
           },
           {
             tag: 'path',
             attrs: {
-              d: 'M44 74 L37 97',
-              stroke: '$paper',
-              strokeWidth: 2,
-              strokeLinecap: 'round',
-              strokeOpacity: 0.4,
+              d: 'M78 62 L93 107 L73 97 L62 107 L59 68 Z',
+              fill: '$accentDark',
             },
           },
-          // Right silk ribbon tail
-          {
-            tag: 'path',
-            attrs: {
-              d: 'M77 64 L91 105 L73 96.5 L63 106 L59 70 Z',
-              fill: '$gradSoft',
-              stroke: '$ink',
-              strokeWidth: 2.8,
-              strokeLinejoin: 'round',
-            },
-          },
-          // Medallion drop bevel
           {
             tag: 'circle',
-            attrs: { cx: 60, cy: 49, r: 31, fill: '$accentDark' },
+            attrs: { cx: 60, cy: 46, r: 34, fill: '#F7C631' },
           },
-          // Medallion rim
           {
             tag: 'circle',
-            attrs: {
-              cx: 60,
-              cy: 46,
-              r: 31,
-              fill: '$gradMain',
-              stroke: '$ink',
-              strokeWidth: 2.8,
-            },
+            attrs: { cx: 60, cy: 46, r: 27, fill: '$accent' },
           },
-          // Engraved outer bezel dots
           {
             tag: 'circle',
-            attrs: {
-              cx: 60,
-              cy: 46,
-              r: 26.5,
-              fill: 'none',
-              stroke: '$paper',
-              strokeWidth: 1.5,
-              strokeDasharray: '2 4.5',
-              strokeOpacity: 0.7,
-            },
-          },
-          // White enamel face
-          {
-            tag: 'circle',
-            attrs: {
-              cx: 60,
-              cy: 46,
-              r: 22.5,
-              fill: '$gradPaper',
-              stroke: '$ink',
-              strokeWidth: 2.3,
-            },
+            attrs: { cx: 60, cy: 46, r: 22, fill: '#FFFFFF' },
           },
           {
             tag: 'text',
@@ -433,8 +288,8 @@ export const DASHBOARD_STICKERS: StickerDefinition[] = [
               x: 60,
               y: 49,
               textAnchor: 'middle',
-              fill: '$ink',
-              fontSize: 14.5,
+              fill: '#141414',
+              fontSize: 15,
               fontWeight: 900,
               fontFamily: 'ui-monospace, SFMono-Regular, monospace',
             },
@@ -446,11 +301,11 @@ export const DASHBOARD_STICKERS: StickerDefinition[] = [
               x: 60,
               y: 60,
               textAnchor: 'middle',
-              fill: '$accentDark',
+              fill: '$accent',
               fontSize: 7.5,
-              fontWeight: 800,
+              fontWeight: 900,
               fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-              letterSpacing: '0.12em',
+              letterSpacing: '0.14em',
             },
             text: 'UPTIME',
           },
@@ -464,89 +319,64 @@ export const DASHBOARD_STICKERS: StickerDefinition[] = [
     componentName: 'ShieldGuardSticker',
     category: 'Dashboard & Status',
     motionLabel: 'Crest Tilt',
-    description: 'Split-facet metallic security crest with beveled silver trim and crisp embossed check.',
+    description: 'Split-tone geometric crest with a bold luminous checkmark.',
     useCase: 'Security compliance panels, auth cards, privacy notices',
     tags: ['shield', 'security', 'safe', 'guard', 'compliance'],
-    defaultAccent: '#2563EB',
-    defaultFinish: 'glossy',
+    defaultAccent: '#3B55E6',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
       {
         tag: 'path',
-        attrs: { d: 'M60 12 L97 26 V57 C97 82 79 98 60 107 C41 98 23 82 23 57 V26 Z' },
+        attrs: {
+          d: 'M60 12 L98 25 V57 C98 83 80 99 60 108 C40 99 22 83 22 57 V25 Z',
+        },
       },
     ],
     layers: [
       {
         tag: 'g',
-        anim: { name: 'dc-tilt', duration: 3.3, origin: '60px 60px' },
+        anim: { name: 'dc-tilt', duration: 3.2, origin: '60px 60px' },
         children: [
-          // Outer metallic frame
           {
             tag: 'path',
             attrs: {
-              d: 'M60 12 L97 26 V57 C97 82 79 98 60 107 C41 98 23 82 23 57 V26 Z',
-              fill: '$gradPaper',
-              stroke: '$ink',
-              strokeWidth: 2.8,
-              strokeLinejoin: 'round',
+              d: 'M60 12 L22 25 V57 C22 83 40 99 60 108 V12 Z',
+              fill: '$accent',
             },
           },
-          // Left lighter facet
           {
             tag: 'path',
             attrs: {
-              d: 'M60 20 L31 31 V56 C31 76 46 89 60 98 V20 Z',
-              fill: '$gradMain',
-            },
-          },
-          // Right shaded facet for 3D crease
-          {
-            tag: 'path',
-            attrs: {
-              d: 'M60 20 L89 31 V56 C89 76 74 89 60 98 V20 Z',
+              d: 'M60 12 L98 25 V57 C98 83 80 99 60 108 V12 Z',
               fill: '$accentDark',
             },
           },
-          // Center ridge highlight
-          {
-            tag: 'line',
-            attrs: { x1: 60, y1: 21, x2: 60, y2: 97, stroke: '$paper', strokeWidth: 1.5, strokeOpacity: 0.35 },
-          },
-          // Inner frame border
           {
             tag: 'path',
             attrs: {
-              d: 'M60 20 L89 31 V56 C89 76 74 89 60 98 C46 89 31 76 31 56 V31 Z',
+              d: 'M32 33 V55 C32 71 42 84 54 92',
               fill: 'none',
-              stroke: '$ink',
-              strokeWidth: 2.4,
-              strokeLinejoin: 'round',
-            },
-          },
-          // Check shadow
-          {
-            tag: 'path',
-            attrs: {
-              d: 'M46 60 L55.5 69.5 L75 49',
-              fill: 'none',
-              stroke: '$ink',
-              strokeWidth: 8,
-              strokeLinecap: 'round',
-              strokeLinejoin: 'round',
-            },
-          },
-          // Luminous white check
-          {
-            tag: 'path',
-            attrs: {
-              d: 'M46 58.5 L55.5 68 L75 47.5',
-              fill: 'none',
-              stroke: '$paper',
+              stroke: '#FFFFFF',
               strokeWidth: 4.5,
               strokeLinecap: 'round',
+              strokeOpacity: 0.35,
+            },
+          },
+          {
+            tag: 'path',
+            attrs: {
+              d: 'M43 59 L55 71 L78 46',
+              fill: 'none',
+              stroke: '#FFFFFF',
+              strokeWidth: 9.5,
+              strokeLinecap: 'round',
               strokeLinejoin: 'round',
             },
+          },
+          {
+            tag: 'circle',
+            attrs: { cx: 60, cy: 24, r: 3.8, fill: '#F7C631' },
           },
         ],
       },
@@ -558,85 +388,79 @@ export const DASHBOARD_STICKERS: StickerDefinition[] = [
     componentName: 'SyncedCloudSticker',
     category: 'Dashboard & Status',
     motionLabel: 'Orbital Sync',
-    description: 'Volumetric puffy studio cloud decal with inner rim shading and smooth dual-arrow sync core.',
+    description: 'Plush flat-illustrated sky cloud with vivid orbiting sync arrows.',
     useCase: 'Backup states, cloud sync widgets, autosave confirmations',
     tags: ['cloud', 'sync', 'backup', 'save', 'network'],
-    defaultAccent: '#2563EB',
-    defaultFinish: 'glossy',
+    defaultAccent: '#3B55E6',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
       {
         tag: 'path',
         attrs: {
-          d: 'M33 88 H89 C100 88 107 79 107 69 C107 59 100 51 90 50 C87 35 74 25 59 25 C44 25 32 35 30 49 C20 51 13 59 13 69 C13 80 22 88 33 88 Z',
+          d: 'M32 90 H89 C101 90 109 81 109 70 C109 59 101 50 90 49 C87 33 74 22 58 22 C43 22 30 33 28 48 C18 50 11 59 11 70 C11 81 20 90 32 90 Z',
         },
       },
     ],
     layers: [
-      // Bottom depth shadow edge
+      // Soft sky underside
       {
         tag: 'path',
         attrs: {
-          d: 'M33 90 H89 C100 90 107 81 107 71 C107 61 100 53 90 52 C87 37 74 27 59 27 C44 27 32 37 30 51 C20 53 13 61 13 71 C13 82 22 90 33 90 Z',
-          fill: '$accentMid',
+          d: 'M32 90 H89 C101 90 109 81 109 70 C109 59 101 50 90 49 C87 33 74 22 58 22 C43 22 30 33 28 48 C18 50 11 59 11 70 C11 81 20 90 32 90 Z',
+          fill: '#DBEAFE',
         },
       },
-      // Cloud silhouette
+      // Crisp bright sunlit upper cloud puff
       {
         tag: 'path',
         attrs: {
-          d: 'M33 87 H89 C100 87 107 78 107 68 C107 58 100 50 90 49 C87 34 74 24 59 24 C44 24 32 34 30 48 C20 50 13 58 13 68 C13 79 22 87 33 87 Z',
-          fill: '$gradSoft',
-          stroke: '$ink',
-          strokeWidth: 2.8,
-          strokeLinejoin: 'round',
+          d: 'M33 82 H87 C97 82 104 75 104 66 C104 57 97 50 88 49 C85 35 73 24 58 24 C44 24 32 34 30 48 C21 50 15 57 15 66 C15 75 23 82 33 82 Z',
+          fill: '#F8FBFF',
         },
       },
-      // Upper puff specular highlight
+      // Bright sky-blue cloud highlight crescent
       {
         tag: 'path',
         attrs: {
-          d: 'M42 42 C46 33 56 30 66 32',
+          d: 'M41 41 C45 32 54 28 64 30',
           fill: 'none',
-          stroke: '$paper',
-          strokeWidth: 3.5,
+          stroke: '#FFFFFF',
+          strokeWidth: 4.5,
           strokeLinecap: 'round',
         },
       },
-      // Center glossy medallion well
+      // Vivid circular sync badge inside cloud
       {
         tag: 'circle',
-        attrs: {
-          cx: 60,
-          cy: 62,
-          r: 20,
-          fill: '$gradPaper',
-          stroke: '$ink',
-          strokeWidth: 2.2,
-        },
+        attrs: { cx: 60, cy: 61, r: 20, fill: '$accent' },
       },
-      // Rotating dual arrows
       {
         tag: 'g',
-        anim: { name: 'dc-spin-slow', duration: 4.5, origin: '60px 62px', easing: 'linear' },
+        anim: {
+          name: 'dc-spin-slow',
+          duration: 4.2,
+          origin: '60px 61px',
+          easing: 'linear',
+        },
         children: [
           {
             tag: 'path',
             attrs: {
-              d: 'M49 59 A11.5 11.5 0 0 1 69 53',
+              d: 'M49 58 A11.5 11.5 0 0 1 69 52',
               fill: 'none',
-              stroke: '$accent',
-              strokeWidth: 3.6,
+              stroke: '#FFFFFF',
+              strokeWidth: 4,
               strokeLinecap: 'round',
             },
           },
           {
             tag: 'polyline',
             attrs: {
-              points: '65,49 71,53 66,58',
+              points: '65,48 71,52.5 66,57.5',
               fill: 'none',
-              stroke: '$ink',
-              strokeWidth: 2.6,
+              stroke: '#FFFFFF',
+              strokeWidth: 3.4,
               strokeLinecap: 'round',
               strokeLinejoin: 'round',
             },
@@ -644,20 +468,20 @@ export const DASHBOARD_STICKERS: StickerDefinition[] = [
           {
             tag: 'path',
             attrs: {
-              d: 'M71 65 A11.5 11.5 0 0 1 51 71',
+              d: 'M71 64 A11.5 11.5 0 0 1 51 70',
               fill: 'none',
-              stroke: '$ink',
-              strokeWidth: 3.6,
+              stroke: '#F7C631',
+              strokeWidth: 4,
               strokeLinecap: 'round',
             },
           },
           {
             tag: 'polyline',
             attrs: {
-              points: '55,75 49,71 54,66',
+              points: '55,74 49,69.5 54,64.5',
               fill: 'none',
-              stroke: '$accent',
-              strokeWidth: 2.6,
+              stroke: '#F7C631',
+              strokeWidth: 3.4,
               strokeLinecap: 'round',
               strokeLinejoin: 'round',
             },
@@ -672,101 +496,93 @@ export const DASHBOARD_STICKERS: StickerDefinition[] = [
     componentName: 'CalendarTodaySticker',
     category: 'Dashboard & Status',
     motionLabel: 'Gentle Float',
-    description: 'Tactile ring-bound desk calendar tile with metallic binder loops, stacked pages, and curled corner.',
+    description: 'Vibrant flat desk calendar with bold header, rings, and corner curl.',
     useCase: 'Schedule panels, daily summaries, event headers',
     tags: ['calendar', 'date', 'schedule', 'today', 'event'],
-    defaultAccent: '#E11D48',
-    defaultFinish: 'matte',
+    defaultAccent: '#FF5A52',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
-      { tag: 'rect', attrs: { x: 17, y: 20, width: 86, height: 84, rx: 15 } },
+      { tag: 'rect', attrs: { x: 17, y: 20, width: 86, height: 84, rx: 18 } },
     ],
     layers: [
       {
         tag: 'g',
         anim: { name: 'dc-float', duration: 3.4, origin: '60px 60px' },
         children: [
-          // Stacked bottom pages depth
+          // Warm cream calendar page
           {
             tag: 'rect',
             attrs: {
-              x: 18,
-              y: 29,
-              width: 84,
-              height: 75,
-              rx: 14,
-              fill: '#CBD5E1',
-              stroke: '$ink',
-              strokeWidth: 2.6,
+              x: 17,
+              y: 22,
+              width: 86,
+              height: 82,
+              rx: 18,
+              fill: '#F1F5F9',
             },
           },
-          // Main front page
           {
             tag: 'rect',
             attrs: {
-              x: 18,
-              y: 24,
-              width: 84,
-              height: 74,
-              rx: 14,
-              fill: '$gradPaper',
-              stroke: '$ink',
-              strokeWidth: 2.8,
+              x: 17,
+              y: 22,
+              width: 86,
+              height: 76,
+              rx: 18,
+              fill: '#FFFFFF',
             },
           },
-          // Header color strip
+          // Bold coral header block
           {
             tag: 'path',
             attrs: {
-              d: 'M18 38 C18 30 24 24 32 24 H88 C96 24 102 30 102 38 V47 H18 Z',
-              fill: '$gradMain',
-              stroke: '$ink',
-              strokeWidth: 2.8,
+              d: 'M17 39 C17 29.6 24.6 22 34 22 H86 C95.4 22 103 29.6 103 39 V49 H17 Z',
+              fill: '$accent',
             },
           },
-          // Month text
+          // Binder rings
+          {
+            tag: 'rect',
+            attrs: { x: 33, y: 13, width: 9, height: 18, rx: 4.5, fill: '#141414' },
+          },
+          {
+            tag: 'rect',
+            attrs: { x: 78, y: 13, width: 9, height: 18, rx: 4.5, fill: '#141414' },
+          },
           {
             tag: 'text',
             attrs: {
               x: 60,
-              y: 40,
+              y: 41.5,
               textAnchor: 'middle',
-              fill: '$paper',
-              fontSize: 9.5,
-              fontWeight: 800,
+              fill: '#FFFFFF',
+              fontSize: 10,
+              fontWeight: 900,
               fontFamily: 'ui-sans-serif, system-ui, sans-serif',
               letterSpacing: '0.16em',
             },
             text: 'TODAY',
           },
-          // Metallic binder rings + holes
-          { tag: 'circle', attrs: { cx: 38, cy: 30, r: 4, fill: '$accentDeep' } },
-          { tag: 'circle', attrs: { cx: 82, cy: 30, r: 4, fill: '$accentDeep' } },
-          { tag: 'rect', attrs: { x: 34, y: 14, width: 8, height: 18, rx: 4, fill: '$gradPaper', stroke: '$ink', strokeWidth: 2.4 } },
-          { tag: 'rect', attrs: { x: 78, y: 14, width: 8, height: 18, rx: 4, fill: '$gradPaper', stroke: '$ink', strokeWidth: 2.4 } },
-          // Crisp day numeral
           {
             tag: 'text',
             attrs: {
               x: 60,
-              y: 83,
+              y: 84,
               textAnchor: 'middle',
-              fill: '$ink',
-              fontSize: 32,
+              fill: '#141414',
+              fontSize: 34,
               fontWeight: 900,
               fontFamily: 'ui-monospace, SFMono-Regular, monospace',
             },
             text: '05',
           },
-          // Tiny page curl at bottom right
+          // Sunny folded corner accent
           {
             tag: 'path',
             attrs: {
-              d: 'M86 98 L102 82 V90 C102 94.4 98.4 98 94 98 Z',
-              fill: '$accentSoft',
-              stroke: '$ink',
-              strokeWidth: 2,
-              strokeLinejoin: 'round',
+              d: 'M85 98 L103 80 V84 C103 91.7 96.7 98 89 98 Z',
+              fill: '#F7C631',
             },
           },
         ],
@@ -779,56 +595,84 @@ export const DASHBOARD_STICKERS: StickerDefinition[] = [
     componentName: 'GlobeAtlasSticker',
     category: 'Dashboard & Status',
     motionLabel: 'Orbital Spin',
-    description: 'Layered cartographic sphere with shaded atmosphere, precision meridian arcs, and orbiting beacon.',
+    description: 'Vibrant illustrated planet with emerald continents and orbiting satellite.',
     useCase: 'CDN status panels, international teams, global reach metrics',
     tags: ['globe', 'world', 'global', 'edge', 'cdn', 'network'],
-    defaultAccent: '#2563EB',
-    defaultFinish: 'glossy',
+    defaultAccent: '#3B55E6',
+    defaultFinish: 'flat',
     viewBox: '0 0 120 120',
     dieCutShapes: [
       { tag: 'circle', attrs: { cx: 60, cy: 60, r: 44 } },
     ],
     layers: [
-      // Outer subtle atmosphere ring
+      // Ocean sphere
       {
         tag: 'circle',
-        attrs: { cx: 60, cy: 60, r: 43, fill: '$gradSoft', stroke: '$ink', strokeWidth: 2.6 },
+        attrs: { cx: 60, cy: 60, r: 40, fill: '$accent' },
       },
-      // Inner ocean sphere
+      // Playful organic flat continents
+      {
+        tag: 'path',
+        attrs: {
+          d: 'M32 45 C36 33 50 28 57 35 C63 41 55 51 50 56 C46 60 54 68 48 75 C42 82 31 74 28 63 C26 56 29 51 32 45 Z',
+          fill: '#22C55E',
+        },
+      },
+      {
+        tag: 'path',
+        attrs: {
+          d: 'M68 32 C79 34 90 44 91 56 C92 67 82 77 73 74 C66 71 68 62 63 56 C59 50 61 31 68 32 Z',
+          fill: '#22C55E',
+        },
+      },
       {
         tag: 'circle',
-        attrs: { cx: 60, cy: 60, r: 35, fill: '$gradMain', stroke: '$ink', strokeWidth: 2.6 },
+        attrs: { cx: 74, cy: 84, r: 7, fill: '#22C55E' },
       },
-      // Meridian & latitude lines
+      // Crisp specular dome crescent
+      {
+        tag: 'path',
+        attrs: {
+          d: 'M34 40 A32 32 0 0 1 56 26',
+          fill: 'none',
+          stroke: '#FFFFFF',
+          strokeWidth: 4.5,
+          strokeLinecap: 'round',
+          strokeOpacity: 0.65,
+        },
+      },
+      // Subtle orbital ring
       {
         tag: 'ellipse',
-        attrs: { cx: 60, cy: 60, rx: 17, ry: 35, fill: 'none', stroke: '$paper', strokeWidth: 2, strokeOpacity: 0.72 },
+        attrs: {
+          cx: 60,
+          cy: 60,
+          rx: 44,
+          ry: 14,
+          transform: 'rotate(-24 60 60)',
+          fill: 'none',
+          stroke: '#FFFFFF',
+          strokeWidth: 3.5,
+          strokeOpacity: 0.85,
+        },
       },
-      {
-        tag: 'line',
-        attrs: { x1: 25, y1: 60, x2: 95, y2: 60, stroke: '$paper', strokeWidth: 2, strokeOpacity: 0.72 },
-      },
-      {
-        tag: 'path',
-        attrs: { d: 'M30 44 C44 49 76 49 90 44 M30 76 C44 71 76 71 90 76', fill: 'none', stroke: '$paper', strokeWidth: 1.8, strokeOpacity: 0.58 },
-      },
-      // Specular highlight crescent
-      {
-        tag: 'path',
-        attrs: { d: 'M36 44 A28 28 0 0 1 56 30', fill: 'none', stroke: '$paper', strokeWidth: 3.5, strokeLinecap: 'round', strokeOpacity: 0.65 },
-      },
-      // Orbiting edge beacon
+      // Orbiting golden satellite
       {
         tag: 'g',
-        anim: { name: 'dc-spin-slow', duration: 7.2, origin: '60px 60px', easing: 'linear' },
+        anim: {
+          name: 'dc-spin-slow',
+          duration: 7.2,
+          origin: '60px 60px',
+          easing: 'linear',
+        },
         children: [
           {
             tag: 'circle',
-            attrs: { cx: 99, cy: 48, r: 8.5, fill: '$gradGold', stroke: '$ink', strokeWidth: 2.4 },
+            attrs: { cx: 99, cy: 48, r: 8.5, fill: '#F7C631' },
           },
           {
             tag: 'circle',
-            attrs: { cx: 97, cy: 46, r: 2.2, fill: '$paper' },
+            attrs: { cx: 96.5, cy: 45.5, r: 2.5, fill: '#FFFFFF' },
           },
         ],
       },

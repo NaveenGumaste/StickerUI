@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import type { Metadata } from 'next';
 import { JsonLd } from '@/components/JsonLd';
 import { StickerbookView } from '@/components/StickerbookView';
@@ -44,26 +44,7 @@ export default function StickerbookPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <Suspense
-        fallback={
-          <section className="bg-white dark:bg-[#090909] pt-8 pb-16 lg:pt-10 lg:pb-20">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="h-8 w-44 rounded-lg bg-[#F1F5F9] dark:bg-[#161616] animate-pulse" />
-              <div className="mt-6 h-11 w-full max-w-xl rounded-xl bg-[#F1F5F9] dark:bg-[#141414] animate-pulse" />
-              <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {Array.from({ length: 8 }).map((_, idx) => (
-                  <div
-                    key={idx}
-                    className="h-64 rounded-xl border border-[#E4E7EC] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#121212] animate-pulse"
-                  />
-                ))}
-              </div>
-            </div>
-          </section>
-        }
-      >
-        <StickerbookView />
-      </Suspense>
+      <StickerbookView />
     </>
   );
 }

@@ -175,14 +175,17 @@ function SceneStickerActor({
         onClick={() => onSelect(sticker)}
         title={`Customize ${sticker.name}`}
         aria-label={`Inspect ${sticker.name} sticker in scene`}
-        initial={prefersReduced ? false : { opacity: 0, scale: 0.72, y: 12 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
+        initial={
+          prefersReduced
+            ? false
+            : { opacity: 0, scale: 0.72, y: 12, rotate: spec.baseRotate }
+        }
+        animate={{ opacity: 1, scale: 1, y: 0, rotate: spec.baseRotate }}
         transition={{
           duration: 0.55,
           delay: spec.delay,
           ease: [0.16, 1, 0.3, 1],
         }}
-        style={{ rotate: spec.baseRotate }}
         whileHover={
           prefersReduced
             ? undefined
@@ -193,7 +196,12 @@ function SceneStickerActor({
       >
         <StickerRenderer
           sticker={sticker}
-          config={{ ...getDefaultConfig(sticker), size: spec.size }}
+          config={{
+            ...getDefaultConfig(sticker),
+            size: spec.size,
+            trigger: 'loop',
+            peel: true,
+          }}
         />
       </motion.button>
     </motion.div>
@@ -282,7 +290,12 @@ export function HeroSceneBackdrop({
           >
             <StickerRenderer
               sticker={sunSticker}
-              config={{ ...getDefaultConfig(sunSticker), size: 84 }}
+              config={{
+                ...getDefaultConfig(sunSticker),
+                size: 84,
+                trigger: 'loop',
+                peel: true,
+              }}
             />
           </motion.button>
         </motion.div>

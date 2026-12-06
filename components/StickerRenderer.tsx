@@ -3,12 +3,16 @@
 import React, { useId } from 'react';
 import {
   deriveStudioPalette,
+  normalizeFinish,
+  type StickerAnimationSpec,
   type StickerConfig,
   type StickerDefinition,
   type StudioPalette,
   type SvgNode,
 } from '@/lib/stickers/types';
 import {
+  extractStickerAnimationStructure,
+  flattenClipNodes,
   getShadowCssFilter,
   resolveTokenValue,
 } from '@/lib/stickers/code-generator';
@@ -19,13 +23,31 @@ interface StickerRendererProps {
   className?: string;
 }
 
+function buildAnimStyle(
+  anim: StickerAnimationSpec,
+  speed: number
+): React.CSSProperties {
+  const scaledDuration = Number((anim.duration / speed).toFixed(2));
+  const scaledDelay = anim.delay
+    ? Number((anim.delay / speed).toFixed(2))
+    : 0;
+  return {
+    transformOrigin: anim.origin ?? '60px 60px',
+    animationName: anim.name,
+    animationDuration: `${scaledDuration}s`,
+    animationTimingFunction: anim.easing ?? 'ease-in-out',
+    animationDelay: `${scaledDelay}s`,
+    animationIterationCount: 'infinite',
+  };
+}
+
 function renderSvgNode(
   node: SvgNode,
   key: string,
   palette: StudioPalette,
   uid: string,
   speed: number,
-  dieCutLayer?: 'rim' | 'vinyl' | 'clip'
+  dieCutLayer?: 'vinyl' | 'clip'
 ): React.ReactElement {
   const props: Record<string, unknown> = { key };
 
@@ -35,40 +57,27 @@ function renderSvgNode(
     }
   }
 
-  if (dieCutLayer === 'rim') {
-    props.fill = 'none';
-    props.stroke = '#CBD5E1';
-    props.strokeOpacity = 0.78;
-    props.strokeWidth = 13.5;
-    props.strokeLinejoin = 'round';
-    props.strokeLinecap = 'round';
-  } else if (dieCutLayer === 'vinyl') {
-    props.fill = '#FFFFFF';
+  if (dieCutLayer === 'vinyl' && node.tag !== 'g') {
+    const isOpenStroke = node.attrs?.fill === 'none';
+    const baseStrokeWidth = Number(node.attrs?.strokeWidth ?? 0);
+    props.fill = isOpenStroke ? 'none' : '#FFFFFF';
     props.stroke = '#FFFFFF';
-    props.strokeWidth = 11.5;
+    props.strokeWidth = isOpenStroke ? baseStrokeWidth + 13 : 13;
     props.strokeLinejoin = 'round';
     props.strokeLinecap = 'round';
+    delete props.fillOpacity;
+    delete props.strokeOpacity;
+    delete props.strokeDasharray;
   }
 
-  if (node.anim && !dieCutLayer) {
-    const scaledDuration = Number((node.anim.duration / speed).toFixed(2));
-    const scaledDelay = node.anim.delay
-      ? Number((node.anim.delay / speed).toFixed(2))
-      : 0;
+  if (node.anim) {
     props.className = 'dc-anim';
-    props.style = {
-      transformOrigin: node.anim.origin ?? '60px 60px',
-      animationName: node.anim.name,
-      animationDuration: `${scaledDuration}s`,
-      animationTimingFunction: node.anim.easing ?? 'ease-in-out',
-      animationDelay: `${scaledDelay}s`,
-      animationIterationCount: 'infinite',
-    } as React.CSSProperties;
+    props.style = buildAnimStyle(node.anim, speed);
   }
 
   const children = node.children
     ? node.children.map((child, idx) =>
-        renderSvgNode(child, `${key}-${idx}`, palette, uid, speed, undefined)
+        renderSvgNode(child, `${key}-${idx}`, palette, uid, speed, dieCutLayer)
       )
     : node.text !== undefined
       ? node.text
@@ -77,7 +86,7 @@ function renderSvgNode(
   return React.createElement(node.tag, props, children);
 }
 
-export function StickerRenderer({
+function StickerRendererBase({
   sticker,
   config,
   className = '',
@@ -86,7 +95,10 @@ export function StickerRenderer({
   const uid = rawId.replace(/:/g, '');
   const palette = deriveStudioPalette(config.accentColor);
   const filter = getShadowCssFilter(config.shadowStyle);
-  const finish = config.finish ?? sticker.defaultFinish;
+  const finish = normalizeFinish(config.finish, sticker.defaultFinish);
+  const peelEnabled = config.peel !== false;
+  const { bodyAnim, bodyLayers } = extractStickerAnimationStructure(sticker);
+  const clipNodes = flattenClipNodes(sticker.dieCutShapes);
 
   const triggerClass =
     config.trigger === 'hover'
@@ -95,150 +107,16 @@ export function StickerRenderer({
         ? 'dc-trigger-paused'
         : '';
 
+  const peelClass = peelEnabled ? 'dc-peel' : '';
+
   const sheenDuration = Number((4.4 / config.speed).toFixed(2));
   const foilDuration = Number((4.8 / config.speed).toFixed(2));
 
-  return (
-    <svg
-      width={config.size}
-      height={config.size}
-      viewBox={sticker.viewBox}
-      role="img"
-      aria-label={`${sticker.name} animated sticker`}
-      className={`inline-block overflow-visible select-none ${triggerClass} ${className}`.trim()}
-      style={{ filter: filter === 'none' ? undefined : filter }}
-    >
-      <defs>
-        <linearGradient
-          id={`${uid}-grad-main`}
-          x1="12%"
-          y1="8%"
-          x2="88%"
-          y2="92%"
-        >
-          <stop offset="0%" stopColor={palette.accentLight} />
-          <stop offset="52%" stopColor={palette.accent} />
-          <stop offset="100%" stopColor={palette.accentDark} />
-        </linearGradient>
-
-        <linearGradient id={`${uid}-grad-soft`} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="100%" stopColor={palette.accentSoft} />
-        </linearGradient>
-
-        <linearGradient id={`${uid}-grad-paper`} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="100%" stopColor="#EEF2F6" />
-        </linearGradient>
-
-        <linearGradient id={`${uid}-grad-dark`} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#334155" />
-          <stop offset="48%" stopColor="#1E293B" />
-          <stop offset="100%" stopColor="#0B0F17" />
-        </linearGradient>
-
-        <linearGradient
-          id={`${uid}-grad-gold`}
-          x1="10%"
-          y1="5%"
-          x2="90%"
-          y2="95%"
-        >
-          <stop offset="0%" stopColor="#FDE68A" />
-          <stop offset="50%" stopColor="#F59E0B" />
-          <stop offset="100%" stopColor="#B45309" />
-        </linearGradient>
-
-        <linearGradient id={`${uid}-grad-warm`} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#FFFBEB" />
-          <stop offset="100%" stopColor="#FEF3C7" />
-        </linearGradient>
-
-        {finish === 'glossy' && (
-          <>
-            <linearGradient
-              id={`${uid}-grad-gloss`}
-              x1="0%"
-              y1="0%"
-              x2="100%"
-              y2="0%"
-            >
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity={0} />
-              <stop offset="35%" stopColor="#FFFFFF" stopOpacity={0.06} />
-              <stop offset="50%" stopColor="#FFFFFF" stopOpacity={0.48} />
-              <stop offset="65%" stopColor="#FFFFFF" stopOpacity={0.06} />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity={0} />
-            </linearGradient>
-            <linearGradient
-              id={`${uid}-grad-dome`}
-              x1="0%"
-              y1="0%"
-              x2="0%"
-              y2="100%"
-            >
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.42} />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity={0} />
-            </linearGradient>
-          </>
-        )}
-
-        {finish === 'foil' && (
-          <linearGradient
-            id={`${uid}-grad-foil`}
-            x1="0%"
-            y1="0%"
-            x2="100%"
-            y2="100%"
-          >
-            <stop offset="0%" stopColor="#60A5FA" stopOpacity={0} />
-            <stop offset="24%" stopColor="#60A5FA" stopOpacity={0.36} />
-            <stop offset="44%" stopColor="#C084FC" stopOpacity={0.38} />
-            <stop offset="62%" stopColor="#F472B6" stopOpacity={0.34} />
-            <stop offset="78%" stopColor="#FBBF24" stopOpacity={0.36} />
-            <stop offset="100%" stopColor="#34D399" stopOpacity={0} />
-          </linearGradient>
-        )}
-
-        {finish === 'matte' && (
-          <linearGradient
-            id={`${uid}-grad-matte`}
-            x1="0%"
-            y1="0%"
-            x2="0%"
-            y2="100%"
-          >
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.24} />
-            <stop offset="48%" stopColor="#FFFFFF" stopOpacity={0} />
-          </linearGradient>
-        )}
-
-        <clipPath id={`${uid}-clip`}>
-          {sticker.dieCutShapes.map((node, idx) =>
-            renderSvgNode(
-              node,
-              `clip-${sticker.id}-${idx}`,
-              palette,
-              uid,
-              config.speed,
-              'clip'
-            )
-          )}
-        </clipPath>
-      </defs>
-
-      {/* Two-layer die-cut vinyl backing */}
+  const stickerContent = (
+    <>
+      {/* Pure white kiss-cut vinyl backing synchronized with sticker motion */}
       {config.showDieCut && (
         <g aria-hidden="true">
-          {sticker.dieCutShapes.map((node, idx) =>
-            renderSvgNode(
-              node,
-              `rim-${sticker.id}-${idx}`,
-              palette,
-              uid,
-              config.speed,
-              'rim'
-            )
-          )}
           {sticker.dieCutShapes.map((node, idx) =>
             renderSvgNode(
               node,
@@ -252,8 +130,8 @@ export function StickerRenderer({
         </g>
       )}
 
-      {/* Primary Multi-Layer Vector Artwork */}
-      {sticker.layers.map((node, idx) =>
+      {/* Primary Illustrated Vector Artwork */}
+      {bodyLayers.map((node, idx) =>
         renderSvgNode(
           node,
           `layer-${sticker.id}-${idx}`,
@@ -263,14 +141,18 @@ export function StickerRenderer({
         )
       )}
 
-      {/* Clipped Physical Material Finish Pass */}
+      {/* Optional Subtle Material Finish Pass (Flat Vinyl has zero overlay washout) */}
       {finish === 'glossy' && (
-        <g clipPath={`url(#${uid}-clip)`} pointerEvents="none" aria-hidden="true">
+        <g
+          clipPath={`url(#${uid}-clip)`}
+          pointerEvents="none"
+          aria-hidden="true"
+        >
           <ellipse
             cx={60}
-            cy={22}
+            cy={20}
             rx={56}
-            ry={32}
+            ry={30}
             fill={`url(#${uid}-grad-dome)`}
           />
           <g
@@ -286,7 +168,7 @@ export function StickerRenderer({
             <rect
               x={-25}
               y={-20}
-              width={52}
+              width={48}
               height={165}
               transform="rotate(24 60 60)"
               fill={`url(#${uid}-grad-gloss)`}
@@ -296,7 +178,11 @@ export function StickerRenderer({
       )}
 
       {finish === 'foil' && (
-        <g clipPath={`url(#${uid}-clip)`} pointerEvents="none" aria-hidden="true">
+        <g
+          clipPath={`url(#${uid}-clip)`}
+          pointerEvents="none"
+          aria-hidden="true"
+        >
           <g
             className="dc-anim"
             style={{
@@ -310,7 +196,7 @@ export function StickerRenderer({
             <rect
               x={-35}
               y={-25}
-              width={76}
+              width={72}
               height={175}
               transform="rotate(26 60 60)"
               fill={`url(#${uid}-grad-foil)`}
@@ -319,17 +205,199 @@ export function StickerRenderer({
         </g>
       )}
 
-      {finish === 'matte' && (
-        <g clipPath={`url(#${uid}-clip)`} pointerEvents="none" aria-hidden="true">
-          <rect
-            x={0}
-            y={0}
-            width={120}
-            height={62}
-            fill={`url(#${uid}-grad-matte)`}
+      {/* Subtle Peel Corner Sheen Overlay (Reveals smoothly on hover when peel is active) */}
+      {peelEnabled && (
+        <g
+          clipPath={`url(#${uid}-clip)`}
+          pointerEvents="none"
+          aria-hidden="true"
+          className="dc-peel-sheen"
+        >
+          <polygon
+            points="38,0 120,0 120,82"
+            fill={`url(#${uid}-grad-peel)`}
           />
         </g>
+      )}
+    </>
+  );
+
+  return (
+    <svg
+      width={config.size}
+      height={config.size}
+      viewBox={sticker.viewBox}
+      role="img"
+      aria-label={`${sticker.name} animated sticker`}
+      className={`inline-block overflow-visible select-none ${triggerClass} ${peelClass} ${className}`.trim()}
+      style={{ filter: filter === 'none' ? undefined : filter }}
+    >
+      <defs>
+        <linearGradient
+          id={`${uid}-grad-main`}
+          x1="12%"
+          y1="8%"
+          x2="88%"
+          y2="92%"
+        >
+          <stop offset="0%" stopColor={palette.accentLight} />
+          <stop offset="48%" stopColor={palette.accent} />
+          <stop offset="100%" stopColor={palette.accentDark} />
+        </linearGradient>
+
+        <linearGradient
+          id={`${uid}-grad-soft`}
+          x1="0%"
+          y1="0%"
+          x2="0%"
+          y2="100%"
+        >
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor={palette.accentSoft} />
+        </linearGradient>
+
+        <linearGradient
+          id={`${uid}-grad-paper`}
+          x1="0%"
+          y1="0%"
+          x2="0%"
+          y2="100%"
+        >
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor="#F4F6FA" />
+        </linearGradient>
+
+        <linearGradient
+          id={`${uid}-grad-dark`}
+          x1="0%"
+          y1="0%"
+          x2="0%"
+          y2="100%"
+        >
+          <stop offset="0%" stopColor="#27272A" />
+          <stop offset="100%" stopColor="#141414" />
+        </linearGradient>
+
+        <linearGradient
+          id={`${uid}-grad-gold`}
+          x1="10%"
+          y1="5%"
+          x2="90%"
+          y2="95%"
+        >
+          <stop offset="0%" stopColor="#FFE46B" />
+          <stop offset="52%" stopColor="#F7C631" />
+          <stop offset="100%" stopColor="#F59E0B" />
+        </linearGradient>
+
+        <linearGradient
+          id={`${uid}-grad-warm`}
+          x1="0%"
+          y1="0%"
+          x2="0%"
+          y2="100%"
+        >
+          <stop offset="0%" stopColor="#FFFDF5" />
+          <stop offset="100%" stopColor="#FEF3C7" />
+        </linearGradient>
+
+        {peelEnabled && (
+          <linearGradient
+            id={`${uid}-grad-peel`}
+            x1="100%"
+            y1="0%"
+            x2="38%"
+            y2="62%"
+          >
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.62} />
+            <stop offset="28%" stopColor="#FFFFFF" stopOpacity={0.22} />
+            <stop offset="52%" stopColor="#0F172A" stopOpacity={0.07} />
+            <stop offset="72%" stopColor="#FFFFFF" stopOpacity={0} />
+          </linearGradient>
+        )}
+
+        {finish === 'glossy' && (
+          <>
+            <linearGradient
+              id={`${uid}-grad-gloss`}
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="0%"
+            >
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity={0} />
+              <stop offset="36%" stopColor="#FFFFFF" stopOpacity={0.05} />
+              <stop offset="50%" stopColor="#FFFFFF" stopOpacity={0.36} />
+              <stop offset="64%" stopColor="#FFFFFF" stopOpacity={0.05} />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity={0} />
+            </linearGradient>
+            <linearGradient
+              id={`${uid}-grad-dome`}
+              x1="0%"
+              y1="0%"
+              x2="0%"
+              y2="100%"
+            >
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.22} />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity={0} />
+            </linearGradient>
+          </>
+        )}
+
+        {finish === 'foil' && (
+          <linearGradient
+            id={`${uid}-grad-foil`}
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="100%"
+          >
+            <stop offset="0%" stopColor="#60A5FA" stopOpacity={0} />
+            <stop offset="24%" stopColor="#60A5FA" stopOpacity={0.28} />
+            <stop offset="44%" stopColor="#C084FC" stopOpacity={0.3} />
+            <stop offset="62%" stopColor="#F472B6" stopOpacity={0.26} />
+            <stop offset="78%" stopColor="#FBBF24" stopOpacity={0.28} />
+            <stop offset="100%" stopColor="#34D399" stopOpacity={0} />
+          </linearGradient>
+        )}
+
+        <clipPath id={`${uid}-clip`}>
+          {clipNodes.map((node, idx) =>
+            renderSvgNode(
+              node,
+              `clip-${sticker.id}-${idx}`,
+              palette,
+              uid,
+              config.speed,
+              'clip'
+            )
+          )}
+        </clipPath>
+      </defs>
+
+      {bodyAnim ? (
+        <g className="dc-anim" style={buildAnimStyle(bodyAnim, config.speed)}>
+          {stickerContent}
+        </g>
+      ) : (
+        stickerContent
       )}
     </svg>
   );
 }
+
+export const StickerRenderer = React.memo(
+  StickerRendererBase,
+  (prev, next) =>
+    prev.sticker.id === next.sticker.id &&
+    prev.className === next.className &&
+    prev.config.size === next.config.size &&
+    prev.config.accentColor === next.config.accentColor &&
+    prev.config.finish === next.config.finish &&
+    prev.config.showDieCut === next.config.showDieCut &&
+    prev.config.shadowStyle === next.config.shadowStyle &&
+    prev.config.speed === next.config.speed &&
+    prev.config.trigger === next.config.trigger &&
+    prev.config.peel === next.config.peel
+);
+

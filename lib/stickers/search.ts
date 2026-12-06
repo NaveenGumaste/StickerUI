@@ -376,7 +376,7 @@ export function findMatchedTag(
   return matchedByQuery ?? null;
 }
 
-const VALID_FINISHES: ReadonlySet<string> = new Set(['matte', 'glossy', 'foil']);
+const VALID_FINISHES: ReadonlySet<string> = new Set(['flat', 'glossy', 'foil']);
 const VALID_SORTS: ReadonlySet<string> = new Set([
   'featured',
   'name-asc',
@@ -411,7 +411,9 @@ export function parseFilterParams(
   }
 
   const finish = params.get('finish');
-  if (finish && VALID_FINISHES.has(finish)) {
+  if (finish === 'matte') {
+    patch.finish = 'flat';
+  } else if (finish && VALID_FINISHES.has(finish)) {
     patch.finish = finish as StickerFinish;
   }
 

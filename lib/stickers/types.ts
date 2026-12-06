@@ -5,7 +5,7 @@ export type StickerCategory =
   | 'UI & Navigation'
   | 'Editorial & Objects';
 
-export type StickerFinish = 'matte' | 'glossy' | 'foil';
+export type StickerFinish = 'flat' | 'glossy' | 'foil';
 
 export type KeyframeName =
   | 'dc-float'
@@ -34,7 +34,13 @@ export type KeyframeName =
   | 'dc-foil-sweep';
 
 export type ShadowStyle = 'subtle' | 'crisp' | 'flat';
-export type PreviewSurface = 'light' | 'dark' | 'grid' | 'context';
+export type PreviewSurface =
+  | 'white'
+  | 'dark'
+  | 'yellow'
+  | 'sky'
+  | 'grid'
+  | 'context';
 export type AnimationTrigger = 'loop' | 'hover' | 'paused';
 export type ExportFormat = 'react' | 'svg' | 'html-css';
 
@@ -88,6 +94,7 @@ export interface StickerConfig {
   shadowStyle: ShadowStyle;
   speed: 0.5 | 1 | 1.6;
   trigger: AnimationTrigger;
+  peel: boolean;
 }
 
 export interface StudioPalette {
@@ -103,12 +110,13 @@ export interface StudioPalette {
 }
 
 export const CURATED_SWATCHES = [
-  { name: 'Electric Cobalt', hex: '#2563EB' },
-  { name: 'Emerald Signal', hex: '#059669' },
-  { name: 'Vermilion Stamp', hex: '#EA580C' },
-  { name: 'Marigold Gold', hex: '#D97706' },
-  { name: 'Crimson Seal', hex: '#E11D48' },
-  { name: 'Obsidian Ink', hex: '#0F172A' },
+  { name: 'Royal Cobalt', hex: '#3B55E6' },
+  { name: 'Coral Red', hex: '#FF5A52' },
+  { name: 'Sunny Marigold', hex: '#F7C631' },
+  { name: 'Vivid Emerald', hex: '#22C55E' },
+  { name: 'Periwinkle Pop', hex: '#6579F5' },
+  { name: 'Rose Berry', hex: '#FF6B8A' },
+  { name: 'Jet Ink', hex: '#141414' },
 ] as const;
 
 export const STICKER_CATEGORIES: readonly StickerCategory[] = [
@@ -120,15 +128,15 @@ export const STICKER_CATEGORIES: readonly StickerCategory[] = [
 ] as const;
 
 export const FINISH_LABELS: Record<StickerFinish, string> = {
-  matte: 'Matte',
+  flat: 'Flat Vinyl',
   glossy: 'Glossy',
-  foil: 'Foil',
+  foil: 'Prism Foil',
 };
 
 function parseHexRgb(hex: string): [number, number, number] {
   const clean = hex.replace('#', '');
   if (!/^[0-9a-fA-F]{6}$/.test(clean)) {
-    return [37, 99, 235];
+    return [59, 85, 230];
   }
   return [
     parseInt(clean.slice(0, 2), 16),
@@ -137,7 +145,11 @@ function parseHexRgb(hex: string): [number, number, number] {
   ];
 }
 
-function mixHex(hex: string, target: [number, number, number], ratio: number): string {
+function mixHex(
+  hex: string,
+  target: [number, number, number],
+  ratio: number
+): string {
   const [r, g, b] = parseHexRgb(hex);
   const mr = Math.round(r + (target[0] - r) * ratio);
   const mg = Math.round(g + (target[1] - g) * ratio);
@@ -147,30 +159,43 @@ function mixHex(hex: string, target: [number, number, number], ratio: number): s
     .padStart(2, '0')}${mb.toString(16).padStart(2, '0')}`;
 }
 
-export function hexToSoftTint(hex: string, mixRatio = 0.85): string {
+export function hexToSoftTint(hex: string, mixRatio = 0.86): string {
   return mixHex(hex, [255, 255, 255], mixRatio);
 }
 
 /**
- * Computes a complete 6-stop studio shading ramp from a single accent hex.
+ * Computes a clean, unmuddied 6-stop flat graphic palette from a single accent hex.
  */
 export function deriveStudioPalette(hex: string): StudioPalette {
-  const safeHex = isValidHex(hex) ? hex.toUpperCase() : '#2563EB';
+  const safeHex = isValidHex(hex) ? hex.toUpperCase() : '#3B55E6';
   return {
     accent: safeHex,
-    accentLight: mixHex(safeHex, [255, 255, 255], 0.28),
-    accentMid: mixHex(safeHex, [255, 255, 255], 0.52),
-    accentSoft: mixHex(safeHex, [255, 255, 255], 0.86),
-    accentDark: mixHex(safeHex, [2, 6, 23], 0.28),
-    accentDeep: mixHex(safeHex, [2, 6, 23], 0.48),
-    ink: '#0F172A',
-    inkMuted: '#334155',
+    accentLight: mixHex(safeHex, [255, 255, 255], 0.34),
+    accentMid: mixHex(safeHex, [255, 255, 255], 0.62),
+    accentSoft: mixHex(safeHex, [255, 255, 255], 0.88),
+    accentDark: mixHex(safeHex, [15, 23, 42], 0.16),
+    accentDeep: mixHex(safeHex, [15, 23, 42], 0.32),
+    ink: '#141414',
+    inkMuted: '#3F3F46',
     paper: '#FFFFFF',
   };
 }
 
 export function isValidHex(value: string): boolean {
   return /^#[0-9a-fA-F]{6}$/.test(value.trim());
+}
+
+export function normalizeFinish(
+  value: unknown,
+  fallback: StickerFinish = 'flat'
+): StickerFinish {
+  if (value === 'flat' || value === 'glossy' || value === 'foil') {
+    return value;
+  }
+  if (value === 'matte') {
+    return 'flat';
+  }
+  return fallback;
 }
 
 export function getDefaultConfig(sticker: StickerDefinition): StickerConfig {
@@ -181,7 +206,8 @@ export function getDefaultConfig(sticker: StickerDefinition): StickerConfig {
     showDieCut: true,
     shadowStyle: 'crisp',
     speed: 1,
-    trigger: 'loop',
+    trigger: 'hover',
+    peel: true,
   };
 }
 
@@ -194,11 +220,7 @@ export function mergeWithDefaults(
   return {
     ...defaults,
     ...partial,
-    finish:
-      partial.finish === 'matte' ||
-      partial.finish === 'glossy' ||
-      partial.finish === 'foil'
-        ? partial.finish
-        : defaults.finish,
+    finish: normalizeFinish(partial.finish, defaults.finish),
+    peel: typeof partial.peel === 'boolean' ? partial.peel : defaults.peel,
   };
 }
