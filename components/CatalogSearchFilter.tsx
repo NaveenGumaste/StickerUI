@@ -91,6 +91,7 @@ const TRIGGER_OPTIONS: {
 
 const SORT_OPTIONS: { id: CatalogSortOption; label: string }[] = [
   { id: 'featured', label: 'Featured' },
+  { id: 'trending', label: 'Trending' },
   { id: 'name-asc', label: 'Name A–Z' },
   { id: 'name-desc', label: 'Name Z–A' },
 ];

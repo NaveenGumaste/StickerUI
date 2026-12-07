@@ -27,7 +27,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     topic: 'Licensing',
     question: 'Do I need an account or API key?',
     answer:
-      'No. StickerUI runs in your browser with no sign-up, tracking, or CDN requests.',
+      'No. Browsing, searching, customizing, and copying stickers works with zero login. Creating an optional email and password account unlocks publishing shareable Sticker Kits and saving Interactive Studio canvases.',
   },
   {
     id: 'customization-controls',
@@ -39,9 +39,9 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'saved-pack-export',
     topic: 'Customization',
-    question: 'Can I export multiple stickers together?',
+    question: 'Can I export or share multiple stickers together?',
     answer:
-      'Yes. Save stickers to your Saved Pack to export them as one React TSX file.',
+      'Yes. Export your Saved Pack as one React TSX bundle, publish it as a permanent shareable kit link for the community, or arrange stickers visually in Sticker Studio.',
   },
   {
     id: 'integration-formats',

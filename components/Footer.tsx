@@ -173,10 +173,18 @@ export function Footer({
               </li>
               <li>
                 <Link
-                  href="/#in-context"
+                  href="/studio"
                   className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
                 >
-                  In Context
+                  Sticker Studio
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/community"
+                  className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
+                >
+                  Community Kits
                 </Link>
               </li>
               <li>
@@ -185,14 +193,6 @@ export function Footer({
                   className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
                 >
                   Export Formats
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/#faq"
-                  className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
-                >
-                  FAQ
                 </Link>
               </li>
               <li>
@@ -210,7 +210,7 @@ export function Footer({
           {/* Column 3: Studio Pages */}
           <div className="md:col-span-2">
             <h3 className="text-xs font-semibold text-[#0F172A] dark:text-neutral-200">
-              Studio
+              Project
             </h3>
             <ul className="mt-3.5 space-y-2.5 text-sm text-[#475569] dark:text-neutral-400">
               <li>
@@ -235,6 +235,14 @@ export function Footer({
                   className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
                 >
                   Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/#faq"
+                  className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
+                >
+                  FAQ
                 </Link>
               </li>
               <li>

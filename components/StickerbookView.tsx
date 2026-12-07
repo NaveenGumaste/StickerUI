@@ -6,7 +6,15 @@ import { useStudio } from './StudioProvider';
 import { CatalogSection } from './CatalogSection';
 
 export function StickerbookView() {
-  const { savedIds, customConfigs, toggleSave, selectSticker } = useStudio();
+  const {
+    savedIds,
+    customConfigs,
+    stickerStats,
+    toggleSave,
+    selectSticker,
+    trackStickerCopy,
+    openBrandMatcher,
+  } = useStudio();
 
   return (
     <CatalogSection
@@ -15,8 +23,11 @@ export function StickerbookView() {
       stickers={STICKER_CATALOG}
       savedIds={savedIds}
       customConfigs={customConfigs}
+      stickerStats={stickerStats}
       onSelectSticker={selectSticker}
       onToggleSave={toggleSave}
+      onTrackCopy={trackStickerCopy}
+      onOpenBrandMatcher={openBrandMatcher}
     />
   );
 }

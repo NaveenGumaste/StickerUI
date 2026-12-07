@@ -20,6 +20,7 @@ import {
   PointerSpotlightCard,
   RevealMoment,
 } from './MotionPrimitives';
+import { useStudio } from './StudioProvider';
 
 interface UsageGuideSectionProps {
   stickers: StickerDefinition[];
@@ -71,6 +72,7 @@ export function UsageGuideSection({
   onSelectSticker,
   onOpenFirstSticker,
 }: UsageGuideSectionProps) {
+  const { trackStickerCopy } = useStudio();
   const [activeFormat, setActiveFormat] = useState<FormatId>('react');
   const [demoIndex, setDemoIndex] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -129,6 +131,12 @@ export function UsageGuideSection({
       textarea.select();
       document.execCommand('copy');
       document.body.removeChild(textarea);
+    }
+    if (activeDemoSticker) {
+      trackStickerCopy(
+        activeDemoSticker.id,
+        activeFormat === 'react' ? 'tsx' : activeFormat
+      );
     }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);

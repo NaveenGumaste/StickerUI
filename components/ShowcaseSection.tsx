@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
-import { Eye, EyeOff } from 'lucide-react';
+import { ArrowUpRight, Eye, EyeOff } from 'lucide-react';
 import {
   getDefaultConfig,
   type StickerDefinition,
@@ -92,29 +93,39 @@ export function ShowcaseSection({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowStickers((prev) => !prev)}
-            className="inline-flex items-center gap-2 self-start rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#141414] px-4 py-2.5 text-sm font-medium text-[#0F172A] dark:text-neutral-100 shadow-2xs hover:bg-[#F1F5F9] dark:hover:bg-[#1E1E1E] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer md:self-auto"
-          >
-            {showStickers ? (
-              <>
-                <EyeOff
-                  className="h-4 w-4 text-[#475569] dark:text-neutral-400"
-                  aria-hidden="true"
-                />
-                <span>Hide Stickers</span>
-              </>
-            ) : (
-              <>
-                <Eye
-                  className="h-4 w-4 text-[#2563EB] dark:text-[#60A5FA]"
-                  aria-hidden="true"
-                />
-                <span>Show Stickers</span>
-              </>
-            )}
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+            <Link
+              href="/studio"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#111111] dark:bg-white px-4 py-2.5 text-sm font-medium text-white dark:text-neutral-950 shadow-2xs hover:bg-[#262626] dark:hover:bg-neutral-200 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+            >
+              <span>Open in Studio</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setShowStickers((prev) => !prev)}
+              className="inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#141414] px-4 py-2.5 text-sm font-medium text-[#0F172A] dark:text-neutral-100 shadow-2xs hover:bg-[#F1F5F9] dark:hover:bg-[#1E1E1E] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {showStickers ? (
+                <>
+                  <EyeOff
+                    className="h-4 w-4 text-[#475569] dark:text-neutral-400"
+                    aria-hidden="true"
+                  />
+                  <span>Hide Stickers</span>
+                </>
+              ) : (
+                <>
+                  <Eye
+                    className="h-4 w-4 text-[#2563EB] dark:text-[#60A5FA]"
+                    aria-hidden="true"
+                  />
+                  <span>Show Stickers</span>
+                </>
+              )}
+            </button>
+          </div>
         </RevealMoment>
 
         {/* Asymmetric 12-col Bento Pair with subtle opposing scroll depth + pointer spotlight */}

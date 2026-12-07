@@ -8,7 +8,7 @@ import {
   type StickerFinish,
 } from './types';
 
-export type CatalogSortOption = 'featured' | 'name-asc' | 'name-desc';
+export type CatalogSortOption = 'featured' | 'trending' | 'name-asc' | 'name-desc';
 export type CatalogMotionFilter = 'all' | 'animated' | 'static';
 
 export interface CatalogFilterState {
@@ -123,7 +123,8 @@ export function filterAndSortStickers(
   stickers: StickerDefinition[],
   state: CatalogFilterState,
   savedIds: string[],
-  customConfigs: Record<string, StickerConfig>
+  customConfigs: Record<string, StickerConfig>,
+  copyCounts?: Record<string, number>
 ): StickerDefinition[] {
   const tokens = tokenizeQuery(state.query);
   const scored: { sticker: StickerDefinition; score: number; index: number }[] =
@@ -157,6 +158,13 @@ export function filterAndSortStickers(
   });
 
   scored.sort((a, b) => {
+    if (state.sortBy === 'trending') {
+      const copiesA = copyCounts?.[a.sticker.id] ?? 0;
+      const copiesB = copyCounts?.[b.sticker.id] ?? 0;
+      if (copiesB !== copiesA) return copiesB - copiesA;
+      if (tokens.length > 0 && b.score !== a.score) return b.score - a.score;
+      return a.index - b.index;
+    }
     if (state.sortBy === 'name-asc') {
       return a.sticker.name.localeCompare(b.sticker.name);
     }
@@ -391,6 +399,7 @@ const VALID_FINISHES: ReadonlySet<string> = new Set(['flat', 'glossy', 'foil']);
 const VALID_MOTIONS: ReadonlySet<string> = new Set(['animated', 'static']);
 const VALID_SORTS: ReadonlySet<string> = new Set([
   'featured',
+  'trending',
   'name-asc',
   'name-desc',
 ]);

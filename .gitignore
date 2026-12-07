@@ -5,3 +5,8 @@ coverage/
 *.log
 .env*
 !.env.example
+/.amplify/
+.secrets/
+amplify.local.json
+
+

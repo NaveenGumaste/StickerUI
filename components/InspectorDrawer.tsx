@@ -30,15 +30,18 @@ import {
   generateReactTsx,
   getByteSizeLabel,
 } from '@/lib/stickers/code-generator';
+import type { CopyFormat, StickerStat } from '@/lib/data-service';
 import { StickerRenderer } from './StickerRenderer';
 
 interface InspectorDrawerProps {
   sticker: StickerDefinition | null;
   config: StickerConfig | null;
   isSaved: boolean;
+  stat?: StickerStat;
   onClose: () => void;
   onChangeConfig: (next: StickerConfig) => void;
   onToggleSave: (id: string) => void;
+  onTrackCopy?: (stickerId: string, format: CopyFormat) => void;
 }
 
 const SIZE_PRESETS = [48, 96, 128, 168] as const;
@@ -79,9 +82,11 @@ export function InspectorDrawer({
   sticker,
   config,
   isSaved,
+  stat,
   onClose,
   onChangeConfig,
   onToggleSave,
+  onTrackCopy,
 }: InspectorDrawerProps) {
   const [surface, setSurface] = useState<PreviewSurface>('white');
   const [format, setFormat] = useState<ExportFormat>('react');
@@ -127,11 +132,14 @@ export function InspectorDrawer({
   );
 
   const handleCopyCode = async () => {
-    if (!generatedCode) return;
+    if (!generatedCode || !sticker) return;
     const keySnapshot = activeCopyKey;
+    const telemetryFormat: CopyFormat =
+      format === 'react' ? 'tsx' : format === 'svg' ? 'svg' : 'html';
     try {
       await navigator.clipboard.writeText(generatedCode);
       setCopiedKey(keySnapshot);
+      onTrackCopy?.(sticker.id, telemetryFormat);
       window.setTimeout(() => {
         setCopiedKey((prev) => (prev === keySnapshot ? null : prev));
       }, 1800);
@@ -145,11 +153,21 @@ export function InspectorDrawer({
       document.execCommand('copy');
       document.body.removeChild(textarea);
       setCopiedKey(keySnapshot);
+      onTrackCopy?.(sticker.id, telemetryFormat);
       window.setTimeout(() => {
         setCopiedKey((prev) => (prev === keySnapshot ? null : prev));
       }, 1800);
     }
   };
+
+  const topCopiedFormatLabel = useMemo(() => {
+    if (!stat || stat.totalCopies <= 0) return null;
+    if (stat.tsxCopies >= stat.svgCopies && stat.tsxCopies >= stat.htmlCopies) {
+      return 'React TSX';
+    }
+    if (stat.svgCopies >= stat.htmlCopies) return 'Pure SVG';
+    return 'HTML + CSS';
+  }, [stat]);
 
   const handleDownloadSvg = () => {
     if (!sticker || !config) return;
@@ -775,9 +793,17 @@ export function InspectorDrawer({
                     ))}
                   </div>
 
-                  <span className="font-mono text-xs tabular-nums text-[#64748B] dark:text-neutral-400">
-                    {byteSize} · Zero deps
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums text-[#64748B] dark:text-neutral-400">
+                    <span>{byteSize} · Zero deps</span>
+                    {stat && stat.totalCopies > 0 && topCopiedFormatLabel && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="text-[#2563EB] dark:text-[#60A5FA]">
+                          Top: {topCopiedFormatLabel} ({stat.totalCopies})
+                        </span>
+                      </>
+                    )}
+                  </div>
                 </div>
 
                 {/* Code Block */}

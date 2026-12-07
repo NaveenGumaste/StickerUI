@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
@@ -17,9 +18,20 @@ import {
   type StickerConfig,
   type StickerDefinition,
 } from '@/lib/stickers/types';
+import {
+  getSession,
+  getStickerStats,
+  recordStickerCopy,
+  signOut as serviceSignOut,
+  type AuthUser,
+  type CopyFormat,
+  type KitStickerItem,
+  type StickerStat,
+} from '@/lib/data-service';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { PageTransition } from './PageTransition';
+import type { SavedPackTab } from './SavedPackDrawer';
 
 const InspectorDrawer = dynamic(
   () => import('./InspectorDrawer').then((mod) => mod.InspectorDrawer),
@@ -28,6 +40,16 @@ const InspectorDrawer = dynamic(
 
 const SavedPackDrawer = dynamic(
   () => import('./SavedPackDrawer').then((mod) => mod.SavedPackDrawer),
+  { ssr: false }
+);
+
+const AuthModal = dynamic(
+  () => import('./AuthModal').then((mod) => mod.AuthModal),
+  { ssr: false }
+);
+
+const BrandMatcherModal = dynamic(
+  () => import('./BrandMatcherModal').then((mod) => mod.BrandMatcherModal),
   { ssr: false }
 );
 
@@ -47,6 +69,8 @@ const LEGACY_STORAGE_KEYS: Record<string, string> = {
 const PREFETCH_ROUTES = [
   '/',
   '/stickerbook',
+  '/studio',
+  '/community',
   '/about',
   '/changelog',
   '/privacy',
@@ -92,6 +116,12 @@ function removeStorageKeys(keys: string[]) {
   }
 }
 
+export interface AuthPromptOptions {
+  mode?: 'signin' | 'signup';
+  reason?: string;
+  onSuccess?: (user: AuthUser) => void;
+}
+
 interface StudioContextValue {
   theme: ThemeMode;
   setTheme: (next: ThemeMode) => void;
@@ -99,9 +129,17 @@ interface StudioContextValue {
   savedIds: string[];
   customConfigs: Record<string, StickerConfig>;
   toggleSave: (id: string) => void;
-  selectSticker: (sticker: StickerDefinition) => void;
-  openSavedPack: () => void;
+  selectSticker: (sticker: StickerDefinition, overrideConfig?: Partial<StickerConfig>) => void;
+  openSavedPack: (tab?: SavedPackTab) => void;
+  loadKitIntoPack: (items: KitStickerItem[]) => void;
   clearAllLocalData: () => void;
+  user: AuthUser | null;
+  authLoading: boolean;
+  openAuthModal: (options?: AuthPromptOptions) => void;
+  signOut: () => Promise<void>;
+  openBrandMatcher: () => void;
+  stickerStats: Record<string, StickerStat>;
+  trackStickerCopy: (stickerId: string, format: CopyFormat) => void;
 }
 
 const StudioContext = createContext<StudioContextValue | null>(null);
@@ -121,9 +159,49 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   );
   const [hasOpenedInspector, setHasOpenedInspector] = useState(false);
   const [isPackOpen, setIsPackOpen] = useState(false);
+  const [packInitialTab, setPackInitialTab] = useState<SavedPackTab>('pack');
   const [hasOpenedPack, setHasOpenedPack] = useState(false);
 
-  // Warm up secondary routes (especially /stickerbook) in idle time so page transitions feel instant
+  // Auth modal & session state
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [hasOpenedAuth, setHasOpenedAuth] = useState(false);
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
+  const [authReason, setAuthReason] = useState<string | null>(null);
+  const pendingAuthCallbackRef = useRef<((u: AuthUser) => void) | null>(null);
+
+  // Brand matcher modal state
+  const [brandMatcherOpen, setBrandMatcherOpen] = useState(false);
+  const [hasOpenedMatcher, setHasOpenedMatcher] = useState(false);
+
+  // Aggregate sticker copy stats (loaded once on mount, updated optimistically)
+  const [stickerStats, setStickerStats] = useState<Record<string, StickerStat>>(
+    {}
+  );
+
+  // Hydrate auth session & aggregate copy stats once on mount
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const [sessionUser, statsMap] = await Promise.all([
+          getSession(),
+          getStickerStats(),
+        ]);
+        if (cancelled) return;
+        setUser(sessionUser);
+        setStickerStats(statsMap);
+      } finally {
+        if (!cancelled) setAuthLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Warm up primary routes in idle time so page transitions feel instant
   useEffect(() => {
     const warmRoutes = () => {
       for (const route of PREFETCH_ROUTES) {
@@ -157,7 +235,6 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
 
   const theme: ThemeMode = rawTheme === 'dark' ? 'dark' : 'light';
 
-  // Synchronize external DOM class with React theme store
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
@@ -231,15 +308,54 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     [savedIds]
   );
 
-  const selectSticker = useCallback((sticker: StickerDefinition) => {
-    setHasOpenedInspector(true);
-    setSelectedStickerId(sticker.id);
-  }, []);
+  const selectSticker = useCallback(
+    (sticker: StickerDefinition, overrideConfig?: Partial<StickerConfig>) => {
+      if (overrideConfig) {
+        const merged = mergeWithDefaults(sticker, {
+          ...customConfigs[sticker.id],
+          ...overrideConfig,
+        });
+        writeStorageString(
+          CONFIG_STORAGE_KEY,
+          JSON.stringify({ ...customConfigs, [sticker.id]: merged })
+        );
+      }
+      setHasOpenedInspector(true);
+      setSelectedStickerId(sticker.id);
+    },
+    [customConfigs]
+  );
 
-  const openSavedPack = useCallback(() => {
+  const openSavedPack = useCallback((tab: SavedPackTab = 'pack') => {
+    setPackInitialTab(tab);
     setHasOpenedPack(true);
     setIsPackOpen(true);
   }, []);
+
+  const loadKitIntoPack = useCallback(
+    (items: KitStickerItem[]) => {
+      const catalogMap = new Map(STICKER_CATALOG.map((s) => [s.id, s]));
+      const nextSaved = new Set(savedIds);
+      const nextConfigs: Record<string, StickerConfig> = { ...customConfigs };
+
+      for (const item of items) {
+        const def = catalogMap.get(item.stickerId);
+        if (!def) continue;
+        nextSaved.add(def.id);
+        nextConfigs[def.id] = mergeWithDefaults(def, {
+          accentColor: item.color,
+          finish: item.finish,
+          peel: item.peel,
+          trigger: def.isStatic ? 'paused' : item.motion,
+          size: item.size,
+        });
+      }
+
+      writeStorageString(SAVED_STORAGE_KEY, JSON.stringify(Array.from(nextSaved)));
+      writeStorageString(CONFIG_STORAGE_KEY, JSON.stringify(nextConfigs));
+    },
+    [savedIds, customConfigs]
+  );
 
   const updateConfig = useCallback(
     (next: StickerConfig) => {
@@ -261,6 +377,62 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     ]);
   }, []);
 
+  const openAuthModal = useCallback((options?: AuthPromptOptions) => {
+    setAuthMode(options?.mode ?? 'signin');
+    setAuthReason(options?.reason ?? null);
+    pendingAuthCallbackRef.current = options?.onSuccess ?? null;
+    setHasOpenedAuth(true);
+    setAuthModalOpen(true);
+  }, []);
+
+  const handleAuthSuccess = useCallback((authedUser: AuthUser) => {
+    setUser(authedUser);
+    setAuthModalOpen(false);
+    const pending = pendingAuthCallbackRef.current;
+    pendingAuthCallbackRef.current = null;
+    if (pending) {
+      pending(authedUser);
+    }
+  }, []);
+
+  const handleSignOut = useCallback(async () => {
+    await serviceSignOut();
+    setUser(null);
+  }, []);
+
+  const openBrandMatcher = useCallback(() => {
+    setHasOpenedMatcher(true);
+    setBrandMatcherOpen(true);
+  }, []);
+
+  const trackStickerCopy = useCallback(
+    (stickerId: string, format: CopyFormat) => {
+      setStickerStats((prev) => {
+        const cur = prev[stickerId] ?? {
+          stickerId,
+          totalCopies: 0,
+          tsxCopies: 0,
+          svgCopies: 0,
+          htmlCopies: 0,
+          updatedAt: new Date().toISOString(),
+        };
+        return {
+          ...prev,
+          [stickerId]: {
+            ...cur,
+            totalCopies: cur.totalCopies + 1,
+            tsxCopies: cur.tsxCopies + (format === 'tsx' ? 1 : 0),
+            svgCopies: cur.svgCopies + (format === 'svg' ? 1 : 0),
+            htmlCopies: cur.htmlCopies + (format === 'html' ? 1 : 0),
+            updatedAt: new Date().toISOString(),
+          },
+        };
+      });
+      void recordStickerCopy(stickerId, format);
+    },
+    []
+  );
+
   const contextValue = useMemo<StudioContextValue>(
     () => ({
       theme,
@@ -271,7 +443,15 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       toggleSave,
       selectSticker,
       openSavedPack,
+      loadKitIntoPack,
       clearAllLocalData,
+      user,
+      authLoading,
+      openAuthModal,
+      signOut: handleSignOut,
+      openBrandMatcher,
+      stickerStats,
+      trackStickerCopy,
     }),
     [
       theme,
@@ -282,7 +462,15 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       toggleSave,
       selectSticker,
       openSavedPack,
+      loadKitIntoPack,
       clearAllLocalData,
+      user,
+      authLoading,
+      openAuthModal,
+      handleSignOut,
+      openBrandMatcher,
+      stickerStats,
+      trackStickerCopy,
     ]
   );
 
@@ -292,8 +480,12 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         <Navbar
           savedCount={savedIds.length}
           theme={theme}
+          user={user}
           onSetTheme={setTheme}
-          onOpenSavedPack={openSavedPack}
+          onOpenSavedPack={() => openSavedPack('pack')}
+          onOpenMyKits={() => openSavedPack('my-kits')}
+          onOpenAuth={() => openAuthModal({ mode: 'signin' })}
+          onSignOut={() => void handleSignOut()}
         />
 
         <PageTransition>
@@ -302,7 +494,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
           <Footer
             theme={theme}
             onSetTheme={setTheme}
-            onOpenSavedPack={openSavedPack}
+            onOpenSavedPack={() => openSavedPack('pack')}
             onSelectSticker={selectSticker}
           />
         </PageTransition>
@@ -314,15 +506,21 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
             isSaved={
               selectedSticker ? savedIds.includes(selectedSticker.id) : false
             }
+            stat={
+              selectedSticker ? stickerStats[selectedSticker.id] : undefined
+            }
             onClose={() => setSelectedStickerId(null)}
             onChangeConfig={updateConfig}
             onToggleSave={toggleSave}
+            onTrackCopy={trackStickerCopy}
           />
         )}
 
         {hasOpenedPack && (
           <SavedPackDrawer
             open={isPackOpen}
+            initialTab={packInitialTab}
+            user={user}
             savedStickers={savedStickers}
             customConfigs={customConfigs}
             onClose={() => setIsPackOpen(false)}
@@ -336,6 +534,36 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
               writeStorageString(SAVED_STORAGE_KEY, JSON.stringify([]))
             }
             onInspect={selectSticker}
+            onRequireAuth={(reason, onAuthed) =>
+              openAuthModal({ mode: 'signin', reason, onSuccess: onAuthed })
+            }
+          />
+        )}
+
+        {hasOpenedAuth && (
+          <AuthModal
+            open={authModalOpen}
+            initialMode={authMode}
+            reason={authReason}
+            onClose={() => {
+              setAuthModalOpen(false);
+              pendingAuthCallbackRef.current = null;
+            }}
+            onSuccess={handleAuthSuccess}
+          />
+        )}
+
+        {hasOpenedMatcher && (
+          <BrandMatcherModal
+            open={brandMatcherOpen}
+            user={user}
+            onClose={() => setBrandMatcherOpen(false)}
+            onRequireAuth={(reason, onAuthed) =>
+              openAuthModal({ mode: 'signin', reason, onSuccess: onAuthed })
+            }
+            onLoadIntoPack={(items) => {
+              loadKitIntoPack(items);
+            }}
           />
         )}
       </div>

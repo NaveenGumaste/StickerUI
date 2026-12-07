@@ -1,9 +1,19 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bookmark } from 'lucide-react';
+import {
+  Bookmark,
+  ChevronDown,
+  FolderKanban,
+  Layers,
+  LogIn,
+  LogOut,
+  Menu,
+  X,
+} from 'lucide-react';
+import type { AuthUser } from '@/lib/data-service';
 import type { ThemeMode } from './StudioProvider';
 import { ScrollProgressBar } from './MotionPrimitives';
 import { AnimatedThemeToggler } from './ui/animated-theme-toggler';
@@ -11,17 +21,70 @@ import { AnimatedThemeToggler } from './ui/animated-theme-toggler';
 interface NavbarProps {
   savedCount: number;
   theme: ThemeMode;
+  user: AuthUser | null;
   onSetTheme: (next: ThemeMode) => void;
   onOpenSavedPack: () => void;
+  onOpenMyKits: () => void;
+  onOpenAuth: () => void;
+  onSignOut: () => void;
 }
+
+const NAV_LINKS = [
+  { href: '/stickerbook', label: 'Stickerbook' },
+  { href: '/studio', label: 'Studio' },
+  { href: '/community', label: 'Community' },
+  { href: '/about', label: 'About' },
+  { href: '/changelog', label: 'Changelog' },
+  { href: '/privacy', label: 'Privacy' },
+] as const;
 
 export function Navbar({
   savedCount,
   theme,
+  user,
   onSetTheme,
   onOpenSavedPack,
+  onOpenMyKits,
+  onOpenAuth,
+  onSignOut,
 }: NavbarProps) {
   const pathname = usePathname();
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutside = (event: MouseEvent) => {
+      if (
+        accountMenuRef.current &&
+        !accountMenuRef.current.contains(event.target as Node)
+      ) {
+        setAccountOpen(false);
+      }
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setAccountOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
+
+  const isLinkActive = (href: string) => {
+    if (href === '/community') {
+      return pathname === '/community' || pathname.startsWith('/kit/');
+    }
+    if (href === '/studio') {
+      return pathname === '/studio' || pathname.startsWith('/studio/');
+    }
+    return pathname === href;
+  };
 
   const navLinkClass = (active: boolean) =>
     `whitespace-nowrap shrink-0 py-1 transition-colors hover:text-[#0F172A] dark:hover:text-white hover:underline underline-offset-4 decoration-[#2563EB]/60 dark:decoration-[#60A5FA]/80 ${
@@ -30,6 +93,9 @@ export function Navbar({
         : 'text-[#475569] dark:text-neutral-400'
     }`;
 
+  const firstName = user?.name?.trim().split(/\s+/)[0] || user?.email?.split('@')[0] || 'Account';
+  const avatarInitial = (firstName[0] || 'S').toUpperCase();
+
   return (
     <header className="sticky top-0 z-30 transition-colors">
       {/* Feathered top mist — blends seamlessly downward with zero hard bottom line */}
@@ -37,48 +103,34 @@ export function Navbar({
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#F8F9FA]/95 via-[#F8F9FA]/72 to-transparent dark:from-[#090909]/95 dark:via-[#090909]/72 dark:to-transparent backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_58%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_58%,transparent_100%)]"
       />
-      <div className="relative z-10 mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 lg:gap-6 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single-element brand wordmark */}
         <Link
           href="/"
+          onClick={() => setMobileOpen(false)}
           className="font-display text-xl font-bold tracking-tight text-[#0F172A] dark:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6] rounded-sm"
         >
           StickerUI
         </Link>
 
-        {/* Zone 2: 5 concise single-line nav links */}
+        {/* Zone 2: Concise single-line desktop nav links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium"
+          className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium"
         >
-          <Link
-            href="/stickerbook"
-            className={navLinkClass(pathname === '/stickerbook')}
-          >
-            Stickerbook
-          </Link>
-          <Link href="/#in-context" className={navLinkClass(false)}>
-            In Context
-          </Link>
-          <Link href="/about" className={navLinkClass(pathname === '/about')}>
-            About
-          </Link>
-          <Link
-            href="/changelog"
-            className={navLinkClass(pathname === '/changelog')}
-          >
-            Changelog
-          </Link>
-          <Link
-            href="/privacy"
-            className={navLinkClass(pathname === '/privacy')}
-          >
-            Privacy
-          </Link>
+          {NAV_LINKS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={navLinkClass(isLinkActive(item.href))}
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
 
-        {/* Zone 3: Animated View-Transition theme switch + primary Saved Pack action */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Zone 3: Theme switch + Auth/Account + Saved Pack + Mobile menu toggle */}
+        <div className="flex items-center gap-2 shrink-0">
           <AnimatedThemeToggler
             theme={theme}
             onThemeChange={onSetTheme}
@@ -93,19 +145,199 @@ export function Navbar({
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#161616] text-[#475569] dark:text-neutral-300 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] hover:text-[#0F172A] dark:hover:text-white active:scale-[0.96] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6]"
           />
 
+          {user ? (
+            <div ref={accountMenuRef} className="relative hidden sm:block">
+              <button
+                type="button"
+                onClick={() => setAccountOpen((prev) => !prev)}
+                aria-expanded={accountOpen}
+                aria-haspopup="menu"
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#161616] pl-1.5 pr-2.5 text-sm font-medium text-[#0F172A] dark:text-neutral-100 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6]"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#111111] dark:bg-white text-xs font-bold text-white dark:text-neutral-950">
+                  {avatarInitial}
+                </span>
+                <span className="max-w-[96px] truncate">{firstName}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-[#64748B] dark:text-neutral-400 transition-transform ${
+                    accountOpen ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {accountOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-56 rounded-xl border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#141414] p-1.5 shadow-xl shadow-slate-900/10 dark:shadow-black/60 z-40"
+                >
+                  <div className="px-3 py-2 border-b border-[#F1F5F9] dark:border-neutral-800">
+                    <p className="text-xs font-semibold text-[#0F172A] dark:text-white truncate">
+                      {user.name}
+                    </p>
+                    <p className="text-[11px] text-[#64748B] dark:text-neutral-400 truncate">
+                      {user.email}
+                    </p>
+                  </div>
+
+                  <div className="py-1">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        onOpenMyKits();
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#0F172A] dark:text-neutral-200 hover:bg-[#F1F5F9] dark:hover:bg-[#202020] transition-colors cursor-pointer"
+                    >
+                      <FolderKanban className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                      My Kits
+                    </button>
+
+                    <Link
+                      href="/studio"
+                      role="menuitem"
+                      onClick={() => setAccountOpen(false)}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#0F172A] dark:text-neutral-200 hover:bg-[#F1F5F9] dark:hover:bg-[#202020] transition-colors"
+                    >
+                      <Layers className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                      My Canvases
+                    </Link>
+                  </div>
+
+                  <div className="border-t border-[#F1F5F9] dark:border-neutral-800 pt-1">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        onSignOut();
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#475569] dark:text-neutral-400 hover:bg-[#F1F5F9] dark:hover:bg-[#202020] hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer"
+                    >
+                      <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#161616] px-3 text-sm font-medium text-[#0F172A] dark:text-neutral-200 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6]"
+            >
+              <LogIn className="h-3.5 w-3.5 text-[#475569] dark:text-neutral-400" aria-hidden="true" />
+              <span>Sign In</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onOpenSavedPack}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-[#1D4ED8] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#090909]"
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#2563EB] px-3.5 text-sm font-medium text-white shadow-xs hover:bg-[#1D4ED8] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#090909]"
           >
             <Bookmark className="h-4 w-4" aria-hidden="true" />
             <span className="tabular-nums">
-              Saved Pack{savedCount > 0 ? ` (${savedCount})` : ''}
+              <span className="hidden xs:inline sm:inline">Saved Pack</span>
+              <span className="sm:hidden">Pack</span>
+              {savedCount > 0 ? ` (${savedCount})` : ''}
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+            className="flex md:hidden h-9 w-9 items-center justify-center rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#161616] text-[#475569] dark:text-neutral-300 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] active:scale-[0.96] transition-all cursor-pointer"
+          >
+            {mobileOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
+
+      {/* Compact Mobile Navigation Menu */}
+      {mobileOpen && (
+        <div className="md:hidden relative z-20 mx-4 mt-1 rounded-2xl border border-[#E2E8F0] dark:border-neutral-800 bg-white/98 dark:bg-[#121212]/98 p-3 shadow-xl shadow-slate-900/10 dark:shadow-black/70 backdrop-blur-md">
+          <nav aria-label="Mobile navigation" className="grid grid-cols-2 gap-1">
+            {NAV_LINKS.map((item) => {
+              const active = isLinkActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    active
+                      ? 'bg-[#EFF6FF] text-[#1D4ED8] dark:bg-[#1E1E1E] dark:text-white'
+                      : 'text-[#475569] dark:text-neutral-300 hover:bg-[#F1F5F9] dark:hover:bg-[#1B1B1B]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="mt-2.5 border-t border-[#F1F5F9] dark:border-neutral-800 pt-2.5 flex items-center justify-between gap-2">
+            {user ? (
+              <>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#0F172A] dark:text-white truncate">
+                    {user.name}
+                  </p>
+                  <p className="text-[11px] text-[#64748B] dark:text-neutral-400 truncate">
+                    {user.email}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      onOpenMyKits();
+                    }}
+                    className="rounded-lg border border-[#CBD5E1] dark:border-neutral-700 px-2.5 py-1.5 text-xs font-medium text-[#0F172A] dark:text-neutral-100 cursor-pointer"
+                  >
+                    My Kits
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      onSignOut();
+                    }}
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#64748B] dark:text-neutral-400 cursor-pointer"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenAuth();
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#181818] py-2 text-sm font-medium text-[#0F172A] dark:text-neutral-100 cursor-pointer"
+              >
+                <LogIn className="h-4 w-4" aria-hidden="true" />
+                Sign In / Create Account
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       <ScrollProgressBar />
     </header>
   );
 }
+

@@ -1,0 +1,18 @@
+{
+  "name": "stickerui",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      "appName": "StickerUI",
+      "emailAndPassword": {
+        "enabled": true,
+        "requireEmailVerification": false,
+        "autoSignIn": true
+      }
+    }
+  }
+}

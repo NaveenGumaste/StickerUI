@@ -34,18 +34,18 @@ const STORAGE_KEYS = [
 const PRIVACY_PRINCIPLES = [
   {
     number: '01',
-    title: 'Zero Tracking Cookies or Analytics',
-    body: 'StickerUI does not load third-party ad pixels, session recorders, behavioral trackers, or cross-site cookies. Browsing the catalog and copying snippets leaves zero telemetry footprint.',
+    title: 'Zero Ad Trackers or Cookies',
+    body: 'StickerUI never loads third-party ad pixels, session recorders, behavioral analytics, or cross-site tracking cookies. Browsing, searching, and customizing stickers stays completely private in your browser.',
   },
   {
     number: '02',
-    title: '100% Client-Side Compilation',
-    body: 'Every React TSX, Pure SVG, and HTML + CSS snippet is generated deterministically inside your browser. Your color palettes, sizes, and saved packs are never transmitted to a remote server.',
+    title: 'Optional Accounts & Public Creations',
+    body: 'You never need an account to browse or copy code. If you choose to create an email and password account to publish a Sticker Kit or share a Studio canvas, only your display name, account record, and published creations are stored in AWS Amplify PostgreSQL (or local browser preview mode when offline).',
   },
   {
     number: '03',
-    title: 'Clean, Self-Contained Exported Code',
-    body: 'Stickers you paste into your own websites contain pure inline SVG paths and scoped CSS keyframes. They make zero network requests, load no external fonts or scripts, and never phone home.',
+    title: 'Anonymous Copy Counts & Clean Code',
+    body: 'Copying a sticker increments an anonymous aggregate counter (sticker ID and format only—never your IP, user ID, or page content). Exported SVG, HTML, and React snippets contain zero network calls.',
   },
 ];
 
@@ -115,7 +115,7 @@ export function PrivacyView() {
               </div>
 
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#2563EB] dark:text-[#60A5FA] mb-3">
-                Local-First Architecture · Updated December 2026
+                Transparent Data Policy · Updated December 2026
               </p>
 
               <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-neutral-50 leading-[1.08]">
@@ -123,7 +123,7 @@ export function PrivacyView() {
               </h1>
 
               <p className="mt-4 text-base sm:text-lg text-slate-600 dark:text-neutral-400 leading-relaxed max-w-[60ch]">
-                StickerUI runs entirely inside your browser. No accounts, no tracking scripts, and no server databases—just local preferences you can inspect and wipe in one click.
+                Browsing, customizing, and copying stickers requires no account and leaves zero ad-tracking footprint. Optional email and password accounts only store the kits and Studio canvases you explicitly publish.
               </p>
             </div>
 
@@ -154,7 +154,7 @@ export function PrivacyView() {
               id="privacy-commitments-heading"
               className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-neutral-50"
             >
-              Built to stay on your machine
+              Minimal data, zero surveillance
             </h2>
           </RevealMoment>
 
@@ -215,7 +215,7 @@ export function PrivacyView() {
                     Your Local Browser Data
                   </h2>
                   <p className="mt-2 text-sm text-slate-600 dark:text-neutral-400 leading-relaxed">
-                    Everything stored by StickerUI lives exclusively in your browser&apos;s <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1B1B1B] text-slate-800 dark:text-neutral-200">localStorage</code>. Clear it anytime below to reset to factory defaults.
+                    Your local Saved Pack, custom sticker presets, and theme preference live in your browser&apos;s <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1B1B1B] text-slate-800 dark:text-neutral-200">localStorage</code>. Clear them anytime below without affecting published kits.
                   </p>
                 </div>
 

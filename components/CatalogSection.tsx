@@ -13,7 +13,9 @@ import {
   Copy,
   RotateCcw,
   SlidersHorizontal,
+  Sparkles,
 } from 'lucide-react';
+import type { CopyFormat, StickerStat } from '@/lib/data-service';
 import {
   FINISH_LABELS,
   mergeWithDefaults,
@@ -54,8 +56,11 @@ interface CatalogSectionProps {
   stickers: StickerDefinition[];
   savedIds: string[];
   customConfigs: Record<string, StickerConfig>;
+  stickerStats?: Record<string, StickerStat>;
   onSelectSticker: (sticker: StickerDefinition) => void;
   onToggleSave: (id: string) => void;
+  onTrackCopy?: (stickerId: string, format: CopyFormat) => void;
+  onOpenBrandMatcher?: () => void;
   variant?: 'section' | 'page';
   initialFilter?: Partial<CatalogFilterState>;
   syncUrl?: boolean;
@@ -253,8 +258,11 @@ export function CatalogSection({
   stickers,
   savedIds,
   customConfigs,
+  stickerStats,
   onSelectSticker,
   onToggleSave,
+  onTrackCopy,
+  onOpenBrandMatcher,
   variant = 'section',
   initialFilter,
   syncUrl = false,
@@ -306,10 +314,25 @@ export function CatalogSection({
 
   const savedSet = useMemo(() => new Set(savedIds), [savedIds]);
 
+  const copyCounts = useMemo(() => {
+    if (!stickerStats) return undefined;
+    const out: Record<string, number> = {};
+    for (const [id, stat] of Object.entries(stickerStats)) {
+      out[id] = stat.totalCopies;
+    }
+    return out;
+  }, [stickerStats]);
+
   const filteredStickers = useMemo(
     () =>
-      filterAndSortStickers(stickers, filterState, savedIds, customConfigs),
-    [stickers, filterState, savedIds, customConfigs]
+      filterAndSortStickers(
+        stickers,
+        filterState,
+        savedIds,
+        customConfigs,
+        copyCounts
+      ),
+    [stickers, filterState, savedIds, customConfigs, copyCounts]
   );
 
   const handleChangeFilter = useCallback(
@@ -343,6 +366,7 @@ export function CatalogSection({
       try {
         await navigator.clipboard.writeText(svg);
         setCopiedId(sticker.id);
+        onTrackCopy?.(sticker.id, 'svg');
         window.setTimeout(() => {
           setCopiedId((prev) => (prev === sticker.id ? null : prev));
         }, 1800);
@@ -356,12 +380,13 @@ export function CatalogSection({
         document.execCommand('copy');
         document.body.removeChild(textarea);
         setCopiedId(sticker.id);
+        onTrackCopy?.(sticker.id, 'svg');
         window.setTimeout(() => {
           setCopiedId((prev) => (prev === sticker.id ? null : prev));
         }, 1800);
       }
     },
-    [customConfigs, globalTrigger]
+    [customConfigs, globalTrigger, onTrackCopy]
   );
 
   const resetFilters = useCallback(() => {
@@ -389,7 +414,7 @@ export function CatalogSection({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Compact Page Header or Landing Section Header */}
         {isPage ? (
-          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white sm:text-3xl">
                 Stickerbook
@@ -399,9 +424,24 @@ export function CatalogSection({
                 CSS code.
               </p>
             </div>
-            <p className="text-xs font-mono tabular-nums text-[#64748B] dark:text-neutral-500 whitespace-nowrap shrink-0">
-              {filteredStickers.length} of {stickers.length} specimens
-            </p>
+            <div className="flex items-center gap-3 shrink-0">
+              {onOpenBrandMatcher && (
+                <button
+                  type="button"
+                  onClick={onOpenBrandMatcher}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#141414] px-3 py-1.5 text-xs font-medium text-[#0F172A] dark:text-neutral-100 hover:bg-[#F8FAFC] dark:hover:bg-[#1E1E1E] active:scale-[0.98] transition-all whitespace-nowrap cursor-pointer"
+                >
+                  <Sparkles
+                    className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#60A5FA]"
+                    aria-hidden="true"
+                  />
+                  <span>Brand Matcher</span>
+                </button>
+              )}
+              <p className="text-xs font-mono tabular-nums text-[#64748B] dark:text-neutral-500 whitespace-nowrap shrink-0">
+                {filteredStickers.length} of {stickers.length} specimens
+              </p>
+            </div>
           </div>
         ) : (
           <RevealMoment className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
