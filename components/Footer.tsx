@@ -189,6 +189,14 @@ export function Footer({
               </li>
               <li>
                 <Link
+                  href="/profile"
+                  className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
+                >
+                  Creator Profile
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/#formats"
                   className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
                 >

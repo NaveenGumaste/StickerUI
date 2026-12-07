@@ -10,6 +10,7 @@ const PUBLIC_ROUTES: Array<{
   { path: '/stickerbook', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/studio', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/community', changeFrequency: 'daily', priority: 0.85 },
+  { path: '/profile', changeFrequency: 'monthly', priority: 0.75 },
   { path: '/about', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/changelog', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/privacy', changeFrequency: 'yearly', priority: 0.4 },

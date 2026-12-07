@@ -28,6 +28,10 @@ import {
   type KitStickerItem,
   type StickerStat,
 } from '@/lib/data-service';
+import {
+  getMyProfile,
+  type UserProfile,
+} from '@/lib/profile-service';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { PageTransition } from './PageTransition';
@@ -71,6 +75,7 @@ const PREFETCH_ROUTES = [
   '/stickerbook',
   '/studio',
   '/community',
+  '/profile',
   '/about',
   '/changelog',
   '/privacy',
@@ -135,6 +140,10 @@ interface StudioContextValue {
   clearAllLocalData: () => void;
   user: AuthUser | null;
   authLoading: boolean;
+  profile: UserProfile | null;
+  profileLoading: boolean;
+  setProfile: (next: UserProfile | null) => void;
+  refreshProfile: () => Promise<void>;
   openAuthModal: (options?: AuthPromptOptions) => void;
   signOut: () => Promise<void>;
   openBrandMatcher: () => void;
@@ -165,6 +174,8 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   // Auth modal & session state
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [rawProfile, setRawProfile] = useState<UserProfile | null>(null);
+  const [profileLoadedForUserId, setProfileLoadedForUserId] = useState<string>('');
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [hasOpenedAuth, setHasOpenedAuth] = useState(false);
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
@@ -200,6 +211,46 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       cancelled = true;
     };
   }, []);
+
+  // Hydrate active creator profile whenever signed-in user changes
+  const activeUserId = user?.id ?? '';
+  const profile =
+    activeUserId && rawProfile?.ownerId === activeUserId ? rawProfile : null;
+  const profileLoading =
+    Boolean(activeUserId) && profileLoadedForUserId !== activeUserId;
+
+  useEffect(() => {
+    if (!activeUserId) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const loaded = await getMyProfile(activeUserId);
+        if (!cancelled) setRawProfile(loaded);
+      } finally {
+        if (!cancelled) setProfileLoadedForUserId(activeUserId);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeUserId]);
+
+  const setProfile = useCallback((next: UserProfile | null) => {
+    setRawProfile(next);
+    if (next?.ownerId) {
+      setProfileLoadedForUserId(next.ownerId);
+    }
+  }, []);
+
+  const refreshProfile = useCallback(async () => {
+    if (!activeUserId) {
+      setRawProfile(null);
+      return;
+    }
+    const loaded = await getMyProfile(activeUserId);
+    setRawProfile(loaded);
+    setProfileLoadedForUserId(activeUserId);
+  }, [activeUserId]);
 
   // Warm up primary routes in idle time so page transitions feel instant
   useEffect(() => {
@@ -398,6 +449,8 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const handleSignOut = useCallback(async () => {
     await serviceSignOut();
     setUser(null);
+    setRawProfile(null);
+    setProfileLoadedForUserId('');
   }, []);
 
   const openBrandMatcher = useCallback(() => {
@@ -447,6 +500,10 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       clearAllLocalData,
       user,
       authLoading,
+      profile,
+      profileLoading,
+      setProfile,
+      refreshProfile,
       openAuthModal,
       signOut: handleSignOut,
       openBrandMatcher,
@@ -466,6 +523,10 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       clearAllLocalData,
       user,
       authLoading,
+      profile,
+      profileLoading,
+      setProfile,
+      refreshProfile,
       openAuthModal,
       handleSignOut,
       openBrandMatcher,
@@ -481,6 +542,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
           savedCount={savedIds.length}
           theme={theme}
           user={user}
+          profile={profile}
           onSetTheme={setTheme}
           onOpenSavedPack={() => openSavedPack('pack')}
           onOpenMyKits={() => openSavedPack('my-kits')}

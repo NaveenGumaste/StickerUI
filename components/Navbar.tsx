@@ -6,22 +6,27 @@ import { usePathname } from 'next/navigation';
 import {
   Bookmark,
   ChevronDown,
+  ExternalLink,
   FolderKanban,
   Layers,
   LogIn,
   LogOut,
   Menu,
+  UserRound,
   X,
 } from 'lucide-react';
 import type { AuthUser } from '@/lib/data-service';
+import type { UserProfile } from '@/lib/profile-service';
 import type { ThemeMode } from './StudioProvider';
 import { ScrollProgressBar } from './MotionPrimitives';
 import { AnimatedThemeToggler } from './ui/animated-theme-toggler';
+import { AvatarPortrait } from './AvatarPortrait';
 
 interface NavbarProps {
   savedCount: number;
   theme: ThemeMode;
   user: AuthUser | null;
+  profile: UserProfile | null;
   onSetTheme: (next: ThemeMode) => void;
   onOpenSavedPack: () => void;
   onOpenMyKits: () => void;
@@ -42,6 +47,7 @@ export function Navbar({
   savedCount,
   theme,
   user,
+  profile,
   onSetTheme,
   onOpenSavedPack,
   onOpenMyKits,
@@ -93,7 +99,9 @@ export function Navbar({
         : 'text-[#475569] dark:text-neutral-400'
     }`;
 
-  const firstName = user?.name?.trim().split(/\s+/)[0] || user?.email?.split('@')[0] || 'Account';
+  const displayName = profile?.fullName?.trim() || user?.name || '';
+  const firstName =
+    displayName.split(/\s+/)[0] || user?.email?.split('@')[0] || 'Account';
   const avatarInitial = (firstName[0] || 'S').toUpperCase();
 
   return (
@@ -154,9 +162,18 @@ export function Navbar({
                 aria-haspopup="menu"
                 className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#161616] pl-1.5 pr-2.5 text-sm font-medium text-[#0F172A] dark:text-neutral-100 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6]"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#111111] dark:bg-white text-xs font-bold text-white dark:text-neutral-950">
-                  {avatarInitial}
-                </span>
+                {profile?.avatarId ? (
+                  <AvatarPortrait
+                    avatarId={profile.avatarId}
+                    fallbackLabel={displayName}
+                    size={24}
+                    className="rounded-md"
+                  />
+                ) : (
+                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#111111] dark:bg-white text-xs font-bold text-white dark:text-neutral-950">
+                    {avatarInitial}
+                  </span>
+                )}
                 <span className="max-w-[96px] truncate">{firstName}</span>
                 <ChevronDown
                   className={`h-3.5 w-3.5 text-[#64748B] dark:text-neutral-400 transition-transform ${
@@ -169,18 +186,54 @@ export function Navbar({
               {accountOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-56 rounded-xl border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#141414] p-1.5 shadow-xl shadow-slate-900/10 dark:shadow-black/60 z-40"
+                  className="absolute right-0 mt-2 w-60 rounded-xl border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#141414] p-1.5 shadow-xl shadow-slate-900/10 dark:shadow-black/60 z-40"
                 >
-                  <div className="px-3 py-2 border-b border-[#F1F5F9] dark:border-neutral-800">
-                    <p className="text-xs font-semibold text-[#0F172A] dark:text-white truncate">
-                      {user.name}
-                    </p>
-                    <p className="text-[11px] text-[#64748B] dark:text-neutral-400 truncate">
-                      {user.email}
-                    </p>
+                  <div className="flex items-center gap-2.5 px-3 py-2 border-b border-[#F1F5F9] dark:border-neutral-800">
+                    {profile?.avatarId ? (
+                      <AvatarPortrait
+                        avatarId={profile.avatarId}
+                        fallbackLabel={displayName}
+                        size={34}
+                        className="rounded-lg"
+                      />
+                    ) : (
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#111111] dark:bg-white text-xs font-bold text-white dark:text-neutral-950">
+                        {avatarInitial}
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#0F172A] dark:text-white truncate">
+                        {displayName || user.name}
+                      </p>
+                      <p className="text-[11px] text-[#64748B] dark:text-neutral-400 truncate">
+                        {profile?.handle ? `@${profile.handle}` : user.email}
+                      </p>
+                    </div>
                   </div>
 
                   <div className="py-1">
+                    <Link
+                      href="/profile"
+                      role="menuitem"
+                      onClick={() => setAccountOpen(false)}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#0F172A] dark:text-neutral-200 hover:bg-[#F1F5F9] dark:hover:bg-[#202020] transition-colors"
+                    >
+                      <UserRound className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                      My Profile
+                    </Link>
+
+                    {profile?.isPublic && profile.handle && (
+                      <Link
+                        href={`/u/${profile.handle}`}
+                        role="menuitem"
+                        onClick={() => setAccountOpen(false)}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#0F172A] dark:text-neutral-200 hover:bg-[#F1F5F9] dark:hover:bg-[#202020] transition-colors"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                        Public Creator Page
+                      </Link>
+                    )}
+
                     <button
                       type="button"
                       role="menuitem"
@@ -288,15 +341,40 @@ export function Navbar({
           <div className="mt-2.5 border-t border-[#F1F5F9] dark:border-neutral-800 pt-2.5 flex items-center justify-between gap-2">
             {user ? (
               <>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-[#0F172A] dark:text-white truncate">
-                    {user.name}
-                  </p>
-                  <p className="text-[11px] text-[#64748B] dark:text-neutral-400 truncate">
-                    {user.email}
-                  </p>
-                </div>
+                <Link
+                  href="/profile"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2.5 min-w-0"
+                >
+                  {profile?.avatarId ? (
+                    <AvatarPortrait
+                      avatarId={profile.avatarId}
+                      fallbackLabel={displayName}
+                      size={32}
+                      className="rounded-lg"
+                    />
+                  ) : (
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#111111] dark:bg-white text-xs font-bold text-white dark:text-neutral-950">
+                      {avatarInitial}
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#0F172A] dark:text-white truncate">
+                      {displayName || user.name}
+                    </p>
+                    <p className="text-[11px] text-[#64748B] dark:text-neutral-400 truncate">
+                      Edit profile
+                    </p>
+                  </div>
+                </Link>
                 <div className="flex items-center gap-1.5 shrink-0">
+                  <Link
+                    href="/profile"
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-lg border border-[#CBD5E1] dark:border-neutral-700 px-2.5 py-1.5 text-xs font-medium text-[#0F172A] dark:text-neutral-100"
+                  >
+                    Profile
+                  </Link>
                   <button
                     type="button"
                     onClick={() => {
@@ -305,7 +383,7 @@ export function Navbar({
                     }}
                     className="rounded-lg border border-[#CBD5E1] dark:border-neutral-700 px-2.5 py-1.5 text-xs font-medium text-[#0F172A] dark:text-neutral-100 cursor-pointer"
                   >
-                    My Kits
+                    Kits
                   </button>
                   <button
                     type="button"
@@ -313,9 +391,9 @@ export function Navbar({
                       setMobileOpen(false);
                       onSignOut();
                     }}
-                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#64748B] dark:text-neutral-400 cursor-pointer"
+                    className="rounded-lg px-2 py-1.5 text-xs font-medium text-[#64748B] dark:text-neutral-400 cursor-pointer"
                   >
-                    Sign Out
+                    Out
                   </button>
                 </div>
               </>

@@ -1,0 +1,799 @@
+import { getBackendClient } from './backend';
+import {
+  DEFAULT_AVATAR_ID,
+  isValidAvatarId,
+} from './avatars';
+import {
+  listMyCanvases,
+  listMyKits,
+  type AuthUser,
+  type RequestOptions,
+  type StickerCanvas,
+  type StickerKit,
+} from './data-service';
+
+export interface UserProfile {
+  ownerId: string;
+  handle: string;
+  avatarId: string;
+  fullName: string;
+  roleTitle: string;
+  bio: string;
+  age: number | null;
+  gender: string;
+  pronouns: string;
+  location: string;
+  hobbies: string[];
+  skills: string[];
+  favoriteTools: string[];
+  websiteUrl: string;
+  githubUrl: string;
+  mediumUrl: string;
+  isPublic: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserProfileInput {
+  handle: string;
+  avatarId: string;
+  fullName: string;
+  roleTitle: string;
+  bio: string;
+  age: number | null;
+  gender: string;
+  pronouns: string;
+  location: string;
+  hobbies: string[];
+  skills: string[];
+  favoriteTools: string[];
+  websiteUrl: string;
+  githubUrl: string;
+  mediumUrl: string;
+  isPublic: boolean;
+}
+
+export type ProfileFieldErrorKey =
+  | 'fullName'
+  | 'handle'
+  | 'age'
+  | 'bio'
+  | 'roleTitle'
+  | 'gender'
+  | 'pronouns'
+  | 'location'
+  | 'websiteUrl'
+  | 'githubUrl'
+  | 'mediumUrl';
+
+export type ProfileFieldErrors = Partial<Record<ProfileFieldErrorKey, string>>;
+
+export const GENDER_OPTIONS = [
+  'Prefer not to say',
+  'Female',
+  'Male',
+  'Non-binary',
+  'Genderqueer',
+  'Custom',
+] as const;
+
+export const HOBBY_SUGGESTIONS = [
+  'Sketching',
+  'Analog Photography',
+  'Coffee Brewing',
+  'Indie Games',
+  'Ceramics',
+  'Cycling',
+  'Mechanical Keyboards',
+  'Synth Music',
+  'Hiking',
+  'Bookbinding',
+] as const;
+
+export const SKILL_SUGGESTIONS = [
+  'SVG Animation',
+  'Design Systems',
+  'UI Engineering',
+  'Illustration',
+  'Brand Identity',
+  'Motion Design',
+  'Typography',
+  'Prototyping',
+  '3D Modeling',
+  'Creative Coding',
+] as const;
+
+export const TOOL_SUGGESTIONS = [
+  'Figma',
+  'Next.js',
+  'Blender',
+  'Framer Motion',
+  'Tailwind CSS',
+  'Illustrator',
+  'VS Code',
+  'Procreate',
+  'Rive',
+  'Linear',
+] as const;
+
+const LOCAL_PROFILES_KEY = 'stickerui:preview:profiles:v1';
+
+// Seeded creator profiles for local preview mode so /u/[handle] works immediately
+export const SEED_PROFILES: UserProfile[] = [
+  {
+    ownerId: 'seed-maya',
+    handle: 'maya-lin',
+    avatarId: 'clara',
+    fullName: 'Maya Lin',
+    roleTitle: 'Staff Design Systems Engineer',
+    bio: 'Crafting tactile vector micro-interactions, accessible UI primitives, and crisp SaaS sticker kits in Seattle.',
+    age: 29,
+    gender: 'Female',
+    pronouns: 'she/her',
+    location: 'Seattle, WA',
+    hobbies: ['Analog Photography', 'Ceramics', 'Coffee Brewing', 'Sketching'],
+    skills: ['Design Systems', 'SVG Animation', 'UI Engineering', 'Typography'],
+    favoriteTools: ['Figma', 'Next.js', 'Tailwind CSS', 'Motion'],
+    websiteUrl: 'https://mayalin.com',
+    githubUrl: 'https://github.com/mayalin',
+    mediumUrl: 'https://medium.com/@mayalin',
+    isPublic: true,
+    createdAt: '2026-11-28T10:00:00.000Z',
+    updatedAt: '2026-12-02T14:20:00.000Z',
+  },
+  {
+    ownerId: 'seed-kenji',
+    handle: 'kenji-sato',
+    avatarId: 'kenji',
+    fullName: 'Kenji Sato',
+    roleTitle: 'Brand Illustrator & Creative Technologist',
+    bio: 'Blending warm editorial illustration with lightweight CSS animation for independent cafes, studios, and makers.',
+    age: 32,
+    gender: 'Male',
+    pronouns: 'he/him',
+    location: 'Tokyo, Japan',
+    hobbies: ['Matcha Tasting', 'Cycling', 'Bookbinding', 'Vinyl Records'],
+    skills: ['Illustration', 'Brand Identity', 'Motion Design', 'SVG Animation'],
+    favoriteTools: ['Illustrator', 'Procreate', 'Figma', 'VS Code'],
+    websiteUrl: 'https://kenjisato.com',
+    githubUrl: 'https://github.com/kenjisato',
+    mediumUrl: 'https://medium.com/@kenjisato',
+    isPublic: true,
+    createdAt: '2026-11-30T08:30:00.000Z',
+    updatedAt: '2026-12-03T11:05:00.000Z',
+  },
+  {
+    ownerId: 'seed-alex',
+    handle: 'alex-rivera',
+    avatarId: 'leo',
+    fullName: 'Alex Rivera',
+    roleTitle: 'Indie Developer & Open-Source Maintainer',
+    bio: 'Building developer tools, clean changelog workflows, and playful vector badges for modern READMEs.',
+    age: 27,
+    gender: 'Non-binary',
+    pronouns: 'they/them',
+    location: 'Austin, TX',
+    hobbies: ['Mechanical Keyboards', 'Indie Games', 'Hiking', 'Synth Music'],
+    skills: ['UI Engineering', 'Creative Coding', 'Prototyping', 'Design Systems'],
+    favoriteTools: ['VS Code', 'Next.js', 'Tailwind CSS', 'Linear'],
+    websiteUrl: 'https://alexrivera.com',
+    githubUrl: 'https://github.com/alexrivera',
+    mediumUrl: 'https://medium.com/@alexrivera',
+    isPublic: true,
+    createdAt: '2026-12-01T16:10:00.000Z',
+    updatedAt: '2026-12-04T09:45:00.000Z',
+  },
+];
+
+// ---------------- Cold-start Retry Helpers ----------------
+
+function isColdStartError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const rec = err as { status?: number; code?: string; message?: string };
+  const msg = String(rec.message || '').toLowerCase();
+  if (rec.status === 503 || rec.status === 504 || rec.status === 502) return true;
+  if (rec.code === '57P03' || rec.code === 'PGRST000') return true;
+  return (
+    msg.includes('starting up') ||
+    msg.includes('waking') ||
+    msg.includes('failed to fetch') ||
+    msg.includes('networkerror') ||
+    msg.includes('temporarily unavailable')
+  );
+}
+
+async function withColdStartRetry<T>(
+  operation: () => Promise<T>,
+  options?: RequestOptions
+): Promise<T> {
+  const delays = [1200, 2600];
+  let attempt = 0;
+  while (true) {
+    try {
+      return await operation();
+    } catch (err) {
+      if (attempt < delays.length && isColdStartError(err)) {
+        options?.onWaking?.();
+        await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
+        attempt += 1;
+        continue;
+      }
+      throw err;
+    }
+  }
+}
+
+// ---------------- Normalization & Strict Validation ----------------
+
+export function normalizeHandle(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/^@+/, '')
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 32);
+}
+
+export function deriveDefaultHandle(user: AuthUser): string {
+  const base =
+    normalizeHandle(user.name) ||
+    normalizeHandle(user.email.split('@')[0] || '') ||
+    'creator';
+  const padded = base.length >= 3 ? base : `${base}-ui`;
+  return padded.slice(0, 32);
+}
+
+export function sanitizeTagList(items: string[], maxItems = 12): string[] {
+  const seen = new Set<string>();
+  const clean: string[] = [];
+  for (const raw of items) {
+    const trimmed = raw.trim().replace(/\s+/g, ' ').slice(0, 36);
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    clean.push(trimmed);
+    if (clean.length >= maxItems) break;
+  }
+  return clean;
+}
+
+export function normalizeWebsiteComUrl(raw: string): {
+  url: string;
+  error: string | null;
+} {
+  const trimmed = raw.trim();
+  if (!trimmed) return { url: '', error: null };
+
+  if (/^(javascript|data|vbscript|file):/i.test(trimmed)) {
+    return {
+      url: '',
+      error: 'Enter a valid https:// .com website address.',
+    };
+  }
+
+  const candidate = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed.replace(/^\/+/, '')}`;
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return {
+        url: '',
+        error: 'Website URL must use https://.',
+      };
+    }
+    const hostname = parsed.hostname.toLowerCase();
+    if (
+      hostname === 'localhost' ||
+      /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname) ||
+      !hostname.endsWith('.com') ||
+      hostname.length < 5
+    ) {
+      return {
+        url: '',
+        error: 'Please enter a valid .com website (for example, https://yourname.com).',
+      };
+    }
+    if (!/^([a-z0-9-]+\.)+com$/i.test(hostname)) {
+      return {
+        url: '',
+        error: 'Please enter a valid .com domain.',
+      };
+    }
+    parsed.protocol = 'https:';
+    const cleaned = parsed.toString().replace(/\/$/, '');
+    if (cleaned.length > 200) {
+      return { url: '', error: 'Website URL must be 200 characters or fewer.' };
+    }
+    return { url: cleaned, error: null };
+  } catch {
+    return {
+      url: '',
+      error: 'Enter a valid .com URL (for example, https://yourname.com).',
+    };
+  }
+}
+
+export function normalizeGithubUrl(raw: string): {
+  url: string;
+  error: string | null;
+} {
+  const trimmed = raw.trim();
+  if (!trimmed) return { url: '', error: null };
+
+  if (/^(javascript|data|vbscript|file):/i.test(trimmed)) {
+    return { url: '', error: 'Enter a valid GitHub profile URL or username.' };
+  }
+
+  // Allow @username or bare username shorthand
+  if (!trimmed.includes('/') && !trimmed.includes('.')) {
+    const handle = trimmed.replace(/^@+/, '');
+    if (!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(handle)) {
+      return {
+        url: '',
+        error: 'Enter a valid GitHub username or https://github.com/username URL.',
+      };
+    }
+    return { url: `https://github.com/${handle}`, error: null };
+  }
+
+  const candidate = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed.replace(/^\/+/, '')}`;
+
+  try {
+    const parsed = new URL(candidate);
+    const host = parsed.hostname.toLowerCase();
+    if (host !== 'github.com' && host !== 'www.github.com') {
+      return {
+        url: '',
+        error: 'GitHub link must point to github.com.',
+      };
+    }
+    const segs = parsed.pathname.split('/').filter(Boolean);
+    const username = segs[0] || '';
+    if (
+      segs.length !== 1 ||
+      !/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(username)
+    ) {
+      return {
+        url: '',
+        error: 'Enter a GitHub profile link like https://github.com/username.',
+      };
+    }
+    return { url: `https://github.com/${username}`, error: null };
+  } catch {
+    return {
+      url: '',
+      error: 'Enter a valid GitHub URL (for example, https://github.com/username).',
+    };
+  }
+}
+
+export function normalizeMediumUrl(raw: string): {
+  url: string;
+  error: string | null;
+} {
+  const trimmed = raw.trim();
+  if (!trimmed) return { url: '', error: null };
+
+  if (/^(javascript|data|vbscript|file):/i.test(trimmed)) {
+    return { url: '', error: 'Enter a valid Medium profile URL or @handle.' };
+  }
+
+  // Allow @handle or bare handle shorthand
+  if (!trimmed.includes('/') && !trimmed.includes('.')) {
+    const handle = trimmed.replace(/^@+/, '');
+    if (!/^[a-zA-Z0-9._-]{2,40}$/.test(handle)) {
+      return {
+        url: '',
+        error: 'Enter a Medium @handle or https://medium.com/@handle URL.',
+      };
+    }
+    return { url: `https://medium.com/@${handle}`, error: null };
+  }
+
+  const candidate = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed.replace(/^\/+/, '')}`;
+
+  try {
+    const parsed = new URL(candidate);
+    const host = parsed.hostname.toLowerCase();
+    const isMediumHost =
+      host === 'medium.com' ||
+      host === 'www.medium.com' ||
+      /^[a-z0-9-]+\.medium\.com$/i.test(host);
+    if (!isMediumHost) {
+      return {
+        url: '',
+        error: 'Medium link must point to medium.com.',
+      };
+    }
+    parsed.protocol = 'https:';
+    const canonicalHost = host === 'www.medium.com' ? 'medium.com' : host;
+    parsed.hostname = canonicalHost;
+    const cleaned = parsed.toString().replace(/\/$/, '');
+    if (cleaned === 'https://medium.com') {
+      return {
+        url: '',
+        error: 'Include your Medium profile path (for example, https://medium.com/@yourname).',
+      };
+    }
+    if (cleaned.length > 160) {
+      return { url: '', error: 'Medium URL must be 160 characters or fewer.' };
+    }
+    return { url: cleaned, error: null };
+  } catch {
+    return {
+      url: '',
+      error: 'Enter a valid Medium URL (for example, https://medium.com/@yourname).',
+    };
+  }
+}
+
+export function validateProfileInput(input: UserProfileInput): {
+  normalized: UserProfileInput;
+  errors: ProfileFieldErrors;
+  isValid: boolean;
+} {
+  const errors: ProfileFieldErrors = {};
+
+  const fullName = input.fullName.trim().slice(0, 80);
+  if (fullName.length < 2) {
+    errors.fullName = 'Please enter your full name (at least 2 characters).';
+  }
+
+  const handle = normalizeHandle(input.handle);
+  if (!/^[a-z0-9][a-z0-9-]{2,31}$/.test(handle)) {
+    errors.handle =
+      'Handle must be 3–32 characters using lowercase letters, numbers, or hyphens.';
+  }
+
+  let age: number | null = null;
+  if (input.age !== null && input.age !== undefined) {
+    const num = Number(input.age);
+    if (!Number.isInteger(num) || num < 13 || num > 120) {
+      errors.age = 'Age must be a whole number between 13 and 120.';
+    } else {
+      age = num;
+    }
+  }
+
+  const roleTitle = input.roleTitle.trim().slice(0, 80);
+  const bio = input.bio.trim().slice(0, 240);
+  const gender = input.gender.trim().slice(0, 40);
+  const pronouns = input.pronouns.trim().slice(0, 32);
+  const location = input.location.trim().slice(0, 80);
+
+  const web = normalizeWebsiteComUrl(input.websiteUrl);
+  if (web.error) errors.websiteUrl = web.error;
+
+  const gh = normalizeGithubUrl(input.githubUrl);
+  if (gh.error) errors.githubUrl = gh.error;
+
+  const med = normalizeMediumUrl(input.mediumUrl);
+  if (med.error) errors.mediumUrl = med.error;
+
+  const normalized: UserProfileInput = {
+    handle,
+    avatarId: isValidAvatarId(input.avatarId)
+      ? input.avatarId
+      : DEFAULT_AVATAR_ID,
+    fullName,
+    roleTitle,
+    bio,
+    age,
+    gender,
+    pronouns,
+    location,
+    hobbies: sanitizeTagList(input.hobbies, 12),
+    skills: sanitizeTagList(input.skills, 12),
+    favoriteTools: sanitizeTagList(input.favoriteTools, 12),
+    websiteUrl: web.url,
+    githubUrl: gh.url,
+    mediumUrl: med.url,
+    isPublic: Boolean(input.isPublic),
+  };
+
+  return {
+    normalized,
+    errors,
+    isValid: Object.keys(errors).length === 0,
+  };
+}
+
+export function createDefaultProfileDraft(user?: AuthUser | null): UserProfileInput {
+  const fullName = user?.name?.trim() || '';
+  const handle = user ? deriveDefaultHandle(user) : 'creative-maker';
+  return {
+    handle,
+    avatarId: DEFAULT_AVATAR_ID,
+    fullName,
+    roleTitle: '',
+    bio: '',
+    age: null,
+    gender: '',
+    pronouns: '',
+    location: '',
+    hobbies: [],
+    skills: [],
+    favoriteTools: [],
+    websiteUrl: '',
+    githubUrl: '',
+    mediumUrl: '',
+    isPublic: true,
+  };
+}
+
+// ---------------- Local Preview Storage Helpers ----------------
+
+function readLocalProfiles(): UserProfile[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(LOCAL_PROFILES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as UserProfile[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalProfiles(profiles: UserProfile[]) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(LOCAL_PROFILES_KEY, JSON.stringify(profiles));
+  } catch {
+    // Ignore storage write errors
+  }
+}
+
+// ---------------- Row Mapper ----------------
+
+function mapProfileRow(row: Record<string, unknown>): UserProfile {
+  const rawAvatar = String(row.avatar_id || DEFAULT_AVATAR_ID);
+  const rawAge = row.age;
+  const age =
+    typeof rawAge === 'number' && Number.isFinite(rawAge) ? rawAge : null;
+
+  return {
+    ownerId: String(row.owner_id || ''),
+    handle: String(row.handle || ''),
+    avatarId: isValidAvatarId(rawAvatar) ? rawAvatar : DEFAULT_AVATAR_ID,
+    fullName: String(row.full_name || ''),
+    roleTitle: String(row.role_title || ''),
+    bio: String(row.bio || ''),
+    age,
+    gender: String(row.gender || ''),
+    pronouns: String(row.pronouns || ''),
+    location: String(row.location || ''),
+    hobbies: Array.isArray(row.hobbies)
+      ? row.hobbies.map((v) => String(v))
+      : [],
+    skills: Array.isArray(row.skills) ? row.skills.map((v) => String(v)) : [],
+    favoriteTools: Array.isArray(row.favorite_tools)
+      ? row.favorite_tools.map((v) => String(v))
+      : [],
+    websiteUrl: String(row.website_url || ''),
+    githubUrl: String(row.github_url || ''),
+    mediumUrl: String(row.medium_url || ''),
+    isPublic: row.is_public !== false,
+    createdAt: String(row.created_at || new Date().toISOString()),
+    updatedAt: String(row.updated_at || new Date().toISOString()),
+  };
+}
+
+// ---------------- Profile CRUD Operations ----------------
+
+export async function getMyProfile(
+  ownerId: string,
+  options?: RequestOptions
+): Promise<UserProfile | null> {
+  if (!ownerId) return null;
+
+  const backend = getBackendClient();
+  if (backend) {
+    try {
+      const { data, error } = await withColdStartRetry(async () => {
+        const res = await backend
+          .from('user_profiles')
+          .select('*')
+          .eq('owner_id', ownerId)
+          .maybeSingle();
+        if (res.error && isColdStartError(res.error)) throw res.error;
+        return res;
+      }, options);
+      if (error || !data) return null;
+      return mapProfileRow(data as Record<string, unknown>);
+    } catch {
+      return null;
+    }
+  }
+
+  const local = readLocalProfiles();
+  return local.find((p) => p.ownerId === ownerId) ?? null;
+}
+
+export async function getProfileByHandle(
+  handle: string,
+  options?: RequestOptions
+): Promise<UserProfile | null> {
+  const cleanHandle = normalizeHandle(handle);
+  if (!cleanHandle) return null;
+
+  const backend = getBackendClient();
+  if (backend) {
+    try {
+      const { data, error } = await withColdStartRetry(async () => {
+        const res = await backend
+          .from('user_profiles')
+          .select('*')
+          .eq('handle', cleanHandle)
+          .maybeSingle();
+        if (res.error && isColdStartError(res.error)) throw res.error;
+        return res;
+      }, options);
+      if (error || !data) return null;
+      return mapProfileRow(data as Record<string, unknown>);
+    } catch {
+      return null;
+    }
+  }
+
+  const local = readLocalProfiles();
+  const localMatch = local.find((p) => p.handle === cleanHandle);
+  if (localMatch) return localMatch;
+  return SEED_PROFILES.find((p) => p.handle === cleanHandle) ?? null;
+}
+
+export interface UpsertProfileResult {
+  profile: UserProfile | null;
+  error: string | null;
+  fieldErrors: ProfileFieldErrors;
+}
+
+export async function upsertMyProfile(
+  user: AuthUser,
+  input: UserProfileInput,
+  options?: RequestOptions
+): Promise<UpsertProfileResult> {
+  const validation = validateProfileInput(input);
+  if (!validation.isValid) {
+    return {
+      profile: null,
+      error: 'Please fix the highlighted profile fields before saving.',
+      fieldErrors: validation.errors,
+    };
+  }
+
+  const clean = validation.normalized;
+  const backend = getBackendClient();
+
+  if (backend) {
+    try {
+      const payload = {
+        owner_id: user.id,
+        handle: clean.handle,
+        avatar_id: clean.avatarId,
+        full_name: clean.fullName,
+        role_title: clean.roleTitle,
+        bio: clean.bio,
+        age: clean.age,
+        gender: clean.gender,
+        pronouns: clean.pronouns,
+        location: clean.location,
+        hobbies: clean.hobbies,
+        skills: clean.skills,
+        favorite_tools: clean.favoriteTools,
+        website_url: clean.websiteUrl,
+        github_url: clean.githubUrl,
+        medium_url: clean.mediumUrl,
+        is_public: clean.isPublic,
+        updated_at: new Date().toISOString(),
+      };
+
+      const { data, error } = await withColdStartRetry(async () => {
+        const res = await backend
+          .from('user_profiles')
+          .upsert(payload, { onConflict: 'owner_id' })
+          .select('*')
+          .single();
+        if (res.error && isColdStartError(res.error)) throw res.error;
+        return res;
+      }, options);
+
+      if (error || !data) {
+        const msg = String(error?.message || '');
+        const code = String((error as { code?: string } | null)?.code || '');
+        if (code === '23505' || msg.toLowerCase().includes('handle')) {
+          return {
+            profile: null,
+            error: 'That creator handle is already taken. Try another one.',
+            fieldErrors: {
+              handle: 'This handle is already in use.',
+            },
+          };
+        }
+        return {
+          profile: null,
+          error: msg || 'Could not save your profile right now.',
+          fieldErrors: {},
+        };
+      }
+
+      return {
+        profile: mapProfileRow(data as Record<string, unknown>),
+        error: null,
+        fieldErrors: {},
+      };
+    } catch (err) {
+      return {
+        profile: null,
+        error:
+          err instanceof Error ? err.message : 'Failed to save your profile.',
+        fieldErrors: {},
+      };
+    }
+  }
+
+  // Local preview mode persistence
+  const existing = readLocalProfiles();
+  const handleTakenByOther =
+    existing.some(
+      (p) => p.handle === clean.handle && p.ownerId !== user.id
+    ) ||
+    SEED_PROFILES.some(
+      (p) => p.handle === clean.handle && p.ownerId !== user.id
+    );
+
+  if (handleTakenByOther) {
+    return {
+      profile: null,
+      error: 'That creator handle is already taken. Try another one.',
+      fieldErrors: {
+        handle: 'This handle is already in use.',
+      },
+    };
+  }
+
+  const now = new Date().toISOString();
+  const prev = existing.find((p) => p.ownerId === user.id);
+  const nextProfile: UserProfile = {
+    ownerId: user.id,
+    ...clean,
+    createdAt: prev?.createdAt ?? now,
+    updatedAt: now,
+  };
+
+  const nextList = [
+    nextProfile,
+    ...existing.filter((p) => p.ownerId !== user.id),
+  ];
+  writeLocalProfiles(nextList);
+
+  return {
+    profile: nextProfile,
+    error: null,
+    fieldErrors: {},
+  };
+}
+
+export async function listCreatorPublicWork(
+  ownerId: string,
+  options?: RequestOptions
+): Promise<{ kits: StickerKit[]; canvases: StickerCanvas[] }> {
+  if (!ownerId) return { kits: [], canvases: [] };
+  const [kits, canvases] = await Promise.all([
+    listMyKits(ownerId, options),
+    listMyCanvases(ownerId, options),
+  ]);
+  return {
+    kits: kits.filter((k) => k.isPublic),
+    canvases: canvases.filter((c) => c.isPublic),
+  };
+}
