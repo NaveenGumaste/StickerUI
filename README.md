@@ -25,7 +25,7 @@ Built for the **AWS Amplify Your Ideas** hackathon (`#personal-expression`) to r
 StickerUI uses a clean, serverless AWS Amplify Gen 3 stack with automatic local-preview fallback when backend credentials are not present:
 
 - **Hosting & CDN:** Next.js 15 App Router static routes (`/`, `/stickerbook`, `/about`, `/changelog`, `/privacy`) stay CDN-cacheable to protect the free-tier compute allowance; interactive data loads cleanly via `@aws-amplifygen3/backend-client-js`.
-- **Managed Better Auth (`amplify.jsonc`):** Built-in Email & Password authentication (`requireEmailVerification: false`, `autoSignIn: true`) with zero extra auth friction.
+- **Managed Better Auth (`amplify.jsonc`):** Built-in Email & Password authentication with free built-in email verification (`requireEmailVerification: true`) and trusted origin verification callbacks.
 - **Serverless PostgreSQL & PostgREST Data API (`migrations/20261206120000_init_stickerui.sql`):**
   - `public.sticker_kits` (`bigint` identity PK, `stickers` JSONB) — Publicly readable kits; authenticated owners manage their own rows via Row-Level Security (`(select auth.uid()) = owner_id`).
   - `public.sticker_canvases` (`bigint` identity PK, `items` JSONB) — Publicly readable shared Studio layouts; authenticated owners manage their own canvases.

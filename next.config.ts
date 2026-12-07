@@ -3,9 +3,15 @@ import type {NextConfig} from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   env: {
-    AMPLIFY_BACKEND_URL: process.env.AMPLIFY_BACKEND_URL,
+    AMPLIFY_BACKEND_URL:
+      process.env.AMPLIFY_BACKEND_URL ||
+      process.env.NEXT_PUBLIC_AMPLIFY_BACKEND_URL ||
+      '',
     AMPLIFY_BACKEND_PUBLISHABLE_KEY:
-      process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY,
+      process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ||
+      process.env.NEXT_PUBLIC_AMPLIFY_BACKEND_PUBLISHABLE_KEY ||
+      '',
+    AMPLIFY_APP_URL: process.env.AMPLIFY_APP_URL || '',
   },
   eslint: {
     ignoreDuringBuilds: true,

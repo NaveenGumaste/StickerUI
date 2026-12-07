@@ -8,10 +8,14 @@
   "backend": {
     "auth": {
       "appName": "StickerUI",
+      // Amplify automatically trusts the deployed environment's Amplify origin,
+      // custom domains, and recent deployment URLs. Add localhost for local Next.js dev.
+      "trustedOrigins": [
+        "http://localhost:3000"
+      ],
       "emailAndPassword": {
         "enabled": true,
-        "requireEmailVerification": false,
-        "autoSignIn": true
+        "requireEmailVerification": true
       }
     }
   }

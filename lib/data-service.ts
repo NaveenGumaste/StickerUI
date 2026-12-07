@@ -851,10 +851,46 @@ export async function getSession(): Promise<AuthUser | null> {
   return readLocalJson<AuthUser | null>(LOCAL_SESSION_KEY, null);
 }
 
+export interface SignUpResult {
+  user: AuthUser | null;
+  error: string | null;
+  requiresEmailVerification?: boolean;
+  verificationEmail?: string;
+}
+
+export interface SignInResult {
+  user: AuthUser | null;
+  error: string | null;
+  emailNotVerified?: boolean;
+}
+
+export interface SendVerificationResult {
+  sent: boolean;
+  error: string | null;
+  retryAfter?: number;
+}
+
+function isEmailNotVerifiedError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const record = err as { code?: unknown; message?: unknown; status?: unknown };
+  const code = String(record.code ?? '').toUpperCase();
+  const message = String(record.message ?? '').toLowerCase();
+  if (code === 'EMAIL_NOT_VERIFIED') return true;
+  if (
+    message.includes('email_not_verified') ||
+    message.includes('email not verified') ||
+    message.includes('verify your email') ||
+    message.includes('verification required')
+  ) {
+    return true;
+  }
+  return Number(record.status) === 403 && message.includes('verif');
+}
+
 export async function signUpWithEmail(
-  params: { name: string; email: string; password: string },
+  params: { name: string; email: string; password: string; callbackURL?: string },
   options?: RequestOptions
-): Promise<{ user: AuthUser | null; error: string | null }> {
+): Promise<SignUpResult> {
   const name = params.name.trim();
   const email = params.email.trim().toLowerCase();
   const password = params.password;
@@ -871,9 +907,17 @@ export async function signUpWithEmail(
 
   const backend = getBackendClient();
   if (backend) {
+    const callbackURL =
+      params.callbackURL ?? (isBrowser() ? window.location.origin : undefined);
+
     try {
       const result = await withColdStartRetry(async () => {
-        const res = await backend.auth.signUp.email({ email, password, name });
+        const res = await backend.auth.signUp.email({
+          email,
+          password,
+          name,
+          ...(callbackURL ? { callbackURL } : {}),
+        });
         if (res.error && isColdStartError(res.error)) throw res.error;
         return res;
       }, options);
@@ -885,18 +929,26 @@ export async function signUpWithEmail(
         };
       }
 
-      const rawUser = result.data?.user ?? result.data?.session?.user;
-      if (!rawUser) {
-        return { user: null, error: 'Account created, please sign in.' };
+      // When requireEmailVerification is enabled, Amplify sends a verification
+      // link and returns session: null until the user verifies their inbox.
+      const activeSessionUser = result.data?.session?.user ?? null;
+      if (!activeSessionUser) {
+        return {
+          user: null,
+          error: null,
+          requiresEmailVerification: true,
+          verificationEmail: result.data?.user?.email ?? email,
+        };
       }
 
       return {
         user: {
-          id: rawUser.id,
-          email: rawUser.email ?? email,
-          name: rawUser.name || name,
+          id: activeSessionUser.id,
+          email: activeSessionUser.email ?? email,
+          name: activeSessionUser.name || name,
         },
         error: null,
+        requiresEmailVerification: false,
       };
     } catch (err) {
       return {
@@ -909,7 +961,7 @@ export async function signUpWithEmail(
     }
   }
 
-  // Local preview mode fallback
+  // Local preview mode fallback (instant sign-in, no email verification required)
   const users = readLocalJson<LocalUserRecord[]>(LOCAL_USERS_KEY, []);
   if (users.some((u) => u.email === email)) {
     return {
@@ -933,13 +985,13 @@ export async function signUpWithEmail(
     name: newUser.name,
   };
   writeLocalJson(LOCAL_SESSION_KEY, sessionUser);
-  return { user: sessionUser, error: null };
+  return { user: sessionUser, error: null, requiresEmailVerification: false };
 }
 
 export async function signInWithEmail(
   params: { email: string; password: string },
   options?: RequestOptions
-): Promise<{ user: AuthUser | null; error: string | null }> {
+): Promise<SignInResult> {
   const email = params.email.trim().toLowerCase();
   const password = params.password;
 
@@ -957,6 +1009,14 @@ export async function signInWithEmail(
       }, options);
 
       if (result.error) {
+        if (isEmailNotVerifiedError(result.error)) {
+          return {
+            user: null,
+            emailNotVerified: true,
+            error:
+              'Your email address is not verified yet. Open the verification link in your inbox before signing in, or resend a fresh link below.',
+          };
+        }
         return {
           user: null,
           error: result.error.message || 'Invalid email or password.',
@@ -1010,6 +1070,75 @@ export async function signInWithEmail(
   };
   writeLocalJson(LOCAL_SESSION_KEY, sessionUser);
   return { user: sessionUser, error: null };
+}
+
+export async function sendVerificationEmail(
+  params: { email: string; callbackURL?: string },
+  options?: RequestOptions
+): Promise<SendVerificationResult> {
+  const email = params.email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { sent: false, error: 'Please enter a valid email address.' };
+  }
+
+  const backend = getBackendClient();
+  if (!backend) {
+    // Local preview mode does not require email verification
+    return { sent: true, error: null };
+  }
+
+  const callbackURL =
+    params.callbackURL ?? (isBrowser() ? window.location.origin : undefined);
+
+  try {
+    const result = await withColdStartRetry(async () => {
+      const res = await backend.auth.resendVerificationEmail({
+        email,
+        ...(callbackURL ? { callbackURL } : {}),
+      });
+      if (res.error && isColdStartError(res.error)) throw res.error;
+      return res;
+    }, options);
+
+    if (result.error) {
+      const errObj = result.error as {
+        code?: string;
+        message?: string;
+        status?: number;
+        retryAfter?: number;
+      };
+      if (
+        errObj.status === 429 ||
+        String(errObj.code ?? '').toLowerCase() === 'over_request_rate_limit'
+      ) {
+        const waitSec =
+          typeof errObj.retryAfter === 'number' && errObj.retryAfter > 0
+            ? Math.ceil(errObj.retryAfter)
+            : 60;
+        return {
+          sent: false,
+          retryAfter: waitSec,
+          error: `Too many requests. Please wait about ${waitSec} seconds before requesting another email.`,
+        };
+      }
+      return {
+        sent: false,
+        error:
+          errObj.message ||
+          'Could not resend verification email. Please try again.',
+      };
+    }
+
+    return { sent: true, error: null };
+  } catch (err) {
+    return {
+      sent: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : 'Unable to reach backend. Please try again.',
+    };
+  }
 }
 
 export async function signOut(): Promise<void> {

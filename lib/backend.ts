@@ -5,15 +5,47 @@ import {
 
 let cachedClient: BackendClient | null = null;
 
+function isPlaceholder(value: string): boolean {
+  return (
+    !value ||
+    value === 'MY_AMPLIFY_BACKEND_URL' ||
+    value === 'MY_AMPLIFY_BACKEND_PUBLISHABLE_KEY' ||
+    value.startsWith('<')
+  );
+}
+
+function normalizeBackendUrl(rawUrl: string): string | null {
+  const trimmed = rawUrl.trim().replace(/\/+$/, '');
+  if (isPlaceholder(trimmed)) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return null;
+    }
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+
 function readEnvCredentials(): { url: string; key: string } | null {
-  const url = (process.env.AMPLIFY_BACKEND_URL ?? '').trim();
-  const key = (process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ?? '').trim();
-  if (!url || !key) return null;
-  return { url, key };
+  const rawUrl =
+    process.env.NEXT_PUBLIC_AMPLIFY_BACKEND_URL ||
+    process.env.AMPLIFY_BACKEND_URL ||
+    '';
+  const rawKey = (
+    process.env.NEXT_PUBLIC_AMPLIFY_BACKEND_PUBLISHABLE_KEY ||
+    process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ||
+    ''
+  ).trim();
+
+  const url = normalizeBackendUrl(rawUrl);
+  if (!url || isPlaceholder(rawKey)) return null;
+  return { url, key: rawKey };
 }
 
 /**
- * Returns true when AWS Amplify Gen 3 backend environment variables are set.
+ * Returns true when AWS Amplify Gen 3 backend environment variables are set and valid.
  * When false, the data service transparently operates in full local preview mode.
  */
 export function isAmplifyConfigured(): boolean {
@@ -22,23 +54,27 @@ export function isAmplifyConfigured(): boolean {
 
 /**
  * Lazily creates and caches the Amplify Gen 3 backend client.
- * Returns null when Amplify environment variables are not configured.
+ * Returns null when Amplify environment variables are not configured or invalid.
  */
 export function getBackendClient(): BackendClient | null {
   const creds = readEnvCredentials();
   if (!creds) return null;
 
   if (!cachedClient) {
-    cachedClient = createClient(creds.url, creds.key, {
-      db: {
-        schema: 'public',
-        retry: true,
-      },
-      auth: {
-        storageKey: 'stickerui-amplify-auth',
-        crossTabSync: true,
-      },
-    });
+    try {
+      cachedClient = createClient(creds.url, creds.key, {
+        db: {
+          schema: 'public',
+          retry: true,
+        },
+        auth: {
+          storageKey: 'stickerui-amplify-auth',
+          crossTabSync: true,
+        },
+      });
+    } catch {
+      return null;
+    }
   }
 
   return cachedClient;

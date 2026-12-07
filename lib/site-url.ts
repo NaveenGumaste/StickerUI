@@ -38,6 +38,7 @@ function parseValidOrigin(candidate?: string): string | null {
 export function getSiteUrl(): string {
   return (
     parseValidOrigin(process.env.APP_URL) ??
+    parseValidOrigin(process.env.AMPLIFY_APP_URL) ??
     parseValidOrigin(process.env.NEXT_PUBLIC_SITE_URL) ??
     FALLBACK_SITE_URL
   );
