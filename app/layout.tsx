@@ -1,9 +1,5 @@
 import type { Metadata } from 'next';
-import {
-  Bricolage_Grotesque,
-  Plus_Jakarta_Sans,
-  JetBrains_Mono,
-} from 'next/font/google';
+import localFont from 'next/font/local';
 import { StudioProvider } from '@/components/StudioProvider';
 import {
   absoluteUrl,
@@ -16,25 +12,29 @@ import {
 } from '@/lib/site-url';
 import './globals.css';
 
-const bricolage = Bricolage_Grotesque({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
+const bricolage = localFont({
+  src: './fonts/bricolage-grotesque-latin.woff2',
+  weight: '200 800',
   variable: '--font-display',
   display: 'swap',
+  fallback: ['ui-sans-serif', 'system-ui', 'sans-serif'],
 });
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const jakarta = localFont({
+  src: './fonts/plus-jakarta-sans-latin.woff2',
+  weight: '200 800',
   variable: '--font-sans',
   display: 'swap',
+  fallback: ['ui-sans-serif', 'system-ui', 'sans-serif'],
 });
 
-const jetbrains = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const jetbrains = localFont({
+  src: './fonts/jetbrains-mono-latin.woff2',
+  weight: '100 800',
   variable: '--font-mono',
   display: 'swap',
+  adjustFontFallback: false,
+  fallback: ['ui-monospace', 'SFMono-Regular', 'monospace'],
 });
 
 const homeOgImageUrl = absoluteUrl('/og-image.png');
