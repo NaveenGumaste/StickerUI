@@ -27,6 +27,7 @@ import {
 } from '@/lib/stickers/code-generator';
 import {
   deleteKit,
+  getCachedMyKitsSnapshot,
   KIT_VIBE_TAGS,
   listMyKits,
   publishKit,
@@ -103,9 +104,15 @@ export function SavedPackDrawer({
   }, [open, handleClose]);
 
   const refreshMyKits = useCallback(async (ownerId: string) => {
-    setLoadingMyKits(true);
+    const cached = getCachedMyKitsSnapshot(ownerId);
+    if (cached.hasCache) {
+      setMyKits(cached.kits);
+      setLoadingMyKits(false);
+    } else {
+      setLoadingMyKits(true);
+    }
     try {
-      const list = await listMyKits(ownerId);
+      const list = await listMyKits(ownerId, { forceRefresh: true });
       setMyKits(list);
     } finally {
       setLoadingMyKits(false);
@@ -115,12 +122,21 @@ export function SavedPackDrawer({
   useEffect(() => {
     if (!open || activeTab !== 'my-kits' || !user) return;
     let cancelled = false;
-    void listMyKits(user.id).then((list) => {
+    void (async () => {
+      const cached = getCachedMyKitsSnapshot(user.id);
+      if (cached.hasCache && !cancelled) {
+        setMyKits(cached.kits);
+        setLoadingMyKits(false);
+        if (cached.isFresh) {
+          return;
+        }
+      }
+      const list = await listMyKits(user.id);
       if (!cancelled) {
         setMyKits(list);
         setLoadingMyKits(false);
       }
-    });
+    })();
     return () => {
       cancelled = true;
     };
@@ -410,6 +426,7 @@ export function SavedPackDrawer({
                         </button>
                         <Link
                           href={`/kit/${publishedKit.slug}`}
+                          prefetch={true}
                           onClick={onClose}
                           className="inline-flex items-center gap-1 rounded-md border border-emerald-600/40 bg-white dark:bg-[#141414] px-2.5 py-1.5 font-medium text-emerald-800 dark:text-emerald-300"
                         >
@@ -431,6 +448,7 @@ export function SavedPackDrawer({
                       </p>
                       <Link
                         href="/stickerbook"
+                        prefetch={true}
                         onClick={onClose}
                         className="mt-5 inline-flex items-center rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1D4ED8] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 transition-colors"
                       >
@@ -737,6 +755,7 @@ export function SavedPackDrawer({
                           <div className="mt-3 flex items-center gap-2">
                             <Link
                               href={`/kit/${kit.slug}`}
+                              prefetch={true}
                               onClick={onClose}
                               className="inline-flex items-center gap-1 rounded-md bg-[#111111] dark:bg-white px-2.5 py-1.5 text-xs font-medium text-white dark:text-neutral-950"
                             >

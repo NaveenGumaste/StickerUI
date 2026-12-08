@@ -132,6 +132,7 @@ export function AboutView() {
               <div className="mb-6 flex items-center gap-4 text-sm font-medium">
                 <Link
                   href="/"
+                  prefetch={true}
                   className="inline-flex items-center gap-1.5 text-slate-600 dark:text-neutral-400 hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -145,6 +146,7 @@ export function AboutView() {
                 </span>
                 <Link
                   href="/stickerbook"
+                  prefetch={true}
                   className="inline-flex items-center gap-1 text-[#2563EB] dark:text-[#60A5FA] hover:underline underline-offset-4 transition-colors"
                 >
                   Open Stickerbook
@@ -275,6 +277,7 @@ export function AboutView() {
             <div className="flex items-center gap-4 text-sm font-medium shrink-0">
               <Link
                 href="/changelog"
+                prefetch={true}
                 className="inline-flex items-center gap-1 text-[#2563EB] dark:text-[#60A5FA] hover:underline underline-offset-4 whitespace-nowrap"
               >
                 <span>Changelog</span>
@@ -282,6 +285,7 @@ export function AboutView() {
               </Link>
               <Link
                 href="/privacy"
+                prefetch={true}
                 className="text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap"
               >
                 Privacy Policy

@@ -111,6 +111,7 @@ export function FaqSection({ stickers, onSelectSticker }: FaqSectionProps) {
                   >
                     <StickerRenderer
                       sticker={openSourceSticker}
+                      instanceId="faq-open-source"
                       config={{ ...getDefaultConfig(openSourceSticker), size: 50 }}
                     />
                   </motion.button>
@@ -121,6 +122,7 @@ export function FaqSection({ stickers, onSelectSticker }: FaqSectionProps) {
                     <div className="mt-0.5 flex items-center gap-3">
                       <Link
                         href="/changelog"
+                        prefetch={true}
                         className="inline-flex items-center gap-0.5 text-[#2563EB] dark:text-[#60A5FA] hover:underline underline-offset-4"
                       >
                         <span>Changelog</span>
@@ -128,6 +130,7 @@ export function FaqSection({ stickers, onSelectSticker }: FaqSectionProps) {
                       </Link>
                       <Link
                         href="/privacy"
+                        prefetch={true}
                         className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
                       >
                         Privacy Policy

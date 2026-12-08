@@ -19,8 +19,13 @@ import {
   type StickerDefinition,
 } from '@/lib/stickers/types';
 import {
+  getCachedSessionSnapshot,
+  getCachedStickerStatsSnapshot,
   getSession,
   getStickerStats,
+  listMyCanvases,
+  listMyKits,
+  listPublicKits,
   recordStickerCopy,
   signOut as serviceSignOut,
   type AuthUser,
@@ -29,9 +34,19 @@ import {
   type StickerStat,
 } from '@/lib/data-service';
 import {
+  getCachedMyProfileSnapshot,
   getMyProfile,
   type UserProfile,
 } from '@/lib/profile-service';
+import {
+  AUTH_CACHE_KEY,
+  AUTH_CACHE_TTL_MS,
+  MY_CANVASES_CACHE_KEY,
+  MY_KITS_CACHE_KEY,
+  PROFILE_CACHE_KEY,
+  isSaveDataEnabled,
+  resetMemoryCacheMirrors,
+} from '@/lib/client-cache';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { PageTransition } from './PageTransition';
@@ -191,61 +206,150 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     {}
   );
 
-  // Hydrate auth session & aggregate copy stats once on mount, and refresh session on return/cross-tab change
+  // Hydrate auth session, profile, & stats immediately from client cache, then revalidate on a 5-min SWR cadence
   useEffect(() => {
     let cancelled = false;
+
+    const applyUserIfChanged = (sessionUser: AuthUser | null) => {
+      setUser((prev) => {
+        if (
+          prev?.id === sessionUser?.id &&
+          prev?.email === sessionUser?.email &&
+          prev?.name === sessionUser?.name
+        ) {
+          return prev;
+        }
+        return sessionUser;
+      });
+    };
+
     void (async () => {
       try {
-        const [sessionUser, statsMap] = await Promise.all([
-          getSession(),
-          getStickerStats(),
-        ]);
-        if (cancelled) return;
-        setUser(sessionUser);
-        setStickerStats(statsMap);
+        const cachedAuth = getCachedSessionSnapshot();
+        if (cachedAuth.hasCache && !cancelled) {
+          applyUserIfChanged(cachedAuth.user);
+          setAuthLoading(false);
+          if (cachedAuth.user?.id) {
+            const cachedProf = getCachedMyProfileSnapshot(cachedAuth.user.id);
+            if (cachedProf.hasCache) {
+              setRawProfile(cachedProf.profile);
+              setProfileLoadedForUserId(cachedAuth.user.id);
+            }
+          }
+        }
+
+        const cachedStats = getCachedStickerStatsSnapshot();
+        if (cachedStats.hasCache && !cancelled) {
+          setStickerStats(cachedStats.stats);
+        }
+
+        const tasks: Promise<void>[] = [];
+
+        if (!cachedAuth.hasCache || !cachedAuth.isFresh) {
+          tasks.push(
+            getSession().then((sessionUser) => {
+              if (!cancelled) {
+                applyUserIfChanged(sessionUser);
+                if (!sessionUser) {
+                  setRawProfile(null);
+                  setProfileLoadedForUserId('');
+                }
+              }
+            })
+          );
+        }
+
+        if (!cachedStats.hasCache || !cachedStats.isFresh) {
+          tasks.push(
+            getStickerStats().then((statsMap) => {
+              if (!cancelled) setStickerStats(statsMap);
+            })
+          );
+        }
+
+        if (tasks.length > 0) {
+          await Promise.all(tasks);
+        }
       } finally {
         if (!cancelled) setAuthLoading(false);
       }
     })();
 
-    const syncSession = () => {
-      void getSession().then((sessionUser) => {
+    const syncSession = (forceRefresh = false) => {
+      const snap = getCachedSessionSnapshot();
+      if (!forceRefresh && snap.hasCache && snap.isFresh) {
+        applyUserIfChanged(snap.user);
+        return;
+      }
+      void getSession({ forceRefresh }).then((sessionUser) => {
         if (!cancelled) {
-          setUser((prev) => {
-            if (
-              prev?.id === sessionUser?.id &&
-              prev?.email === sessionUser?.email &&
-              prev?.name === sessionUser?.name
-            ) {
-              return prev;
-            }
-            return sessionUser;
-          });
+          applyUserIfChanged(sessionUser);
+          if (!sessionUser) {
+            setRawProfile(null);
+            setProfileLoadedForUserId('');
+          }
         }
       });
     };
 
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
-        syncSession();
+        syncSession(false);
       }
     };
 
     const handleStorage = (event: StorageEvent) => {
+      const key = event.key;
       if (
-        !event.key ||
-        event.key === 'stickerui:preview:session:v1' ||
-        event.key.includes('stickerui-amplify-auth')
+        !key ||
+        key === AUTH_CACHE_KEY ||
+        key === PROFILE_CACHE_KEY ||
+        key === MY_KITS_CACHE_KEY ||
+        key === MY_CANVASES_CACHE_KEY ||
+        key === 'stickerui:preview:session:v1' ||
+        key.includes('stickerui-amplify-auth')
       ) {
-        syncSession();
+        resetMemoryCacheMirrors();
+        const nextSnap = getCachedSessionSnapshot();
+        if (nextSnap.hasCache) {
+          applyUserIfChanged(nextSnap.user);
+          if (nextSnap.user?.id) {
+            const nextProf = getCachedMyProfileSnapshot(nextSnap.user.id);
+            if (nextProf.hasCache) {
+              setRawProfile(nextProf.profile);
+              setProfileLoadedForUserId(nextSnap.user.id);
+            }
+          } else {
+            setRawProfile(null);
+            setProfileLoadedForUserId('');
+          }
+        } else if (
+          key === AUTH_CACHE_KEY ||
+          key === 'stickerui:preview:session:v1' ||
+          key?.includes('stickerui-amplify-auth')
+        ) {
+          // Another tab signed out — verify and clear immediately
+          applyUserIfChanged(null);
+          setRawProfile(null);
+          setProfileLoadedForUserId('');
+        }
+        syncSession(false);
       }
     };
+
+    // Quietly revalidate Amplify auth in the background every 5 minutes while tab is active
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        syncSession(false);
+      }
+    }, AUTH_CACHE_TTL_MS);
 
     document.addEventListener('visibilitychange', handleVisibility);
     window.addEventListener('storage', handleStorage);
 
     return () => {
       cancelled = true;
+      window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('storage', handleStorage);
     };
@@ -253,7 +357,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
 
   const profileSyncVersionRef = useRef(0);
 
-  // Hydrate active creator profile whenever signed-in user changes
+  // Hydrate active creator profile from cache first, refreshing in background if stale
   const activeUserId = user?.id ?? '';
   const profile =
     activeUserId && rawProfile?.ownerId === activeUserId ? rawProfile : null;
@@ -264,8 +368,18 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     if (!activeUserId) return;
     let cancelled = false;
     const version = ++profileSyncVersionRef.current;
+
     void (async () => {
       try {
+        const cached = getCachedMyProfileSnapshot(activeUserId);
+        if (cached.hasCache && !cancelled && profileSyncVersionRef.current === version) {
+          setRawProfile(cached.profile);
+          setProfileLoadedForUserId(activeUserId);
+          if (cached.isFresh) {
+            return;
+          }
+        }
+
         const loaded = await getMyProfile(activeUserId);
         if (!cancelled && profileSyncVersionRef.current === version) {
           setRawProfile(loaded);
@@ -296,19 +410,30 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const version = ++profileSyncVersionRef.current;
-    const loaded = await getMyProfile(activeUserId);
+    const loaded = await getMyProfile(activeUserId, { forceRefresh: true });
     if (profileSyncVersionRef.current === version) {
       setRawProfile(loaded);
       setProfileLoadedForUserId(activeUserId);
     }
   }, [activeUserId]);
 
-  // Warm up primary routes in idle time so page transitions feel instant
+  // Idle background auto-prefetching for all navigation routes and shared page data
   useEffect(() => {
-    const warmRoutes = () => {
+    const warmRoutesAndPublicData = () => {
       for (const route of PREFETCH_ROUTES) {
         router.prefetch(route);
       }
+
+      if (isSaveDataEnabled()) return;
+
+      // Pre-warm public community kits & top kit detail routes during idle time
+      void listPublicKits({ sortBy: 'trending' }).then((kits) => {
+        for (const kit of kits.slice(0, 3)) {
+          if (kit.slug) {
+            router.prefetch(`/kit/${kit.slug}`);
+          }
+        }
+      });
     };
 
     const win = window as Window & {
@@ -317,7 +442,9 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     };
 
     if (typeof win.requestIdleCallback === 'function') {
-      const id = win.requestIdleCallback(warmRoutes, { timeout: 600 });
+      const id = win.requestIdleCallback(warmRoutesAndPublicData, {
+        timeout: 600,
+      });
       return () => {
         if (typeof win.cancelIdleCallback === 'function') {
           win.cancelIdleCallback(id);
@@ -325,9 +452,45 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       };
     }
 
-    const timer = window.setTimeout(warmRoutes, 150);
+    const timer = window.setTimeout(warmRoutesAndPublicData, 150);
     return () => window.clearTimeout(timer);
   }, [router]);
+
+  // Idle background pre-warming for signed-in user's kits, canvases, and public profile route
+  const publicHandle = profile?.isPublic ? profile.handle : '';
+  useEffect(() => {
+    if (!activeUserId) return;
+
+    const warmUserWorkspace = () => {
+      if (publicHandle) {
+        router.prefetch(`/u/${publicHandle}`);
+      }
+      if (isSaveDataEnabled()) return;
+
+      void Promise.all([
+        getMyProfile(activeUserId),
+        listMyKits(activeUserId),
+        listMyCanvases(activeUserId),
+      ]);
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(warmUserWorkspace, { timeout: 900 });
+      return () => {
+        if (typeof win.cancelIdleCallback === 'function') {
+          win.cancelIdleCallback(id);
+        }
+      };
+    }
+
+    const timer = window.setTimeout(warmUserWorkspace, 250);
+    return () => window.clearTimeout(timer);
+  }, [activeUserId, publicHandle, router]);
 
   const rawTheme = useSyncExternalStore(
     subscribeStorage,

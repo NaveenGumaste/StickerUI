@@ -1,5 +1,13 @@
 import { getBackendClient } from './backend';
 import {
+  USER_DATA_CACHE_TTL_MS,
+  dedupeInFlight,
+  getCacheGeneration,
+  isCacheFresh,
+  readCachedProfile,
+  writeCachedProfile,
+} from './client-cache';
+import {
   DEFAULT_AVATAR_ID,
   isValidAvatarId,
 } from './avatars';
@@ -557,6 +565,21 @@ function mapProfileRow(row: Record<string, unknown>): UserProfile {
 
 // ---------------- Profile CRUD Operations ----------------
 
+export function getCachedMyProfileSnapshot(ownerId: string): {
+  profile: UserProfile | null;
+  hasCache: boolean;
+  isFresh: boolean;
+} {
+  if (!ownerId) return { profile: null, hasCache: false, isFresh: false };
+  const cached = readCachedProfile(ownerId);
+  if (!cached) return { profile: null, hasCache: false, isFresh: false };
+  return {
+    profile: cached.data,
+    hasCache: true,
+    isFresh: isCacheFresh(cached.cachedAt, USER_DATA_CACHE_TTL_MS),
+  };
+}
+
 export async function getMyProfile(
   ownerId: string,
   options?: RequestOptions
@@ -565,25 +588,43 @@ export async function getMyProfile(
 
   const backend = getBackendClient();
   if (backend) {
-    try {
-      const { data, error } = await withColdStartRetry(async () => {
-        const res = await backend
-          .from('user_profiles')
-          .select('*')
-          .eq('owner_id', ownerId)
-          .maybeSingle();
-        if (res.error && isColdStartError(res.error)) throw res.error;
-        return res;
-      }, options);
-      if (error || !data) return null;
-      return mapProfileRow(data as Record<string, unknown>);
-    } catch {
-      return null;
+    const cached = readCachedProfile(ownerId);
+    if (
+      !options?.forceRefresh &&
+      cached &&
+      isCacheFresh(cached.cachedAt, USER_DATA_CACHE_TTL_MS)
+    ) {
+      return cached.data;
     }
+
+    const gen = getCacheGeneration();
+    return dedupeInFlight(`myProfile:${ownerId}`, async () => {
+      try {
+        const { data, error } = await withColdStartRetry(async () => {
+          const res = await backend
+            .from('user_profiles')
+            .select('*')
+            .eq('owner_id', ownerId)
+            .maybeSingle();
+          if (res.error && isColdStartError(res.error)) throw res.error;
+          return res;
+        }, options);
+        if (error) return cached?.data ?? null;
+        const mapped = data
+          ? mapProfileRow(data as Record<string, unknown>)
+          : null;
+        writeCachedProfile(ownerId, mapped, gen);
+        return mapped;
+      } catch {
+        return cached?.data ?? null;
+      }
+    });
   }
 
   const local = readLocalProfiles();
-  return local.find((p) => p.ownerId === ownerId) ?? null;
+  const found = local.find((p) => p.ownerId === ownerId) ?? null;
+  writeCachedProfile(ownerId, found);
+  return found;
 }
 
 export async function getProfileByHandle(
@@ -693,8 +734,10 @@ export async function upsertMyProfile(
         };
       }
 
+      const savedProfile = mapProfileRow(data as Record<string, unknown>);
+      writeCachedProfile(user.id, savedProfile);
       return {
-        profile: mapProfileRow(data as Record<string, unknown>),
+        profile: savedProfile,
         error: null,
         fieldErrors: {},
       };
@@ -742,6 +785,7 @@ export async function upsertMyProfile(
     ...existing.filter((p) => p.ownerId !== user.id),
   ];
   writeLocalProfiles(nextList);
+  writeCachedProfile(user.id, nextProfile);
 
   return {
     profile: nextProfile,
@@ -782,8 +826,12 @@ export async function saveMyAvatar(
       }, options);
 
       if (!existingUpdate.error && existingUpdate.data) {
+        const updatedProfile = mapProfileRow(
+          existingUpdate.data as Record<string, unknown>
+        );
+        writeCachedProfile(user.id, updatedProfile);
         return {
-          profile: mapProfileRow(existingUpdate.data as Record<string, unknown>),
+          profile: updatedProfile,
           error: null,
         };
       }
@@ -821,8 +869,12 @@ export async function saveMyAvatar(
         }, options);
 
         if (!inserted.error && inserted.data) {
+          const createdProfile = mapProfileRow(
+            inserted.data as Record<string, unknown>
+          );
+          writeCachedProfile(user.id, createdProfile);
           return {
-            profile: mapProfileRow(inserted.data as Record<string, unknown>),
+            profile: createdProfile,
             error: null,
           };
         }
@@ -866,6 +918,7 @@ export async function saveMyAvatar(
       updated,
       ...existing.filter((p) => p.ownerId !== user.id),
     ]);
+    writeCachedProfile(user.id, updated);
     return { profile: updated, error: null };
   }
 
@@ -904,6 +957,7 @@ export async function saveMyAvatar(
   };
 
   writeLocalProfiles([created, ...existing]);
+  writeCachedProfile(user.id, created);
   return { profile: created, error: null };
 }
 

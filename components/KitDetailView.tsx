@@ -118,6 +118,7 @@ export function KitDetailView({ slug }: KitDetailViewProps) {
         <div className="mt-6 flex items-center justify-center gap-3">
           <Link
             href="/community"
+            prefetch={true}
             className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] dark:bg-white dark:text-neutral-950"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -125,6 +126,7 @@ export function KitDetailView({ slug }: KitDetailViewProps) {
           </Link>
           <Link
             href="/stickerbook"
+            prefetch={true}
             className="inline-flex items-center rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#141414] px-4 py-2.5 text-sm font-medium text-[#0F172A] dark:text-neutral-200"
           >
             Open Stickerbook
@@ -140,6 +142,7 @@ export function KitDetailView({ slug }: KitDetailViewProps) {
       <div className="mb-6 flex items-center gap-3 text-xs font-medium text-[#64748B] dark:text-neutral-400">
         <Link
           href="/community"
+          prefetch={true}
           className="inline-flex items-center gap-1.5 hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />

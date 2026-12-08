@@ -273,6 +273,7 @@ export function ParallaxSticker({
       >
         <StickerRenderer
           sticker={sticker}
+          instanceId={`parallax-${sticker.id}-${offsetY}-${baseRotate}-${size}`}
           config={{ ...getDefaultConfig(sticker), size }}
         />
       </motion.button>
@@ -406,6 +407,7 @@ export function PointerTiltStage({
           >
             <StickerRenderer
               sticker={floatingTopLeft.sticker}
+              instanceId="tilt-top-left"
               config={{ ...getDefaultConfig(floatingTopLeft.sticker), size: 68 }}
             />
           </motion.button>
@@ -433,6 +435,7 @@ export function PointerTiltStage({
           >
             <StickerRenderer
               sticker={floatingTopRight.sticker}
+              instanceId="tilt-top-right"
               config={{ ...getDefaultConfig(floatingTopRight.sticker), size: 64 }}
             />
           </motion.button>
@@ -462,6 +465,7 @@ export function PointerTiltStage({
           >
             <StickerRenderer
               sticker={floatingBottomLeft.sticker}
+              instanceId="tilt-bottom-left"
               config={{
                 ...getDefaultConfig(floatingBottomLeft.sticker),
                 size: 64,
@@ -494,6 +498,7 @@ export function PointerTiltStage({
           >
             <StickerRenderer
               sticker={floatingBottomRight.sticker}
+              instanceId="tilt-bottom-right"
               config={{
                 ...getDefaultConfig(floatingBottomRight.sticker),
                 size: 70,

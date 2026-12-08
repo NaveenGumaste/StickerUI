@@ -113,6 +113,7 @@ export function Footer({
           <div className="md:col-span-5">
             <Link
               href="/"
+              prefetch={true}
               className="font-display text-xl font-bold tracking-tight text-[#0F172A] dark:text-white"
             >
               StickerUI
@@ -133,6 +134,7 @@ export function Footer({
                 >
                   <StickerRenderer
                     sticker={crafted}
+                    instanceId="footer-crafted"
                     config={{ ...getDefaultConfig(crafted), size: 46 }}
                   />
                 </button>
@@ -147,6 +149,7 @@ export function Footer({
                 >
                   <StickerRenderer
                     sticker={moon}
+                    instanceId="footer-moon"
                     config={{ ...getDefaultConfig(moon), size: 46 }}
                   />
                 </button>
@@ -166,6 +169,7 @@ export function Footer({
               <li>
                 <Link
                   href="/stickerbook"
+                  prefetch={true}
                   className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
                 >
                   Stickerbook
@@ -174,6 +178,7 @@ export function Footer({
               <li>
                 <Link
                   href="/studio"
+                  prefetch={true}
                   className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
                 >
                   Sticker Studio
@@ -182,6 +187,7 @@ export function Footer({
               <li>
                 <Link
                   href="/community"
+                  prefetch={true}
                   className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
                 >
                   Community Kits
@@ -190,6 +196,7 @@ export function Footer({
               <li>
                 <Link
                   href="/profile"
+                  prefetch={true}
                   className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
                 >
                   Creator Profile
@@ -198,6 +205,7 @@ export function Footer({
               <li>
                 <Link
                   href="/#formats"
+                  prefetch={true}
                   className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
                 >
                   Export Formats
@@ -224,6 +232,7 @@ export function Footer({
               <li>
                 <Link
                   href="/about"
+                  prefetch={true}
                   className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
                 >
                   About StickerUI
@@ -232,6 +241,7 @@ export function Footer({
               <li>
                 <Link
                   href="/changelog"
+                  prefetch={true}
                   className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
                 >
                   Changelog
@@ -240,6 +250,7 @@ export function Footer({
               <li>
                 <Link
                   href="/privacy"
+                  prefetch={true}
                   className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
                 >
                   Privacy Policy
@@ -248,6 +259,7 @@ export function Footer({
               <li>
                 <Link
                   href="/#faq"
+                  prefetch={true}
                   className="hover:text-[#0F172A] dark:hover:text-white transition-colors"
                 >
                   FAQ

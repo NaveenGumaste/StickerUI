@@ -96,6 +96,7 @@ export function ShowcaseSection({
           <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
             <Link
               href="/studio"
+              prefetch={true}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#111111] dark:bg-white px-4 py-2.5 text-sm font-medium text-white dark:text-neutral-950 shadow-2xs hover:bg-[#262626] dark:hover:bg-neutral-200 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               <span>Open in Studio</span>
@@ -163,6 +164,7 @@ export function ShowcaseSection({
                           >
                             <StickerRenderer
                               sticker={liveSignal}
+                              instanceId="showcase-live-signal"
                               config={{
                                 ...getDefaultConfig(liveSignal),
                                 size: 68,
@@ -226,6 +228,7 @@ export function ShowcaseSection({
                           >
                             <StickerRenderer
                               sticker={verified}
+                              instanceId="showcase-verified"
                               config={{
                                 ...getDefaultConfig(verified),
                                 size: 54,
@@ -258,6 +261,7 @@ export function ShowcaseSection({
                         >
                           <StickerRenderer
                             sticker={trending}
+                            instanceId="showcase-trending"
                             config={{
                               ...getDefaultConfig(trending),
                               size: 60,
@@ -309,6 +313,7 @@ export function ShowcaseSection({
                           >
                             <StickerRenderer
                               sticker={fresh}
+                              instanceId="showcase-fresh"
                               config={{
                                 ...getDefaultConfig(fresh),
                                 size: 64,
@@ -341,6 +346,7 @@ export function ShowcaseSection({
                           >
                             <StickerRenderer
                               sticker={coffee}
+                              instanceId="showcase-coffee"
                               config={{
                                 ...getDefaultConfig(coffee),
                                 size: 58,
@@ -373,6 +379,7 @@ export function ShowcaseSection({
                         >
                           <StickerRenderer
                             sticker={shipped}
+                            instanceId="showcase-shipped"
                             config={{
                               ...getDefaultConfig(shipped),
                               size: 70,

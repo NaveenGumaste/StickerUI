@@ -144,6 +144,7 @@ export function ChangelogView() {
               <div className="mb-6 flex items-center gap-4 text-sm font-medium">
                 <Link
                   href="/"
+                  prefetch={true}
                   className="inline-flex items-center gap-1.5 text-slate-600 dark:text-neutral-400 hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" />
@@ -157,6 +158,7 @@ export function ChangelogView() {
                 </span>
                 <Link
                   href="/stickerbook"
+                  prefetch={true}
                   className="inline-flex items-center gap-1 text-[#2563EB] dark:text-[#60A5FA] hover:underline underline-offset-4 transition-colors"
                 >
                   Open Stickerbook

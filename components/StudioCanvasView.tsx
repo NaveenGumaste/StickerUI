@@ -42,6 +42,7 @@ import {
 } from '@/lib/canvas-export';
 import {
   deleteCanvas,
+  getCachedMyCanvasesSnapshot,
   getCanvasBySlug,
   listMyCanvases,
   publishCanvas,
@@ -171,9 +172,15 @@ export function StudioCanvasView() {
   }, []);
 
   const refreshMyCanvases = useCallback(async (ownerId: string) => {
-    setLoadingCanvases(true);
+    const cached = getCachedMyCanvasesSnapshot(ownerId);
+    if (cached.hasCache) {
+      setMyCanvases(cached.canvases);
+      setLoadingCanvases(false);
+    } else {
+      setLoadingCanvases(true);
+    }
     try {
-      const list = await listMyCanvases(ownerId);
+      const list = await listMyCanvases(ownerId, { forceRefresh: true });
       setMyCanvases(list);
     } finally {
       setLoadingCanvases(false);
@@ -183,12 +190,21 @@ export function StudioCanvasView() {
   useEffect(() => {
     if (!myCanvasesOpen || !user) return;
     let cancelled = false;
-    void listMyCanvases(user.id).then((list) => {
+    void (async () => {
+      const cached = getCachedMyCanvasesSnapshot(user.id);
+      if (cached.hasCache && !cancelled) {
+        setMyCanvases(cached.canvases);
+        setLoadingCanvases(false);
+        if (cached.isFresh) {
+          return;
+        }
+      }
+      const list = await listMyCanvases(user.id);
       if (!cancelled) {
         setMyCanvases(list);
         setLoadingCanvases(false);
       }
-    });
+    })();
     return () => {
       cancelled = true;
     };
@@ -564,6 +580,7 @@ export function StudioCanvasView() {
             </button>
             <Link
               href={`/studio/${sharedCanvas.slug}`}
+              prefetch={true}
               className="inline-flex items-center gap-1 rounded-lg border border-emerald-600/40 bg-white dark:bg-[#141414] px-3 py-1.5 font-medium text-emerald-800 dark:text-emerald-300"
             >
               <span>Open Shared Page</span>
@@ -621,6 +638,7 @@ export function StudioCanvasView() {
                   <div className="flex items-center gap-1 shrink-0">
                     <Link
                       href={`/studio/${c.slug}`}
+                      prefetch={true}
                       className="rounded-md border border-[#CBD5E1] dark:border-neutral-700 bg-white dark:bg-[#222222] px-2 py-1 text-[11px] font-medium text-[#0F172A] dark:text-neutral-200"
                     >
                       Open
@@ -760,6 +778,7 @@ export function StudioCanvasView() {
                 >
                   <StickerRenderer
                     sticker={sticker}
+                    instanceId={`studio-picker-${sticker.id}`}
                     config={mergeWithDefaults(sticker, {
                       size: 46,
                       peel: false,
@@ -892,7 +911,11 @@ export function StudioCanvasView() {
                         : 'hover:ring-1 hover:ring-[#2563EB]/40'
                     }`}
                   >
-                    <StickerRenderer sticker={def} config={cfg} />
+                    <StickerRenderer
+                      sticker={def}
+                      instanceId={`studio-canvas-${item.id}`}
+                      config={cfg}
+                    />
 
                     {/* Corner Resize Handle */}
                     {isSelected && (

@@ -124,6 +124,7 @@ export function Navbar({
         {/* Zone 1: Single-element brand wordmark */}
         <Link
           href="/"
+          prefetch={true}
           onClick={() => setMobileOpen(false)}
           className="font-display text-xl font-bold tracking-tight text-[#0F172A] dark:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6] rounded-sm"
         >
@@ -139,6 +140,7 @@ export function Navbar({
             <Link
               key={item.href}
               href={item.href}
+              prefetch={true}
               className={navLinkClass(isLinkActive(item.href))}
             >
               {item.label}
@@ -180,6 +182,7 @@ export function Navbar({
                     <Link
                       key={item.href}
                       href={item.href}
+                      prefetch={true}
                       role="menuitem"
                       onClick={() => setMoreOpen(false)}
                       className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
@@ -279,6 +282,7 @@ export function Navbar({
                   <div className="py-1">
                     <Link
                       href="/profile"
+                      prefetch={true}
                       role="menuitem"
                       onClick={() => setAccountOpen(false)}
                       className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#0F172A] dark:text-neutral-200 hover:bg-[#F1F5F9] dark:hover:bg-[#202020] transition-colors"
@@ -290,6 +294,7 @@ export function Navbar({
                     {profile?.isPublic && profile.handle && (
                       <Link
                         href={`/u/${profile.handle}`}
+                        prefetch={true}
                         role="menuitem"
                         onClick={() => setAccountOpen(false)}
                         className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#0F172A] dark:text-neutral-200 hover:bg-[#F1F5F9] dark:hover:bg-[#202020] transition-colors"
@@ -314,6 +319,7 @@ export function Navbar({
 
                     <Link
                       href="/studio"
+                      prefetch={true}
                       role="menuitem"
                       onClick={() => setAccountOpen(false)}
                       className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#0F172A] dark:text-neutral-200 hover:bg-[#F1F5F9] dark:hover:bg-[#202020] transition-colors"
@@ -391,6 +397,7 @@ export function Navbar({
                   <Link
                     key={item.href}
                     href={item.href}
+                    prefetch={true}
                     onClick={() => setMobileOpen(false)}
                     className={`rounded-lg px-3 py-2 text-center text-sm font-medium transition-colors ${
                       active
@@ -415,6 +422,7 @@ export function Navbar({
                     <Link
                       key={item.href}
                       href={item.href}
+                      prefetch={true}
                       onClick={() => setMobileOpen(false)}
                       className={`rounded-lg px-2.5 py-1.5 text-center text-xs font-medium transition-colors ${
                         active
@@ -435,6 +443,7 @@ export function Navbar({
               <>
                 <Link
                   href="/profile"
+                  prefetch={true}
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center gap-2.5 min-w-0"
                 >
@@ -463,6 +472,7 @@ export function Navbar({
                 <div className="flex items-center gap-1.5 shrink-0">
                   <Link
                     href="/profile"
+                    prefetch={true}
                     onClick={() => setMobileOpen(false)}
                     className="rounded-lg border border-[#CBD5E1] dark:border-neutral-700 px-2.5 py-1.5 text-xs font-medium text-[#0F172A] dark:text-neutral-100"
                   >

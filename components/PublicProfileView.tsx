@@ -173,12 +173,14 @@ export function PublicProfileView({ handle }: PublicProfileViewProps) {
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/profile"
+            prefetch={true}
             className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#2563EB] px-4 text-sm font-medium text-white hover:bg-[#1D4ED8] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 transition-colors"
           >
             Create Your Profile
           </Link>
           <Link
             href="/community"
+            prefetch={true}
             className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#141414] px-4 text-sm font-medium text-[#0F172A] dark:text-neutral-100 hover:bg-[#F1F5F9] dark:hover:bg-[#1E1E1E] transition-colors"
           >
             Browse Community
@@ -194,6 +196,7 @@ export function PublicProfileView({ handle }: PublicProfileViewProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/community"
+          prefetch={true}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#475569] dark:text-neutral-400 hover:text-[#0F172A] dark:hover:text-white transition-colors"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -222,6 +225,7 @@ export function PublicProfileView({ handle }: PublicProfileViewProps) {
           {isOwner && (
             <Link
               href="/profile"
+              prefetch={true}
               className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 text-xs font-medium text-white hover:bg-[#1D4ED8] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 transition-colors whitespace-nowrap shrink-0"
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
@@ -375,6 +379,7 @@ export function PublicProfileView({ handle }: PublicProfileViewProps) {
                 <Link
                   key={kit.id}
                   href={`/kit/${kit.slug}`}
+                  prefetch={true}
                   className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#121212] p-5 hover:border-[#2563EB]/60 dark:hover:border-[#60A5FA]/60 transition-colors"
                 >
                   <div>
@@ -424,6 +429,7 @@ export function PublicProfileView({ handle }: PublicProfileViewProps) {
                 <Link
                   key={canvas.id}
                   href={`/studio/${canvas.slug}`}
+                  prefetch={true}
                   className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#121212] px-4 py-3.5 hover:border-[#2563EB]/60 dark:hover:border-[#60A5FA]/60 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">

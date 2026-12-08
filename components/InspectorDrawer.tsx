@@ -316,6 +316,7 @@ export function InspectorDrawer({
                         <div className="shrink-0">
                           <StickerRenderer
                             sticker={sticker}
+                            instanceId="inspector-context"
                             config={{
                               ...config,
                               size: Math.min(config.size, 84),
@@ -325,7 +326,11 @@ export function InspectorDrawer({
                       </div>
                     </div>
                   ) : (
-                    <StickerRenderer sticker={sticker} config={config} />
+                    <StickerRenderer
+                      sticker={sticker}
+                      instanceId="inspector-stage"
+                      config={config}
+                    />
                   )}
 
                   {/* Quick Hover Hint */}

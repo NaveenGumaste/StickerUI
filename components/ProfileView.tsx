@@ -428,6 +428,7 @@ function ProfileEditorForm({
           {canOpenPublicPage && (
             <Link
               href={`/u/${profile!.handle}`}
+              prefetch={true}
               className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#161616] px-4 text-sm font-medium text-[#0F172A] dark:text-neutral-100 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               <span>View Public Page</span>
@@ -676,6 +677,7 @@ function ProfileEditorForm({
                   {idx > 0 && <span aria-hidden="true"> · </span>}
                   <Link
                     href={`/u/${seed.handle}`}
+                    prefetch={true}
                     className="font-medium text-[#0F172A] dark:text-neutral-200 hover:text-[#2563EB] dark:hover:text-[#60A5FA] underline-offset-4 hover:underline"
                   >
                     @{seed.handle}
