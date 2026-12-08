@@ -19,8 +19,11 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  // Allow access to remote image placeholder.
+  // Optimize local and remote images with modern AVIF/WebP formats & compact avatar sizes
   images: {
+    formats: ['image/avif', 'image/webp'],
+    imageSizes: [24, 34, 48, 64, 96, 160, 256, 384],
+    minimumCacheTTL: 31536000,
     remotePatterns: [
       {
         protocol: 'https',

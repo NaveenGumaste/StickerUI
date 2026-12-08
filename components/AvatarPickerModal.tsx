@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertCircle, Check, Loader2, Shuffle, X } from 'lucide-react';
 import {
   AVATAR_PRESETS,
@@ -62,7 +63,7 @@ export function AvatarPickerModal({
     return AVATAR_PRESETS.filter((preset) => preset.vibe === activeVibe);
   }, [activeVibe]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
   const handleRandomize = () => {
     const pool = AVATAR_PRESETS.filter((p) => p.id !== selectedId);
@@ -76,7 +77,7 @@ export function AvatarPickerModal({
 
   const hasChanged = selectedId !== currentAvatarId;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       role="dialog"
@@ -93,13 +94,14 @@ export function AvatarPickerModal({
       />
 
       {/* Modal Panel */}
-      <div className="relative z-10 flex max-h-[88dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#121212] shadow-2xl shadow-slate-950/20 dark:shadow-black/70">
+      <div className="relative z-10 flex max-h-[85dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#121212] shadow-2xl shadow-slate-950/20 dark:shadow-black/70">
         {/* Header */}
         <div className="flex items-center justify-between gap-4 border-b border-[#E2E8F0] dark:border-neutral-800 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3.5 min-w-0">
             <AvatarPortrait
               avatarId={selectedPreset.id}
               size={44}
+              priority
               className="rounded-xl border border-[#E2E8F0] dark:border-neutral-700"
             />
             <div className="min-w-0">
@@ -142,8 +144,8 @@ export function AvatarPickerModal({
           </div>
         </div>
 
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6 space-y-4">
+        {/* Scrollable Body with Theme-Matched Thin Scrollbar */}
+        <div className="flex-1 overflow-y-auto overscroll-contain studio-scrollbar px-5 py-4 sm:px-6 space-y-4">
           {/* Style Filter Tabs */}
           <div
             role="tablist"
@@ -205,7 +207,9 @@ export function AvatarPickerModal({
                     <AvatarPortrait
                       avatarId={preset.id}
                       fill
-                      sizes="(max-width: 640px) 44vw, 150px"
+                      loading="lazy"
+                      quality={75}
+                      sizes="(max-width: 640px) 42vw, 144px"
                       className="transition-transform duration-200 ease-out group-hover:scale-[1.04]"
                     />
                     {isSelected && (
@@ -281,6 +285,7 @@ export function AvatarPickerModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

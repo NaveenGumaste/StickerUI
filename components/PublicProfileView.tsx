@@ -103,18 +103,24 @@ export function PublicProfileView({ handle }: PublicProfileViewProps) {
 
   const safeLinks = useMemo(() => {
     if (!creator) return { website: '', github: '', medium: '' };
-    const safeHttps = (raw: string) => {
+    const safeExternalUrl = (raw: string) => {
       try {
         const parsed = new URL(raw);
-        return parsed.protocol === 'https:' ? parsed.toString().replace(/\/$/, '') : '';
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+          return '';
+        }
+        const serialized = parsed.toString();
+        return parsed.pathname === '/' && !parsed.search && !parsed.hash
+          ? serialized.replace(/\/$/, '')
+          : serialized;
       } catch {
         return '';
       }
     };
     return {
-      website: safeHttps(creator.websiteUrl),
-      github: safeHttps(creator.githubUrl),
-      medium: safeHttps(creator.mediumUrl),
+      website: safeExternalUrl(creator.websiteUrl),
+      github: safeExternalUrl(creator.githubUrl),
+      medium: safeExternalUrl(creator.mediumUrl),
     };
   }, [creator]);
 

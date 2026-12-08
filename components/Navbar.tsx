@@ -230,6 +230,7 @@ export function Navbar({
                     avatarId={profile.avatarId}
                     fallbackLabel={displayName}
                     size={24}
+                    loading="eager"
                     className="rounded-md"
                   />
                 ) : (
@@ -257,6 +258,7 @@ export function Navbar({
                         avatarId={profile.avatarId}
                         fallbackLabel={displayName}
                         size={34}
+                        loading="eager"
                         className="rounded-lg"
                       />
                     ) : (
@@ -441,6 +443,7 @@ export function Navbar({
                       avatarId={profile.avatarId}
                       fallbackLabel={displayName}
                       size={32}
+                      loading="eager"
                       className="rounded-lg"
                     />
                   ) : (

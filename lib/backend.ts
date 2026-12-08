@@ -69,6 +69,7 @@ export function getBackendClient(): BackendClient | null {
         },
         auth: {
           storageKey: 'stickerui-amplify-auth',
+          sessionStore: 'localStorage',
           crossTabSync: true,
         },
       });

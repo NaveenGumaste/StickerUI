@@ -191,7 +191,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     {}
   );
 
-  // Hydrate auth session & aggregate copy stats once on mount
+  // Hydrate auth session & aggregate copy stats once on mount, and refresh session on return/cross-tab change
   useEffect(() => {
     let cancelled = false;
     void (async () => {
@@ -207,10 +207,51 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         if (!cancelled) setAuthLoading(false);
       }
     })();
+
+    const syncSession = () => {
+      void getSession().then((sessionUser) => {
+        if (!cancelled) {
+          setUser((prev) => {
+            if (
+              prev?.id === sessionUser?.id &&
+              prev?.email === sessionUser?.email &&
+              prev?.name === sessionUser?.name
+            ) {
+              return prev;
+            }
+            return sessionUser;
+          });
+        }
+      });
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncSession();
+      }
+    };
+
+    const handleStorage = (event: StorageEvent) => {
+      if (
+        !event.key ||
+        event.key === 'stickerui:preview:session:v1' ||
+        event.key.includes('stickerui-amplify-auth')
+      ) {
+        syncSession();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('storage', handleStorage);
+
     return () => {
       cancelled = true;
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('storage', handleStorage);
     };
   }, []);
+
+  const profileSyncVersionRef = useRef(0);
 
   // Hydrate active creator profile whenever signed-in user changes
   const activeUserId = user?.id ?? '';
@@ -222,12 +263,17 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!activeUserId) return;
     let cancelled = false;
+    const version = ++profileSyncVersionRef.current;
     void (async () => {
       try {
         const loaded = await getMyProfile(activeUserId);
-        if (!cancelled) setRawProfile(loaded);
+        if (!cancelled && profileSyncVersionRef.current === version) {
+          setRawProfile(loaded);
+        }
       } finally {
-        if (!cancelled) setProfileLoadedForUserId(activeUserId);
+        if (!cancelled && profileSyncVersionRef.current === version) {
+          setProfileLoadedForUserId(activeUserId);
+        }
       }
     })();
     return () => {
@@ -236,6 +282,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   }, [activeUserId]);
 
   const setProfile = useCallback((next: UserProfile | null) => {
+    profileSyncVersionRef.current += 1;
     setRawProfile(next);
     if (next?.ownerId) {
       setProfileLoadedForUserId(next.ownerId);
@@ -244,12 +291,16 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
 
   const refreshProfile = useCallback(async () => {
     if (!activeUserId) {
+      profileSyncVersionRef.current += 1;
       setRawProfile(null);
       return;
     }
+    const version = ++profileSyncVersionRef.current;
     const loaded = await getMyProfile(activeUserId);
-    setRawProfile(loaded);
-    setProfileLoadedForUserId(activeUserId);
+    if (profileSyncVersionRef.current === version) {
+      setRawProfile(loaded);
+      setProfileLoadedForUserId(activeUserId);
+    }
   }, [activeUserId]);
 
   // Warm up primary routes in idle time so page transitions feel instant

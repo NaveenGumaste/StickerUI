@@ -260,63 +260,86 @@ export function sanitizeTagList(items: string[], maxItems = 12): string[] {
   return clean;
 }
 
-export function normalizeWebsiteComUrl(raw: string): {
-  url: string;
-  error: string | null;
-} {
+function normalizeExternalWebUrl(
+  raw: string,
+  options: {
+    invalidMsg: string;
+    tooLongMsg: string;
+    maxLen?: number;
+  }
+): { url: string; error: string | null } {
   const trimmed = raw.trim();
   if (!trimmed) return { url: '', error: null };
 
-  if (/^(javascript|data|vbscript|file):/i.test(trimmed)) {
-    return {
-      url: '',
-      error: 'Enter a valid https:// .com website address.',
-    };
+  if (/^(javascript|data|vbscript|file|ftp|blob|about):/i.test(trimmed)) {
+    return { url: '', error: options.invalidMsg };
   }
 
-  const candidate = /^https?:\/\//i.test(trimmed)
+  const hasExplicitScheme = /^https?:\/\//i.test(trimmed);
+  if (!hasExplicitScheme && /^[a-z][a-z0-9+.-]*:/i.test(trimmed)) {
+    return { url: '', error: options.invalidMsg };
+  }
+
+  const candidate = hasExplicitScheme
     ? trimmed
     : `https://${trimmed.replace(/^\/+/, '')}`;
 
   try {
     const parsed = new URL(candidate);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-      return {
-        url: '',
-        error: 'Website URL must use https://.',
-      };
+      return { url: '', error: options.invalidMsg };
     }
+
     const hostname = parsed.hostname.toLowerCase();
-    if (
+    const isIpv4 = /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname);
+    const isIpv6 = hostname.startsWith('[') || hostname.includes(':');
+    const isLocalHost =
       hostname === 'localhost' ||
-      /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname) ||
-      !hostname.endsWith('.com') ||
-      hostname.length < 5
+      hostname.endsWith('.localhost') ||
+      hostname.endsWith('.local') ||
+      hostname.endsWith('.internal');
+
+    if (
+      !hostname ||
+      isLocalHost ||
+      isIpv4 ||
+      isIpv6 ||
+      !/^([a-z0-9-]+\.)+(xn--[a-z0-9]{2,}|[a-z]{2,24})$/i.test(hostname)
     ) {
-      return {
-        url: '',
-        error: 'Please enter a valid .com website (for example, https://yourname.com).',
-      };
+      return { url: '', error: options.invalidMsg };
     }
-    if (!/^([a-z0-9-]+\.)+com$/i.test(hostname)) {
-      return {
-        url: '',
-        error: 'Please enter a valid .com domain.',
-      };
+
+    // Preserve explicit http:// or https://, trim trailing slash only on bare domain root
+    const serialized = parsed.toString();
+    const cleaned =
+      parsed.pathname === '/' && !parsed.search && !parsed.hash
+        ? serialized.replace(/\/$/, '')
+        : serialized;
+
+    const maxLen = options.maxLen ?? 200;
+    if (cleaned.length > maxLen) {
+      return { url: '', error: options.tooLongMsg };
     }
-    parsed.protocol = 'https:';
-    const cleaned = parsed.toString().replace(/\/$/, '');
-    if (cleaned.length > 200) {
-      return { url: '', error: 'Website URL must be 200 characters or fewer.' };
-    }
+
     return { url: cleaned, error: null };
   } catch {
-    return {
-      url: '',
-      error: 'Enter a valid .com URL (for example, https://yourname.com).',
-    };
+    return { url: '', error: options.invalidMsg };
   }
 }
+
+export function normalizeWebsiteUrl(raw: string): {
+  url: string;
+  error: string | null;
+} {
+  return normalizeExternalWebUrl(raw, {
+    invalidMsg:
+      'Enter a valid http:// or https:// website URL (for example, https://yourname.in or https://studio.cv).',
+    tooLongMsg: 'Website URL must be 200 characters or fewer.',
+    maxLen: 200,
+  });
+}
+
+export const normalizeWebsiteComUrl = normalizeWebsiteUrl;
 
 export function normalizeGithubUrl(raw: string): {
   url: string;
@@ -325,53 +348,28 @@ export function normalizeGithubUrl(raw: string): {
   const trimmed = raw.trim();
   if (!trimmed) return { url: '', error: null };
 
-  if (/^(javascript|data|vbscript|file):/i.test(trimmed)) {
-    return { url: '', error: 'Enter a valid GitHub profile URL or username.' };
+  if (/^(javascript|data|vbscript|file|ftp|blob|about):/i.test(trimmed)) {
+    return { url: '', error: 'Enter a valid GitHub URL or @username.' };
   }
 
   // Allow @username or bare username shorthand
-  if (!trimmed.includes('/') && !trimmed.includes('.')) {
+  if (!trimmed.includes('/') && !trimmed.includes('.') && !trimmed.includes(':')) {
     const handle = trimmed.replace(/^@+/, '');
     if (!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(handle)) {
       return {
         url: '',
-        error: 'Enter a valid GitHub username or https://github.com/username URL.',
+        error: 'Enter a valid GitHub username or http(s)://github.com/username URL.',
       };
     }
     return { url: `https://github.com/${handle}`, error: null };
   }
 
-  const candidate = /^https?:\/\//i.test(trimmed)
-    ? trimmed
-    : `https://${trimmed.replace(/^\/+/, '')}`;
-
-  try {
-    const parsed = new URL(candidate);
-    const host = parsed.hostname.toLowerCase();
-    if (host !== 'github.com' && host !== 'www.github.com') {
-      return {
-        url: '',
-        error: 'GitHub link must point to github.com.',
-      };
-    }
-    const segs = parsed.pathname.split('/').filter(Boolean);
-    const username = segs[0] || '';
-    if (
-      segs.length !== 1 ||
-      !/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(username)
-    ) {
-      return {
-        url: '',
-        error: 'Enter a GitHub profile link like https://github.com/username.',
-      };
-    }
-    return { url: `https://github.com/${username}`, error: null };
-  } catch {
-    return {
-      url: '',
-      error: 'Enter a valid GitHub URL (for example, https://github.com/username).',
-    };
-  }
+  return normalizeExternalWebUrl(trimmed, {
+    invalidMsg:
+      'Enter a valid http:// or https:// GitHub URL (for example, https://github.com/username).',
+    tooLongMsg: 'GitHub URL must be 200 characters or fewer.',
+    maxLen: 200,
+  });
 }
 
 export function normalizeMediumUrl(raw: string): {
@@ -381,59 +379,28 @@ export function normalizeMediumUrl(raw: string): {
   const trimmed = raw.trim();
   if (!trimmed) return { url: '', error: null };
 
-  if (/^(javascript|data|vbscript|file):/i.test(trimmed)) {
-    return { url: '', error: 'Enter a valid Medium profile URL or @handle.' };
+  if (/^(javascript|data|vbscript|file|ftp|blob|about):/i.test(trimmed)) {
+    return { url: '', error: 'Enter a valid Medium URL or @handle.' };
   }
 
   // Allow @handle or bare handle shorthand
-  if (!trimmed.includes('/') && !trimmed.includes('.')) {
+  if (!trimmed.includes('/') && !trimmed.includes('.') && !trimmed.includes(':')) {
     const handle = trimmed.replace(/^@+/, '');
     if (!/^[a-zA-Z0-9._-]{2,40}$/.test(handle)) {
       return {
         url: '',
-        error: 'Enter a Medium @handle or https://medium.com/@handle URL.',
+        error: 'Enter a Medium @handle or http(s)://medium.com/@handle URL.',
       };
     }
     return { url: `https://medium.com/@${handle}`, error: null };
   }
 
-  const candidate = /^https?:\/\//i.test(trimmed)
-    ? trimmed
-    : `https://${trimmed.replace(/^\/+/, '')}`;
-
-  try {
-    const parsed = new URL(candidate);
-    const host = parsed.hostname.toLowerCase();
-    const isMediumHost =
-      host === 'medium.com' ||
-      host === 'www.medium.com' ||
-      /^[a-z0-9-]+\.medium\.com$/i.test(host);
-    if (!isMediumHost) {
-      return {
-        url: '',
-        error: 'Medium link must point to medium.com.',
-      };
-    }
-    parsed.protocol = 'https:';
-    const canonicalHost = host === 'www.medium.com' ? 'medium.com' : host;
-    parsed.hostname = canonicalHost;
-    const cleaned = parsed.toString().replace(/\/$/, '');
-    if (cleaned === 'https://medium.com') {
-      return {
-        url: '',
-        error: 'Include your Medium profile path (for example, https://medium.com/@yourname).',
-      };
-    }
-    if (cleaned.length > 160) {
-      return { url: '', error: 'Medium URL must be 160 characters or fewer.' };
-    }
-    return { url: cleaned, error: null };
-  } catch {
-    return {
-      url: '',
-      error: 'Enter a valid Medium URL (for example, https://medium.com/@yourname).',
-    };
-  }
+  return normalizeExternalWebUrl(trimmed, {
+    invalidMsg:
+      'Enter a valid http:// or https:// Medium or publication URL (for example, https://medium.com/@yourname).',
+    tooLongMsg: 'Medium URL must be 200 characters or fewer.',
+    maxLen: 200,
+  });
 }
 
 export function validateProfileInput(input: UserProfileInput): {

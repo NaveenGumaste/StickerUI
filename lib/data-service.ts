@@ -98,6 +98,17 @@ const LOCAL_KITS_KEY = 'stickerui:preview:kits:v1';
 const LOCAL_CANVASES_KEY = 'stickerui:preview:canvases:v1';
 const LOCAL_STATS_KEY = 'stickerui:preview:stats:v1';
 
+// Industry-standard 30-day persistent session with 24-hour sliding activity refresh
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const SESSION_SLIDING_REFRESH_MS = 24 * 60 * 60 * 1000;
+
+interface LocalSessionRecord {
+  user: AuthUser;
+  issuedAt: number;
+  lastRefreshedAt: number;
+  expiresAt: number;
+}
+
 interface LocalUserRecord {
   id: string;
   email: string;
@@ -831,6 +842,67 @@ function getLocalStatsMap(): Record<string, StickerStat> {
 
 // ---------------- Auth Operations ----------------
 
+function writeLocalSession(user: AuthUser, existingIssuedAt?: number): void {
+  const now = Date.now();
+  const record: LocalSessionRecord = {
+    user,
+    issuedAt: existingIssuedAt ?? now,
+    lastRefreshedAt: now,
+    expiresAt: now + SESSION_TTL_MS,
+  };
+  writeLocalJson(LOCAL_SESSION_KEY, record);
+}
+
+function readActiveLocalSession(): AuthUser | null {
+  if (!isBrowser()) return null;
+  const raw = readLocalJson<LocalSessionRecord | AuthUser | null>(
+    LOCAL_SESSION_KEY,
+    null
+  );
+  if (!raw || typeof raw !== 'object') return null;
+
+  // Migrate legacy un-expiring preview sessions cleanly onto the 30-day sliding window
+  if ('id' in raw && 'email' in raw && !('user' in raw)) {
+    const migratedUser: AuthUser = {
+      id: String(raw.id),
+      email: String(raw.email),
+      name: String(raw.name || 'Creator'),
+    };
+    writeLocalSession(migratedUser);
+    return migratedUser;
+  }
+
+  const record = raw as LocalSessionRecord;
+  if (!record.user?.id) {
+    try {
+      window.localStorage.removeItem(LOCAL_SESSION_KEY);
+    } catch {
+      // Ignore storage cleanup errors
+    }
+    return null;
+  }
+
+  const now = Date.now();
+  if (typeof record.expiresAt !== 'number' || now >= record.expiresAt) {
+    try {
+      window.localStorage.removeItem(LOCAL_SESSION_KEY);
+    } catch {
+      // Ignore storage cleanup errors
+    }
+    return null;
+  }
+
+  // Sliding refresh once per 24 hours of active use
+  if (
+    typeof record.lastRefreshedAt !== 'number' ||
+    now - record.lastRefreshedAt >= SESSION_SLIDING_REFRESH_MS
+  ) {
+    writeLocalSession(record.user, record.issuedAt);
+  }
+
+  return record.user;
+}
+
 export async function getSession(): Promise<AuthUser | null> {
   const backend = getBackendClient();
   if (backend) {
@@ -848,7 +920,7 @@ export async function getSession(): Promise<AuthUser | null> {
     }
   }
 
-  return readLocalJson<AuthUser | null>(LOCAL_SESSION_KEY, null);
+  return readActiveLocalSession();
 }
 
 export interface SignUpResult {
@@ -984,7 +1056,7 @@ export async function signUpWithEmail(
     email: newUser.email,
     name: newUser.name,
   };
-  writeLocalJson(LOCAL_SESSION_KEY, sessionUser);
+  writeLocalSession(sessionUser);
   return { user: sessionUser, error: null, requiresEmailVerification: false };
 }
 
@@ -1068,7 +1140,7 @@ export async function signInWithEmail(
     email: found.email,
     name: found.name,
   };
-  writeLocalJson(LOCAL_SESSION_KEY, sessionUser);
+  writeLocalSession(sessionUser);
   return { user: sessionUser, error: null };
 }
 
