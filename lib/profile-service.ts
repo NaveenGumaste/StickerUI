@@ -783,6 +783,163 @@ export async function upsertMyProfile(
   };
 }
 
+export interface SaveAvatarResult {
+  profile: UserProfile | null;
+  error: string | null;
+}
+
+export async function saveMyAvatar(
+  user: AuthUser,
+  avatarId: string,
+  options?: RequestOptions
+): Promise<SaveAvatarResult> {
+  if (!isValidAvatarId(avatarId)) {
+    return { profile: null, error: 'Please select a valid 3D avatar.' };
+  }
+
+  const now = new Date().toISOString();
+  const backend = getBackendClient();
+
+  if (backend) {
+    try {
+      // Update existing profile row first so any other saved fields remain untouched
+      const existingUpdate = await withColdStartRetry(async () => {
+        const res = await backend
+          .from('user_profiles')
+          .update({ avatar_id: avatarId, updated_at: now })
+          .eq('owner_id', user.id)
+          .select('*')
+          .maybeSingle();
+        if (res.error && isColdStartError(res.error)) throw res.error;
+        return res;
+      }, options);
+
+      if (!existingUpdate.error && existingUpdate.data) {
+        return {
+          profile: mapProfileRow(existingUpdate.data as Record<string, unknown>),
+          error: null,
+        };
+      }
+
+      // If no profile row exists yet, create a starter profile with the chosen avatar
+      const baseHandle = deriveDefaultHandle(user);
+      const fallbackName =
+        user.name?.trim().slice(0, 80) ||
+        user.email.split('@')[0]?.slice(0, 80) ||
+        'Creator';
+
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const candidateHandle =
+          attempt === 0
+            ? baseHandle
+            : `${baseHandle.slice(0, 26)}-${Math.random()
+                .toString(36)
+                .slice(2, 6)}`;
+
+        const inserted = await withColdStartRetry(async () => {
+          const res = await backend
+            .from('user_profiles')
+            .insert({
+              owner_id: user.id,
+              handle: candidateHandle,
+              avatar_id: avatarId,
+              full_name: fallbackName,
+              is_public: true,
+              updated_at: now,
+            })
+            .select('*')
+            .single();
+          if (res.error && isColdStartError(res.error)) throw res.error;
+          return res;
+        }, options);
+
+        if (!inserted.error && inserted.data) {
+          return {
+            profile: mapProfileRow(inserted.data as Record<string, unknown>),
+            error: null,
+          };
+        }
+
+        const code = String(
+          (inserted.error as { code?: string } | null)?.code || ''
+        );
+        if (code !== '23505') {
+          return {
+            profile: null,
+            error:
+              inserted.error?.message || 'Could not save your avatar right now.',
+          };
+        }
+      }
+
+      return {
+        profile: null,
+        error: 'Could not reserve a creator handle while saving your avatar.',
+      };
+    } catch (err) {
+      return {
+        profile: null,
+        error:
+          err instanceof Error ? err.message : 'Failed to save your avatar.',
+      };
+    }
+  }
+
+  // Local preview mode persistence
+  const existing = readLocalProfiles();
+  const prev = existing.find((p) => p.ownerId === user.id);
+
+  if (prev) {
+    const updated: UserProfile = {
+      ...prev,
+      avatarId,
+      updatedAt: now,
+    };
+    writeLocalProfiles([
+      updated,
+      ...existing.filter((p) => p.ownerId !== user.id),
+    ]);
+    return { profile: updated, error: null };
+  }
+
+  const takenHandles = new Set([
+    ...existing.map((p) => p.handle),
+    ...SEED_PROFILES.map((p) => p.handle),
+  ]);
+  let handle = deriveDefaultHandle(user);
+  if (takenHandles.has(handle)) {
+    handle = `${handle.slice(0, 26)}-${Math.random().toString(36).slice(2, 6)}`;
+  }
+
+  const created: UserProfile = {
+    ownerId: user.id,
+    handle,
+    avatarId,
+    fullName:
+      user.name?.trim().slice(0, 80) ||
+      user.email.split('@')[0]?.slice(0, 80) ||
+      'Creator',
+    roleTitle: '',
+    bio: '',
+    age: null,
+    gender: '',
+    pronouns: '',
+    location: '',
+    hobbies: [],
+    skills: [],
+    favoriteTools: [],
+    websiteUrl: '',
+    githubUrl: '',
+    mediumUrl: '',
+    isPublic: true,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  writeLocalProfiles([created, ...existing]);
+  return { profile: created, error: null };
+}
+
 export async function listCreatorPublicWork(
   ownerId: string,
   options?: RequestOptions

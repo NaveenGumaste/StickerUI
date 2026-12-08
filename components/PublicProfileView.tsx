@@ -182,11 +182,6 @@ export function PublicProfileView({ handle }: PublicProfileViewProps) {
     );
   }
 
-  const hasDetailsBand =
-    creator.hobbies.length > 0 ||
-    creator.skills.length > 0 ||
-    creator.favoriteTools.length > 0;
-
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
       {/* Top Action Strip */}
@@ -347,80 +342,6 @@ export function PublicProfileView({ handle }: PublicProfileViewProps) {
           </div>
         </div>
       </section>
-
-      {/* 3-Column Editorial Interests, Skills & Tools Band */}
-      {hasDetailsBand && (
-        <section
-          aria-label="Hobbies, creative skills, and favorite tools"
-          className="mt-14 pt-10 border-t border-[#E2E8F0] dark:border-neutral-800 grid grid-cols-1 md:grid-cols-3 gap-8"
-        >
-          <div>
-            <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-white">
-              Hobbies
-            </h2>
-            {creator.hobbies.length > 0 ? (
-              <ul className="mt-3 space-y-2 text-sm text-[#475569] dark:text-neutral-300">
-                {creator.hobbies.map((hobby) => (
-                  <li
-                    key={hobby}
-                    className="border-b border-[#F1F5F9] dark:border-neutral-800/80 pb-2 last:border-b-0 last:pb-0"
-                  >
-                    {hobby}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-3 text-sm text-[#94A3B8] dark:text-neutral-500">
-                None listed yet.
-              </p>
-            )}
-          </div>
-
-          <div>
-            <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-white">
-              Creative Skills
-            </h2>
-            {creator.skills.length > 0 ? (
-              <ul className="mt-3 space-y-2 text-sm text-[#475569] dark:text-neutral-300">
-                {creator.skills.map((skill) => (
-                  <li
-                    key={skill}
-                    className="border-b border-[#F1F5F9] dark:border-neutral-800/80 pb-2 last:border-b-0 last:pb-0"
-                  >
-                    {skill}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-3 text-sm text-[#94A3B8] dark:text-neutral-500">
-                None listed yet.
-              </p>
-            )}
-          </div>
-
-          <div>
-            <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-white">
-              Favorite Tools
-            </h2>
-            {creator.favoriteTools.length > 0 ? (
-              <ul className="mt-3 space-y-2 text-sm text-[#475569] dark:text-neutral-300">
-                {creator.favoriteTools.map((tool) => (
-                  <li
-                    key={tool}
-                    className="border-b border-[#F1F5F9] dark:border-neutral-800/80 pb-2 last:border-b-0 last:pb-0"
-                  >
-                    {tool}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-3 text-sm text-[#94A3B8] dark:text-neutral-500">
-                None listed yet.
-              </p>
-            )}
-          </div>
-        </section>
-      )}
 
       {/* Published Sticker Kits & Canvases Showcase */}
       {(kits.length > 0 || canvases.length > 0) && (

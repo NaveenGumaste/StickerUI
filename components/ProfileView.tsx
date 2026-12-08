@@ -12,26 +12,24 @@ import {
   Globe,
   Loader2,
   Lock,
+  Pencil,
   RotateCcw,
   Save,
   UserCheck,
 } from 'lucide-react';
 import { useStudio } from './StudioProvider';
 import { AvatarPortrait } from './AvatarPortrait';
-import { AvatarPickerGrid } from './AvatarPickerGrid';
-import { TagListEditor } from './TagListEditor';
+import { AvatarPickerModal } from './AvatarPickerModal';
 import { getAvatarPreset } from '@/lib/avatars';
 import {
   createDefaultProfileDraft,
   GENDER_OPTIONS,
-  HOBBY_SUGGESTIONS,
   normalizeGithubUrl,
   normalizeHandle,
   normalizeMediumUrl,
   normalizeWebsiteComUrl,
+  saveMyAvatar,
   SEED_PROFILES,
-  SKILL_SUGGESTIONS,
-  TOOL_SUGGESTIONS,
   upsertMyProfile,
   validateProfileInput,
   type ProfileFieldErrors,
@@ -50,9 +48,9 @@ function profileToInput(profile: UserProfile): UserProfileInput {
     gender: profile.gender,
     pronouns: profile.pronouns,
     location: profile.location,
-    hobbies: [...profile.hobbies],
-    skills: [...profile.skills],
-    favoriteTools: [...profile.favoriteTools],
+    hobbies: [],
+    skills: [],
+    favoriteTools: [],
     websiteUrl: profile.websiteUrl,
     githubUrl: profile.githubUrl,
     mediumUrl: profile.mediumUrl,
@@ -62,8 +60,19 @@ function profileToInput(profile: UserProfile): UserProfileInput {
 
 function serializeDraft(input: UserProfileInput): string {
   return JSON.stringify({
-    ...input,
     handle: normalizeHandle(input.handle),
+    avatarId: input.avatarId,
+    fullName: input.fullName,
+    roleTitle: input.roleTitle,
+    bio: input.bio,
+    age: input.age,
+    gender: input.gender,
+    pronouns: input.pronouns,
+    location: input.location,
+    websiteUrl: input.websiteUrl,
+    githubUrl: input.githubUrl,
+    mediumUrl: input.mediumUrl,
+    isPublic: input.isPublic,
   });
 }
 
@@ -96,21 +105,22 @@ export function ProfileView() {
         <div className="h-9 w-56 rounded-lg bg-[#E2E8F0] dark:bg-neutral-800 animate-pulse" />
         <div className="mt-2 h-5 w-96 max-w-full rounded-md bg-[#E2E8F0]/70 dark:bg-neutral-800/70 animate-pulse" />
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-5 xl:col-span-4 h-[520px] rounded-2xl border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#121212] animate-pulse" />
+          <div className="lg:col-span-5 xl:col-span-4 h-[460px] rounded-2xl border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#121212] animate-pulse" />
           <div className="lg:col-span-7 xl:col-span-8 space-y-6">
-            <div className="h-72 rounded-2xl border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#121212] animate-pulse" />
             <div className="h-80 rounded-2xl border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#121212] animate-pulse" />
+            <div className="h-64 rounded-2xl border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#121212] animate-pulse" />
           </div>
         </div>
       </div>
     );
   }
 
-  const hydrationKey = `${user?.id ?? 'guest'}::${profile?.updatedAt ?? 'none'}`;
+  // Key only by user + initial load state so immediate avatar modal saves never wipe unsaved form edits
+  const editorKey = `${user?.id ?? 'guest'}::${profile ? 'loaded' : 'new'}`;
 
   return (
     <ProfileEditorForm
-      key={hydrationKey}
+      key={editorKey}
       user={user}
       profile={profile}
       initialDraft={initialDraft}
@@ -135,6 +145,8 @@ function ProfileEditorForm({
   setProfile,
   openAuthModal,
 }: ProfileEditorFormProps) {
+  const [savedBaseline, setSavedBaseline] =
+    useState<UserProfileInput>(initialDraft);
   const [draft, setDraft] = useState<UserProfileInput>(initialDraft);
   const [ageText, setAgeText] = useState<string>(
     initialDraft.age !== null ? String(initialDraft.age) : ''
@@ -151,6 +163,7 @@ function ProfileEditorForm({
       : ''
   );
 
+  // Form save state
   const [fieldErrors, setFieldErrors] = useState<ProfileFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [wakingNotice, setWakingNotice] = useState(false);
@@ -158,9 +171,16 @@ function ProfileEditorForm({
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
+  // Avatar modal state
+  const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const [avatarSaving, setAvatarSaving] = useState(false);
+  const [avatarWaking, setAvatarWaking] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [avatarSavedToast, setAvatarSavedToast] = useState(false);
+
   const isDirty = useMemo(() => {
-    return serializeDraft(draft) !== serializeDraft(initialDraft);
-  }, [draft, initialDraft]);
+    return serializeDraft(draft) !== serializeDraft(savedBaseline);
+  }, [draft, savedBaseline]);
 
   const selectedAvatar = useMemo(
     () => getAvatarPreset(draft.avatarId),
@@ -254,6 +274,54 @@ function ProfileEditorForm({
     }
   };
 
+  const performAvatarSave = async (
+    authedUser: NonNullable<typeof user>,
+    nextAvatarId: string
+  ) => {
+    setAvatarSaving(true);
+    setAvatarError(null);
+    setAvatarWaking(false);
+
+    try {
+      const result = await saveMyAvatar(authedUser, nextAvatarId, {
+        onWaking: () => setAvatarWaking(true),
+      });
+
+      if (result.error || !result.profile) {
+        setAvatarError(result.error || 'Could not save your avatar right now.');
+        return;
+      }
+
+      const persistedAvatarId = result.profile.avatarId;
+      setProfile(result.profile);
+      setDraft((prev) => ({ ...prev, avatarId: persistedAvatarId }));
+      setSavedBaseline((prev) => ({ ...prev, avatarId: persistedAvatarId }));
+      setAvatarModalOpen(false);
+      setAvatarSavedToast(true);
+      window.setTimeout(() => setAvatarSavedToast(false), 2600);
+    } finally {
+      setAvatarSaving(false);
+      setAvatarWaking(false);
+    }
+  };
+
+  const handleAvatarModalSave = (nextAvatarId: string) => {
+    if (!user) {
+      setDraft((prev) => ({ ...prev, avatarId: nextAvatarId }));
+      setAvatarModalOpen(false);
+      openAuthModal({
+        mode: 'signup',
+        reason: 'Sign in or create an account to save your chosen 3D avatar.',
+        onSuccess: (authedUser) => {
+          void performAvatarSave(authedUser, nextAvatarId);
+        },
+      });
+      return;
+    }
+
+    void performAvatarSave(user, nextAvatarId);
+  };
+
   const performSave = async (authedUser: NonNullable<typeof user>) => {
     const validation = validateProfileInput(draft);
     if (!validation.isValid) {
@@ -278,8 +346,10 @@ function ProfileEditorForm({
         return;
       }
 
+      const nextInput = profileToInput(result.profile);
       setProfile(result.profile);
-      setDraft(profileToInput(result.profile));
+      setDraft(nextInput);
+      setSavedBaseline(nextInput);
       setAgeText(
         result.profile.age !== null ? String(result.profile.age) : ''
       );
@@ -295,7 +365,7 @@ function ProfileEditorForm({
     if (!user) {
       openAuthModal({
         mode: 'signup',
-        reason: 'Sign in or create an account to save your profile and 3D avatar.',
+        reason: 'Sign in or create an account to save your profile.',
         onSuccess: (authedUser) => {
           void performSave(authedUser);
         },
@@ -306,24 +376,26 @@ function ProfileEditorForm({
   };
 
   const handleDiscard = () => {
-    setDraft(initialDraft);
-    setAgeText(initialDraft.age !== null ? String(initialDraft.age) : '');
-    if (!initialDraft.gender) {
+    setDraft(savedBaseline);
+    setAgeText(savedBaseline.age !== null ? String(savedBaseline.age) : '');
+    if (!savedBaseline.gender) {
       setGenderSelect('Prefer not to say');
       setCustomGender('');
-    } else if (PRESET_GENDERS.has(initialDraft.gender)) {
-      setGenderSelect(initialDraft.gender);
+    } else if (PRESET_GENDERS.has(savedBaseline.gender)) {
+      setGenderSelect(savedBaseline.gender);
       setCustomGender('');
     } else {
       setGenderSelect('Custom');
-      setCustomGender(initialDraft.gender);
+      setCustomGender(savedBaseline.gender);
     }
     setFieldErrors({});
     setFormError(null);
   };
 
   const publicHandle = normalizeHandle(profile?.handle || draft.handle);
-  const canOpenPublicPage = Boolean(profile && profile.isPublic && profile.handle);
+  const canOpenPublicPage = Boolean(
+    profile && profile.isPublic && profile.handle
+  );
 
   const handleCopyProfileLink = async () => {
     if (!publicHandle) return;
@@ -346,8 +418,9 @@ function ProfileEditorForm({
             Creator Profile
           </h1>
           <p className="mt-2 text-base text-[#475569] dark:text-neutral-400">
-            Personalize your StickerUI identity, pick a 3D animated character
-            headshot, and connect your website, GitHub, and Medium links.
+            Personalize your StickerUI identity, hover your profile picture to
+            switch 3D avatars, and connect your website, GitHub, and Medium
+            links.
           </p>
         </div>
 
@@ -366,7 +439,7 @@ function ProfileEditorForm({
 
       {/* Main Split Workspace */}
       <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        {/* Left Column: Sticky Live Creator Card Preview */}
+        {/* Left Column: Sticky Live Creator Card with Hover-Pen PFP */}
         <aside
           aria-label="Live creator card preview"
           className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24 space-y-5"
@@ -379,20 +452,57 @@ function ProfileEditorForm({
             />
 
             <div className="px-6 pb-6">
-              {/* Avatar overlapping studio banner */}
+              {/* Interactive Profile Picture with Hover Pen Overlay */}
               <div className="-mt-14 flex items-end justify-between gap-4">
-                <div className="rounded-2xl border-4 border-white dark:border-[#121212] shadow-sm overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAvatarError(null);
+                    setAvatarModalOpen(true);
+                  }}
+                  aria-label="Change profile picture"
+                  title="Change profile picture"
+                  className="group relative rounded-2xl border-4 border-white dark:border-[#121212] shadow-sm overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#121212]"
+                >
                   <AvatarPortrait
                     avatarId={draft.avatarId}
                     fallbackLabel={draft.fullName || user?.name}
                     size={96}
                     priority
-                    className="rounded-xl"
+                    className="rounded-xl transition-transform duration-200 ease-out group-hover:scale-[1.03]"
                   />
+
+                  {/* Desktop hover/focus centered Pen overlay */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 flex items-center justify-center bg-slate-950/50 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150"
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#0F172A] shadow-md">
+                      <Pencil className="h-4 w-4" />
+                    </span>
+                  </span>
+
+                  {/* Subtle mobile/touch corner pen badge (hides cleanly when hover overlay shows) */}
+                  <span
+                    aria-hidden="true"
+                    className="sm:opacity-0 sm:group-hover:opacity-0 absolute bottom-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#0F172A]/85 text-white shadow-sm"
+                  >
+                    <Pencil className="h-3 w-3" />
+                  </span>
+                </button>
+
+                <div className="pb-1 text-right">
+                  {avatarSavedToast ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-[#15803D] dark:text-emerald-400">
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      Avatar saved
+                    </span>
+                  ) : (
+                    <span className="font-mono text-xs text-[#64748B] dark:text-neutral-400">
+                      {draft.isPublic ? 'Public card' : 'Private profile'}
+                    </span>
+                  )}
                 </div>
-                <span className="pb-1 font-mono text-xs text-[#64748B] dark:text-neutral-400">
-                  {draft.isPublic ? 'Public card' : 'Private profile'}
-                </span>
               </div>
 
               {/* Name, Role, Handle & Unboxed Metadata */}
@@ -416,7 +526,11 @@ function ProfileEditorForm({
                             ·
                           </span>
                         )}
-                        <span className={item.startsWith('Age ') ? 'tabular-nums' : ''}>
+                        <span
+                          className={
+                            item.startsWith('Age ') ? 'tabular-nums' : ''
+                          }
+                        >
                           {item}
                         </span>
                       </React.Fragment>
@@ -430,7 +544,7 @@ function ProfileEditorForm({
                   </p>
                 ) : (
                   <p className="mt-3.5 text-sm leading-relaxed text-[#94A3B8] dark:text-neutral-500 italic">
-                    Write a short bio to introduce your work and interests.
+                    Write a short bio to introduce your work.
                   </p>
                 )}
               </div>
@@ -440,7 +554,9 @@ function ProfileEditorForm({
                 <p className="text-xs font-medium text-[#64748B] dark:text-neutral-400">
                   Links
                 </p>
-                {previewLinks.website || previewLinks.github || previewLinks.medium ? (
+                {previewLinks.website ||
+                previewLinks.github ||
+                previewLinks.medium ? (
                   <div className="space-y-1.5">
                     {previewLinks.website && (
                       <a
@@ -450,12 +566,18 @@ function ProfileEditorForm({
                         className="flex items-center justify-between gap-2 rounded-lg py-1.5 text-sm font-medium text-[#0F172A] dark:text-neutral-100 hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors"
                       >
                         <span className="flex items-center gap-2 min-w-0">
-                          <Globe className="h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                          <Globe
+                            className="h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#60A5FA]"
+                            aria-hidden="true"
+                          />
                           <span className="truncate">
                             {formatLinkDisplay(previewLinks.website)}
                           </span>
                         </span>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
+                        <ExternalLink
+                          className="h-3.5 w-3.5 shrink-0 opacity-60"
+                          aria-hidden="true"
+                        />
                       </a>
                     )}
                     {previewLinks.github && (
@@ -466,12 +588,18 @@ function ProfileEditorForm({
                         className="flex items-center justify-between gap-2 rounded-lg py-1.5 text-sm font-medium text-[#0F172A] dark:text-neutral-100 hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors"
                       >
                         <span className="flex items-center gap-2 min-w-0">
-                          <Github className="h-4 w-4 shrink-0 text-[#0F172A] dark:text-neutral-200" aria-hidden="true" />
+                          <Github
+                            className="h-4 w-4 shrink-0 text-[#0F172A] dark:text-neutral-200"
+                            aria-hidden="true"
+                          />
                           <span className="truncate">
                             {formatLinkDisplay(previewLinks.github)}
                           </span>
                         </span>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
+                        <ExternalLink
+                          className="h-3.5 w-3.5 shrink-0 opacity-60"
+                          aria-hidden="true"
+                        />
                       </a>
                     )}
                     {previewLinks.medium && (
@@ -482,12 +610,18 @@ function ProfileEditorForm({
                         className="flex items-center justify-between gap-2 rounded-lg py-1.5 text-sm font-medium text-[#0F172A] dark:text-neutral-100 hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors"
                       >
                         <span className="flex items-center gap-2 min-w-0">
-                          <BookOpen className="h-4 w-4 shrink-0 text-[#0F172A] dark:text-neutral-200" aria-hidden="true" />
+                          <BookOpen
+                            className="h-4 w-4 shrink-0 text-[#0F172A] dark:text-neutral-200"
+                            aria-hidden="true"
+                          />
                           <span className="truncate">
                             {formatLinkDisplay(previewLinks.medium)}
                           </span>
                         </span>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
+                        <ExternalLink
+                          className="h-3.5 w-3.5 shrink-0 opacity-60"
+                          aria-hidden="true"
+                        />
                       </a>
                     )}
                   </div>
@@ -497,44 +631,6 @@ function ProfileEditorForm({
                   </p>
                 )}
               </div>
-
-              {/* Clean Unboxed Hobbies / Skills / Tools Summary */}
-              {(draft.hobbies.length > 0 ||
-                draft.skills.length > 0 ||
-                draft.favoriteTools.length > 0) && (
-                <div className="mt-5 pt-4 border-t border-[#F1F5F9] dark:border-neutral-800 space-y-3">
-                  {draft.hobbies.length > 0 && (
-                    <div>
-                      <p className="text-xs font-medium text-[#64748B] dark:text-neutral-400">
-                        Hobbies
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-[#334155] dark:text-neutral-300">
-                        {draft.hobbies.join(' · ')}
-                      </p>
-                    </div>
-                  )}
-                  {draft.skills.length > 0 && (
-                    <div>
-                      <p className="text-xs font-medium text-[#64748B] dark:text-neutral-400">
-                        Creative Skills
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-[#334155] dark:text-neutral-300">
-                        {draft.skills.join(' · ')}
-                      </p>
-                    </div>
-                  )}
-                  {draft.favoriteTools.length > 0 && (
-                    <div>
-                      <p className="text-xs font-medium text-[#64748B] dark:text-neutral-400">
-                        Favorite Tools
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-[#334155] dark:text-neutral-300">
-                        {draft.favoriteTools.join(' · ')}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
 
               {/* Shareable URL bar */}
               <div className="mt-5 pt-4 border-t border-[#F1F5F9] dark:border-neutral-800 flex items-center justify-between gap-2">
@@ -554,7 +650,10 @@ function ProfileEditorForm({
                 >
                   {copiedLink ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-[#16A34A]" aria-hidden="true" />
+                      <Check
+                        className="h-3.5 w-3.5 text-[#16A34A]"
+                        aria-hidden="true"
+                      />
                       <span>Copied</span>
                     </>
                   ) : (
@@ -568,7 +667,7 @@ function ProfileEditorForm({
             </div>
           </div>
 
-          {/* Quiet sample creator links so visitors can inspect public cards */}
+          {/* Quiet sample creator links */}
           <div className="px-1">
             <p className="text-xs text-[#64748B] dark:text-neutral-400">
               Example public creator pages:{' '}
@@ -587,7 +686,7 @@ function ProfileEditorForm({
           </div>
         </aside>
 
-        {/* Right Column: Structured Profile Editor Form */}
+        {/* Right Column: Clean Profile Editor Form */}
         <form
           onSubmit={(e) => void handleSubmit(e)}
           noValidate
@@ -606,8 +705,8 @@ function ProfileEditorForm({
                     Previewing as guest
                   </p>
                   <p className="mt-0.5 text-xs text-[#475569] dark:text-neutral-400">
-                    Try out the 20 3D avatars and draft your details below. Sign
-                    in when you are ready to save and publish your creator page.
+                    Click your profile picture to try the 20 3D avatars and
+                    draft your details. Sign in when you are ready to save.
                   </p>
                 </div>
               </div>
@@ -621,17 +720,8 @@ function ProfileEditorForm({
             </div>
           )}
 
-          {/* 1. 20 Disney-Style 3D Animated Avatar Picker */}
-          <AvatarPickerGrid
-            selectedId={draft.avatarId}
-            onSelect={(id) => updateField('avatarId', id)}
-          />
-
-          {/* 2. Personal Identity & About */}
-          <section
-            aria-labelledby="identity-heading"
-            className="pt-8 border-t border-[#E2E8F0] dark:border-neutral-800 space-y-6"
-          >
+          {/* 1. Personal Identity & About */}
+          <section aria-labelledby="identity-heading" className="space-y-6">
             <div>
               <h2
                 id="identity-heading"
@@ -863,53 +953,7 @@ function ProfileEditorForm({
             </div>
           </section>
 
-          {/* 3. Hobbies, Creative Skills & Favorite Tools */}
-          <section
-            aria-labelledby="interests-heading"
-            className="pt-8 border-t border-[#E2E8F0] dark:border-neutral-800 space-y-7"
-          >
-            <div>
-              <h2
-                id="interests-heading"
-                className="font-display text-xl font-semibold tracking-tight text-[#0F172A] dark:text-white"
-              >
-                Hobbies, Skills &amp; Craft
-              </h2>
-              <p className="mt-1 text-sm text-[#475569] dark:text-neutral-400">
-                Highlight your outside-of-work hobbies alongside your creative
-                skills and daily tools.
-              </p>
-            </div>
-
-            <TagListEditor
-              label="Hobbies"
-              helperText="Type a hobby and press Enter, or pick from the suggestions."
-              placeholder="e.g., Film photography, bouldering, espresso"
-              items={draft.hobbies}
-              suggestions={HOBBY_SUGGESTIONS}
-              onChange={(next) => updateField('hobbies', next)}
-            />
-
-            <TagListEditor
-              label="Creative skills"
-              helperText="Disciplines and specialties shown on your public creator card."
-              placeholder="e.g., SVG animation, design systems, typography"
-              items={draft.skills}
-              suggestions={SKILL_SUGGESTIONS}
-              onChange={(next) => updateField('skills', next)}
-            />
-
-            <TagListEditor
-              label="Favorite tools"
-              helperText="Design apps, code editors, and creative software you rely on."
-              placeholder="e.g., Figma, Next.js, Blender, Procreate"
-              items={draft.favoriteTools}
-              suggestions={TOOL_SUGGESTIONS}
-              onChange={(next) => updateField('favoriteTools', next)}
-            />
-          </section>
-
-          {/* 4. Links (.com Website, GitHub, Medium) */}
+          {/* 2. Links (.com Website, GitHub, Medium) */}
           <section
             aria-labelledby="links-heading"
             className="pt-8 border-t border-[#E2E8F0] dark:border-neutral-800 space-y-6"
@@ -934,7 +978,10 @@ function ProfileEditorForm({
                   htmlFor="profile-website"
                   className="flex items-center gap-1.5 text-sm font-medium text-[#0F172A] dark:text-neutral-100"
                 >
-                  <Globe className="h-4 w-4 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                  <Globe
+                    className="h-4 w-4 text-[#2563EB] dark:text-[#60A5FA]"
+                    aria-hidden="true"
+                  />
                   <span>Personal .com website</span>
                 </label>
                 <input
@@ -965,7 +1012,10 @@ function ProfileEditorForm({
                   htmlFor="profile-github"
                   className="flex items-center gap-1.5 text-sm font-medium text-[#0F172A] dark:text-neutral-100"
                 >
-                  <Github className="h-4 w-4 text-[#0F172A] dark:text-neutral-200" aria-hidden="true" />
+                  <Github
+                    className="h-4 w-4 text-[#0F172A] dark:text-neutral-200"
+                    aria-hidden="true"
+                  />
                   <span>GitHub</span>
                 </label>
                 <input
@@ -995,7 +1045,10 @@ function ProfileEditorForm({
                   htmlFor="profile-medium"
                   className="flex items-center gap-1.5 text-sm font-medium text-[#0F172A] dark:text-neutral-100"
                 >
-                  <BookOpen className="h-4 w-4 text-[#0F172A] dark:text-neutral-200" aria-hidden="true" />
+                  <BookOpen
+                    className="h-4 w-4 text-[#0F172A] dark:text-neutral-200"
+                    aria-hidden="true"
+                  />
                   <span>Medium</span>
                 </label>
                 <input
@@ -1014,14 +1067,15 @@ function ProfileEditorForm({
                   </p>
                 ) : (
                   <p className="text-xs text-[#64748B] dark:text-neutral-500">
-                    Supports medium.com/@handle or custom publication subdomains.
+                    Supports medium.com/@handle or custom publication
+                    subdomains.
                   </p>
                 )}
               </div>
             </div>
           </section>
 
-          {/* 5. Public Visibility Toggle */}
+          {/* 3. Public Visibility Toggle */}
           <section
             aria-labelledby="visibility-heading"
             className="pt-8 border-t border-[#E2E8F0] dark:border-neutral-800"
@@ -1035,9 +1089,10 @@ function ProfileEditorForm({
                   Shareable creator page
                 </h2>
                 <p className="mt-1 text-sm text-[#475569] dark:text-neutral-400">
-                  Allow anyone with your link (/u/{publicHandle || 'your-handle'}
-                  ) to view your avatar, bio, links, and public sticker kits.
-                  Your email address is never shown publicly.
+                  Allow anyone with your link (/u/
+                  {publicHandle || 'your-handle'}) to view your avatar, bio,
+                  links, and public sticker kits. Your email address is never
+                  shown publicly.
                 </p>
               </div>
 
@@ -1068,7 +1123,10 @@ function ProfileEditorForm({
               role="alert"
               className="flex items-start gap-2.5 rounded-xl border border-[#FCA5A5] dark:border-red-900/70 bg-[#FEF2F2] dark:bg-red-950/35 px-4 py-3 text-sm text-[#991B1B] dark:text-red-300"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <AlertCircle
+                className="mt-0.5 h-4 w-4 shrink-0"
+                aria-hidden="true"
+              />
               <span>{formError}</span>
             </div>
           )}
@@ -1085,7 +1143,7 @@ function ProfileEditorForm({
               {savedAt && !isDirty ? (
                 <span className="inline-flex items-center gap-1.5 text-[#15803D] dark:text-emerald-400">
                   <UserCheck className="h-4 w-4" aria-hidden="true" />
-                  Profile and avatar saved
+                  Profile saved
                 </span>
               ) : isDirty ? (
                 <span className="text-[#0F172A] dark:text-neutral-200">
@@ -1132,6 +1190,21 @@ function ProfileEditorForm({
           </div>
         </form>
       </div>
+
+      {/* Avatar Picker Modal (keyed so reopening resets pending selection cleanly) */}
+      {avatarModalOpen && (
+        <AvatarPickerModal
+          key={draft.avatarId}
+          open={avatarModalOpen}
+          currentAvatarId={draft.avatarId}
+          isSignedIn={Boolean(user)}
+          saving={avatarSaving}
+          waking={avatarWaking}
+          error={avatarError}
+          onClose={() => setAvatarModalOpen(false)}
+          onSave={handleAvatarModalSave}
+        />
+      )}
     </div>
   );
 }
