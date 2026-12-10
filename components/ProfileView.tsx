@@ -27,7 +27,7 @@ import {
   normalizeGithubUrl,
   normalizeHandle,
   normalizeMediumUrl,
-  normalizeWebsiteComUrl,
+  normalizeWebsiteUrl,
   saveMyAvatar,
   SEED_PROFILES,
   upsertMyProfile,
@@ -115,8 +115,8 @@ export function ProfileView() {
     );
   }
 
-  // Key only by user + initial load state so immediate avatar modal saves never wipe unsaved form edits
-  const editorKey = `${user?.id ?? 'guest'}::${profile ? 'loaded' : 'new'}`;
+  // Key only by user ID so saving an avatar for the first time never wipes unsaved form edits
+  const editorKey = user?.id ?? 'guest';
 
   return (
     <ProfileEditorForm
@@ -199,7 +199,7 @@ function ProfileEditorForm({
   }, [draft.age, draft.pronouns, draft.gender, draft.location]);
 
   const previewLinks = useMemo(() => {
-    const web = normalizeWebsiteComUrl(draft.websiteUrl);
+    const web = normalizeWebsiteUrl(draft.websiteUrl);
     const gh = normalizeGithubUrl(draft.githubUrl);
     const med = normalizeMediumUrl(draft.mediumUrl);
     return {
@@ -257,7 +257,7 @@ function ProfileEditorForm({
 
     const res =
       key === 'websiteUrl'
-        ? normalizeWebsiteComUrl(raw)
+        ? normalizeWebsiteUrl(raw)
         : key === 'githubUrl'
           ? normalizeGithubUrl(raw)
           : normalizeMediumUrl(raw);
@@ -428,6 +428,7 @@ function ProfileEditorForm({
           {canOpenPublicPage && (
             <Link
               href={`/u/${profile!.handle}`}
+              prefetch={true}
               className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#161616] px-4 text-sm font-medium text-[#0F172A] dark:text-neutral-100 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               <span>View Public Page</span>
@@ -627,7 +628,7 @@ function ProfileEditorForm({
                   </div>
                 ) : (
                   <p className="text-xs text-[#94A3B8] dark:text-neutral-500">
-                    Add your .com website, GitHub, or Medium profile.
+                    Add your personal website, GitHub, or Medium profile.
                   </p>
                 )}
               </div>
@@ -676,6 +677,7 @@ function ProfileEditorForm({
                   {idx > 0 && <span aria-hidden="true"> · </span>}
                   <Link
                     href={`/u/${seed.handle}`}
+                    prefetch={true}
                     className="font-medium text-[#0F172A] dark:text-neutral-200 hover:text-[#2563EB] dark:hover:text-[#60A5FA] underline-offset-4 hover:underline"
                   >
                     @{seed.handle}
@@ -966,13 +968,13 @@ function ProfileEditorForm({
                 Website &amp; Social Links
               </h2>
               <p className="mt-1 text-sm text-[#475569] dark:text-neutral-400">
-                Connect your personal .com website, GitHub profile, and Medium
+                Connect your personal website, GitHub profile, and Medium
                 articles.
               </p>
             </div>
 
             <div className="space-y-5">
-              {/* .com Website */}
+              {/* Personal Website */}
               <div className="space-y-1.5">
                 <label
                   htmlFor="profile-website"
@@ -982,15 +984,16 @@ function ProfileEditorForm({
                     className="h-4 w-4 text-[#2563EB] dark:text-[#60A5FA]"
                     aria-hidden="true"
                   />
-                  <span>Personal .com website</span>
+                  <span>Personal website</span>
                 </label>
                 <input
                   id="profile-website"
-                  type="url"
+                  type="text"
+                  inputMode="url"
                   value={draft.websiteUrl}
                   onChange={(e) => updateField('websiteUrl', e.target.value)}
                   onBlur={() => handleLinkBlur('websiteUrl')}
-                  placeholder="https://yourname.com"
+                  placeholder="https://yourname.in or http://studio.cv"
                   aria-invalid={Boolean(fieldErrors.websiteUrl)}
                   className="h-10 w-full rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#141414] px-3 text-sm text-[#0F172A] dark:text-white placeholder:text-[#64748B] dark:placeholder:text-neutral-500 focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
                 />
@@ -1000,8 +1003,8 @@ function ProfileEditorForm({
                   </p>
                 ) : (
                   <p className="text-xs text-[#64748B] dark:text-neutral-500">
-                    Must be a valid .com domain (automatically upgraded to
-                    https://).
+                    Supports http:// or https:// across any domain (.com, .in,
+                    .cv, .dev, etc.) and subpaths.
                   </p>
                 )}
               </div>
@@ -1021,6 +1024,7 @@ function ProfileEditorForm({
                 <input
                   id="profile-github"
                   type="text"
+                  inputMode="url"
                   value={draft.githubUrl}
                   onChange={(e) => updateField('githubUrl', e.target.value)}
                   onBlur={() => handleLinkBlur('githubUrl')}
@@ -1034,7 +1038,8 @@ function ProfileEditorForm({
                   </p>
                 ) : (
                   <p className="text-xs text-[#64748B] dark:text-neutral-500">
-                    Paste your full GitHub URL or just your @username.
+                    Paste any http:// or https:// GitHub link, repo path, or
+                    your @username.
                   </p>
                 )}
               </div>
@@ -1054,6 +1059,7 @@ function ProfileEditorForm({
                 <input
                   id="profile-medium"
                   type="text"
+                  inputMode="url"
                   value={draft.mediumUrl}
                   onChange={(e) => updateField('mediumUrl', e.target.value)}
                   onBlur={() => handleLinkBlur('mediumUrl')}
@@ -1067,8 +1073,8 @@ function ProfileEditorForm({
                   </p>
                 ) : (
                   <p className="text-xs text-[#64748B] dark:text-neutral-500">
-                    Supports medium.com/@handle or custom publication
-                    subdomains.
+                    Supports @handle, medium.com, custom domains, http:// or
+                    https://, and article paths.
                   </p>
                 )}
               </div>

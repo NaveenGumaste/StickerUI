@@ -13,6 +13,8 @@ import {
   LogOut,
   Menu,
   UserRound,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import type { AuthUser } from '@/lib/data-service';
@@ -25,9 +27,11 @@ import { AvatarPortrait } from './AvatarPortrait';
 interface NavbarProps {
   savedCount: number;
   theme: ThemeMode;
+  soundEnabled: boolean;
   user: AuthUser | null;
   profile: UserProfile | null;
   onSetTheme: (next: ThemeMode) => void;
+  onToggleSound: () => void;
   onOpenSavedPack: () => void;
   onOpenMyKits: () => void;
   onOpenAuth: () => void;
@@ -49,9 +53,11 @@ const MORE_NAV_LINKS = [
 export function Navbar({
   savedCount,
   theme,
+  soundEnabled,
   user,
   profile,
   onSetTheme,
+  onToggleSound,
   onOpenSavedPack,
   onOpenMyKits,
   onOpenAuth,
@@ -124,6 +130,7 @@ export function Navbar({
         {/* Zone 1: Single-element brand wordmark */}
         <Link
           href="/"
+          prefetch={true}
           onClick={() => setMobileOpen(false)}
           className="font-display text-xl font-bold tracking-tight text-[#0F172A] dark:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6] rounded-sm"
         >
@@ -139,6 +146,7 @@ export function Navbar({
             <Link
               key={item.href}
               href={item.href}
+              prefetch={true}
               className={navLinkClass(isLinkActive(item.href))}
             >
               {item.label}
@@ -180,6 +188,7 @@ export function Navbar({
                     <Link
                       key={item.href}
                       href={item.href}
+                      prefetch={true}
                       role="menuitem"
                       onClick={() => setMoreOpen(false)}
                       className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
@@ -197,8 +206,34 @@ export function Navbar({
           </div>
         </nav>
 
-        {/* Zone 3: Theme switch + Auth/Account + Saved Pack + Mobile menu toggle */}
+        {/* Zone 3: Sound toggle + Theme switch + Auth/Account + Saved Pack + Mobile menu toggle */}
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleSound}
+            aria-pressed={soundEnabled}
+            aria-label={
+              soundEnabled
+                ? 'Mute tactile sound effects'
+                : 'Enable tactile sound effects'
+            }
+            title={
+              soundEnabled
+                ? 'Sound effects on (click to mute)'
+                : 'Sound effects muted (click to enable)'
+            }
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#161616] text-[#475569] dark:text-neutral-300 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] hover:text-[#0F172A] dark:hover:text-white active:scale-[0.96] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6]"
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <VolumeX
+                className="h-4 w-4 text-[#94A3B8] dark:text-neutral-500"
+                aria-hidden="true"
+              />
+            )}
+          </button>
+
           <AnimatedThemeToggler
             theme={theme}
             onThemeChange={onSetTheme}
@@ -230,6 +265,7 @@ export function Navbar({
                     avatarId={profile.avatarId}
                     fallbackLabel={displayName}
                     size={24}
+                    loading="eager"
                     className="rounded-md"
                   />
                 ) : (
@@ -257,6 +293,7 @@ export function Navbar({
                         avatarId={profile.avatarId}
                         fallbackLabel={displayName}
                         size={34}
+                        loading="eager"
                         className="rounded-lg"
                       />
                     ) : (
@@ -277,6 +314,7 @@ export function Navbar({
                   <div className="py-1">
                     <Link
                       href="/profile"
+                      prefetch={true}
                       role="menuitem"
                       onClick={() => setAccountOpen(false)}
                       className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#0F172A] dark:text-neutral-200 hover:bg-[#F1F5F9] dark:hover:bg-[#202020] transition-colors"
@@ -288,6 +326,7 @@ export function Navbar({
                     {profile?.isPublic && profile.handle && (
                       <Link
                         href={`/u/${profile.handle}`}
+                        prefetch={true}
                         role="menuitem"
                         onClick={() => setAccountOpen(false)}
                         className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#0F172A] dark:text-neutral-200 hover:bg-[#F1F5F9] dark:hover:bg-[#202020] transition-colors"
@@ -312,6 +351,7 @@ export function Navbar({
 
                     <Link
                       href="/studio"
+                      prefetch={true}
                       role="menuitem"
                       onClick={() => setAccountOpen(false)}
                       className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#0F172A] dark:text-neutral-200 hover:bg-[#F1F5F9] dark:hover:bg-[#202020] transition-colors"
@@ -389,6 +429,7 @@ export function Navbar({
                   <Link
                     key={item.href}
                     href={item.href}
+                    prefetch={true}
                     onClick={() => setMobileOpen(false)}
                     className={`rounded-lg px-3 py-2 text-center text-sm font-medium transition-colors ${
                       active
@@ -413,6 +454,7 @@ export function Navbar({
                     <Link
                       key={item.href}
                       href={item.href}
+                      prefetch={true}
                       onClick={() => setMobileOpen(false)}
                       className={`rounded-lg px-2.5 py-1.5 text-center text-xs font-medium transition-colors ${
                         active
@@ -433,6 +475,7 @@ export function Navbar({
               <>
                 <Link
                   href="/profile"
+                  prefetch={true}
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center gap-2.5 min-w-0"
                 >
@@ -441,6 +484,7 @@ export function Navbar({
                       avatarId={profile.avatarId}
                       fallbackLabel={displayName}
                       size={32}
+                      loading="eager"
                       className="rounded-lg"
                     />
                   ) : (
@@ -460,6 +504,7 @@ export function Navbar({
                 <div className="flex items-center gap-1.5 shrink-0">
                   <Link
                     href="/profile"
+                    prefetch={true}
                     onClick={() => setMobileOpen(false)}
                     className="rounded-lg border border-[#CBD5E1] dark:border-neutral-700 px-2.5 py-1.5 text-xs font-medium text-[#0F172A] dark:text-neutral-100"
                   >

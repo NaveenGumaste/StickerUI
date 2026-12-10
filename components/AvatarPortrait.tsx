@@ -10,6 +10,8 @@ interface AvatarPortraitProps {
   size?: number;
   fill?: boolean;
   priority?: boolean;
+  loading?: 'lazy' | 'eager';
+  quality?: number;
   sizes?: string;
   className?: string;
 }
@@ -20,12 +22,17 @@ export function AvatarPortrait({
   size = 64,
   fill = false,
   priority = false,
+  loading = 'lazy',
+  quality = 78,
   sizes,
   className = '',
 }: AvatarPortraitProps) {
   const preset = getAvatarPreset(avatarId);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+
   const hasError = failedSrc === preset.src;
+  const isLoaded = loadedSrc === preset.src;
 
   const initial = (fallbackLabel?.trim()[0] || preset.name[0] || 'S').toUpperCase();
 
@@ -50,15 +57,27 @@ export function AvatarPortrait({
         style={{ backgroundColor: preset.backdrop }}
         className={`relative h-full w-full overflow-hidden ${className}`}
       >
+        {!isLoaded && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 animate-pulse bg-white/25 dark:bg-black/15"
+          />
+        )}
         <Image
           src={preset.src}
           alt={preset.alt}
           fill
           priority={priority}
-          sizes={sizes || '(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 180px'}
+          loading={priority ? undefined : loading}
+          quality={quality}
+          decoding="async"
+          sizes={sizes || '(max-width: 640px) 42vw, (max-width: 1024px) 22vw, 160px'}
           referrerPolicy="no-referrer"
+          onLoad={() => setLoadedSrc(preset.src)}
           onError={() => setFailedSrc(preset.src)}
-          className="object-cover"
+          className={`object-cover transition-opacity duration-200 ${
+            isLoaded ? 'opacity-100' : 'opacity-0'
+          }`}
         />
       </div>
     );
@@ -73,16 +92,28 @@ export function AvatarPortrait({
       }}
       className={`relative shrink-0 overflow-hidden ${className}`}
     >
+      {!isLoaded && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 animate-pulse bg-white/25 dark:bg-black/15"
+        />
+      )}
       <Image
         src={preset.src}
         alt={preset.alt}
         width={size}
         height={size}
         priority={priority}
+        loading={priority ? undefined : loading}
+        quality={quality}
+        decoding="async"
         sizes={sizes || `${size}px`}
         referrerPolicy="no-referrer"
+        onLoad={() => setLoadedSrc(preset.src)}
         onError={() => setFailedSrc(preset.src)}
-        className="h-full w-full object-cover"
+        className={`h-full w-full object-cover transition-opacity duration-200 ${
+          isLoaded ? 'opacity-100' : 'opacity-0'
+        }`}
       />
     </div>
   );

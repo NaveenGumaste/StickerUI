@@ -16,6 +16,11 @@
       "emailAndPassword": {
         "enabled": true,
         "requireEmailVerification": true
+      },
+      // 30-day persistent sessions (2,592,000s) extended once per 24h of activity (86,400s)
+      "session": {
+        "expiresIn": 2592000,
+        "updateAge": 86400
       }
     }
   }

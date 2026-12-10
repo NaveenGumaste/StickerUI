@@ -135,6 +135,7 @@ export function SharedCanvasView({ slug }: SharedCanvasViewProps) {
         <div className="mt-6 flex items-center justify-center gap-3">
           <Link
             href="/studio"
+            prefetch={true}
             className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] dark:bg-white dark:text-neutral-950"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -154,6 +155,7 @@ export function SharedCanvasView({ slug }: SharedCanvasViewProps) {
       <div className="mb-5 flex items-center gap-3 text-xs font-medium text-[#64748B] dark:text-neutral-400">
         <Link
           href="/studio"
+          prefetch={true}
           className="inline-flex items-center gap-1.5 hover:text-[#2563EB] dark:hover:text-[#60A5FA]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -225,6 +227,7 @@ export function SharedCanvasView({ slug }: SharedCanvasViewProps) {
 
           <Link
             href={`/studio?remix=${encodeURIComponent(canvas.slug)}`}
+            prefetch={true}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#1D4ED8] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 whitespace-nowrap"
           >
             <GitFork className="h-3.5 w-3.5" aria-hidden="true" />
@@ -311,7 +314,11 @@ export function SharedCanvasView({ slug }: SharedCanvasViewProps) {
                 }}
                 className="absolute cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-xl"
               >
-                <StickerRenderer sticker={def} config={cfg} />
+                <StickerRenderer
+                  sticker={def}
+                  instanceId={`shared-canvas-${item.id}`}
+                  config={cfg}
+                />
               </button>
             );
           })}

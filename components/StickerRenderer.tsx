@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useId } from 'react';
+import React from 'react';
 import {
   deriveStudioPalette,
   normalizeFinish,
@@ -21,6 +21,23 @@ interface StickerRendererProps {
   sticker: StickerDefinition;
   config: StickerConfig;
   className?: string;
+  /** Optional stable scope to disambiguate identical stickers rendered in multiple slots. */
+  instanceId?: string;
+}
+
+/**
+ * Deterministic, hydration-safe SVG <defs> ID generator (FNV-1a 32-bit).
+ * Produces identical gradient and clipPath IDs on server and client without
+ * relying on React's tree-position useId() hook, while isolating instances
+ * across distinct configs or explicit instanceId scopes.
+ */
+function buildDeterministicUid(seed: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < seed.length; i++) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return `dc${(hash >>> 0).toString(36)}`;
 }
 
 function buildAnimStyle(
@@ -90,13 +107,15 @@ function StickerRendererBase({
   sticker,
   config,
   className = '',
+  instanceId = '',
 }: StickerRendererProps) {
-  const rawId = useId();
-  const uid = rawId.replace(/:/g, '');
   const palette = deriveStudioPalette(config.accentColor);
   const filter = getShadowCssFilter(config.shadowStyle);
   const finish = normalizeFinish(config.finish, sticker.defaultFinish);
   const peelEnabled = config.peel !== false;
+  const uid = buildDeterministicUid(
+    `${sticker.id}|${palette.accent}|${finish}|${config.size}|${config.speed}|${config.showDieCut ? 1 : 0}|${peelEnabled ? 1 : 0}|${instanceId}`
+  );
   const { bodyAnim, bodyLayers } = extractStickerAnimationStructure(sticker);
   const clipNodes = flattenClipNodes(sticker.dieCutShapes);
 
@@ -222,6 +241,15 @@ function StickerRendererBase({
     </>
   );
 
+  const svgClassName = [
+    'inline-block overflow-visible select-none',
+    triggerClass,
+    peelClass,
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
     <svg
       width={config.size}
@@ -229,8 +257,8 @@ function StickerRendererBase({
       viewBox={sticker.viewBox}
       role="img"
       aria-label={`${sticker.name} ${sticker.isStatic ? 'die-cut' : 'animated'} sticker`}
-      className={`inline-block overflow-visible select-none ${triggerClass} ${peelClass} ${className}`.trim()}
-      style={{ filter: filter === 'none' ? undefined : filter }}
+      className={svgClassName}
+      style={filter === 'none' ? undefined : { filter }}
     >
       <defs>
         <linearGradient
@@ -391,6 +419,7 @@ export const StickerRenderer = React.memo(
   (prev, next) =>
     prev.sticker.id === next.sticker.id &&
     prev.className === next.className &&
+    prev.instanceId === next.instanceId &&
     prev.config.size === next.config.size &&
     prev.config.accentColor === next.config.accentColor &&
     prev.config.finish === next.config.finish &&

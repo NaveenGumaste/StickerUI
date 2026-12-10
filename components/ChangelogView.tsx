@@ -22,6 +22,28 @@ interface ReleaseEntry {
 
 const RELEASES: ReleaseEntry[] = [
   {
+    version: 'v1.6',
+    date: 'December 2026',
+    title: '25 New Catalog Stickers & Tactile Web Audio Feedback',
+    summary:
+      'Expanded Stickerbook to 134 specimens with 25 brand-new animated and static die-cut stickers balanced across every category, paired with subtle procedural click-pop and peel-swish sound effects.',
+    stickerId: 'octo-buddy',
+    highlights: [
+      'Added 15 new animated stickers including Balloon Pop, Disco Mirror Ball, Golden Ticket, Toggle Switch, Magic Wand, Megaphone Shout, Radar Ping, Health Pulse, Milestone Flag, Octo Buddy, Cozy Owl, Moka Pot, AI Chip Core, Webhook Orbit, and Lava Lamp.',
+      'Added 10 new crisp static die-cuts including Champagne Toast, Paper Plane Send, Metric Bars, Red Panda, Chill Capybara, Pancake Stack, Citrus Slice, Mechanical Switch, Fountain Nib, and Camp Lantern.',
+      'Tuned default Flat Vinyl, Glossy, and Prism Foil finishes per specimen with full 6-stop brand tinting and zero-dependency React, SVG, and HTML+CSS export.',
+      'Added procedural Web Audio API tactile sounds across sticker interactions and Studio controls with a persistent mute toggle in the top navigation bar.',
+    ],
+    featuredIds: [
+      'octo-buddy',
+      'disco-ball',
+      'ai-chip-core',
+      'chill-capybara',
+      'moka-pot',
+      'lava-lamp',
+    ],
+  },
+  {
     version: 'v1.5',
     date: 'December 2026',
     title: 'Static Illustrated Collection, Mascots & View-Transition Theme Toggle',
@@ -144,6 +166,7 @@ export function ChangelogView() {
               <div className="mb-6 flex items-center gap-4 text-sm font-medium">
                 <Link
                   href="/"
+                  prefetch={true}
                   className="inline-flex items-center gap-1.5 text-slate-600 dark:text-neutral-400 hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" />
@@ -157,6 +180,7 @@ export function ChangelogView() {
                 </span>
                 <Link
                   href="/stickerbook"
+                  prefetch={true}
                   className="inline-flex items-center gap-1 text-[#2563EB] dark:text-[#60A5FA] hover:underline underline-offset-4 transition-colors"
                 >
                   Open Stickerbook

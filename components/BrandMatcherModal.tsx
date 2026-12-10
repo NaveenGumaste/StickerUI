@@ -463,6 +463,7 @@ export function BrandMatcherModal({
                     </button>
                     <Link
                       href={`/kit/${publishedKit.slug}`}
+                      prefetch={true}
                       onClick={onClose}
                       className="inline-flex items-center gap-1 rounded-lg border border-emerald-600/40 bg-white dark:bg-[#141414] px-3 py-1.5 font-medium text-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-[#1D1D1D]"
                     >

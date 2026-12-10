@@ -8,6 +8,7 @@ import {
   getDefaultConfig,
   type StickerDefinition,
 } from '@/lib/stickers/types';
+import { playClickPop, playRemovePoof } from '@/lib/sound-effects';
 import { StickerRenderer } from './StickerRenderer';
 import {
   ParallaxLayer,
@@ -96,6 +97,7 @@ export function ShowcaseSection({
           <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
             <Link
               href="/studio"
+              prefetch={true}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#111111] dark:bg-white px-4 py-2.5 text-sm font-medium text-white dark:text-neutral-950 shadow-2xs hover:bg-[#262626] dark:hover:bg-neutral-200 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               <span>Open in Studio</span>
@@ -104,7 +106,17 @@ export function ShowcaseSection({
 
             <button
               type="button"
-              onClick={() => setShowStickers((prev) => !prev)}
+              onClick={() =>
+                setShowStickers((prev) => {
+                  const next = !prev;
+                  if (next) {
+                    playClickPop(0.85);
+                  } else {
+                    playRemovePoof();
+                  }
+                  return next;
+                })
+              }
               className="inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#141414] px-4 py-2.5 text-sm font-medium text-[#0F172A] dark:text-neutral-100 shadow-2xs hover:bg-[#F1F5F9] dark:hover:bg-[#1E1E1E] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               {showStickers ? (
@@ -163,6 +175,7 @@ export function ShowcaseSection({
                           >
                             <StickerRenderer
                               sticker={liveSignal}
+                              instanceId="showcase-live-signal"
                               config={{
                                 ...getDefaultConfig(liveSignal),
                                 size: 68,
@@ -226,6 +239,7 @@ export function ShowcaseSection({
                           >
                             <StickerRenderer
                               sticker={verified}
+                              instanceId="showcase-verified"
                               config={{
                                 ...getDefaultConfig(verified),
                                 size: 54,
@@ -258,6 +272,7 @@ export function ShowcaseSection({
                         >
                           <StickerRenderer
                             sticker={trending}
+                            instanceId="showcase-trending"
                             config={{
                               ...getDefaultConfig(trending),
                               size: 60,
@@ -309,6 +324,7 @@ export function ShowcaseSection({
                           >
                             <StickerRenderer
                               sticker={fresh}
+                              instanceId="showcase-fresh"
                               config={{
                                 ...getDefaultConfig(fresh),
                                 size: 64,
@@ -341,6 +357,7 @@ export function ShowcaseSection({
                           >
                             <StickerRenderer
                               sticker={coffee}
+                              instanceId="showcase-coffee"
                               config={{
                                 ...getDefaultConfig(coffee),
                                 size: 58,
@@ -373,6 +390,7 @@ export function ShowcaseSection({
                         >
                           <StickerRenderer
                             sticker={shipped}
+                            instanceId="showcase-shipped"
                             config={{
                               ...getDefaultConfig(shipped),
                               size: 70,

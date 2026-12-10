@@ -178,7 +178,7 @@ export function UsageGuideSection({
                           : 'hover:bg-white/60 dark:hover:bg-[#121212]/70'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center justify-between gap-2">
                         <span
                           className={`font-mono text-xs font-semibold ${
                             isActive
@@ -193,13 +193,13 @@ export function UsageGuideSection({
                             {byteLabel}
                           </span>
                         )}
-                      </div>
-                      <h3 className="mt-1.5 font-display text-lg font-bold text-[#0F172A] dark:text-white">
+                      </span>
+                      <span className="block mt-1.5 font-display text-lg font-bold text-[#0F172A] dark:text-white">
                         {item.title}
-                      </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#475569] dark:text-neutral-400">
+                      </span>
+                      <span className="block mt-1.5 text-sm leading-relaxed text-[#475569] dark:text-neutral-400">
                         {item.description}
-                      </p>
+                      </span>
                     </button>
                   </RevealMoment>
                 );
@@ -312,6 +312,7 @@ export function UsageGuideSection({
                         >
                           <StickerRenderer
                             sticker={sticker}
+                            instanceId={`usage-demo-${sticker.id}`}
                             config={{ ...getDefaultConfig(sticker), size: 34 }}
                           />
                         </motion.button>
@@ -386,6 +387,7 @@ export function UsageGuideSection({
                   <div className="flex flex-wrap items-center gap-3 shrink-0">
                     <Link
                       href="/stickerbook"
+                      prefetch={true}
                       className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 py-3 text-sm font-semibold text-white shadow-xs hover:bg-[#1D4ED8] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
                     >
                       <span>Open Stickerbook</span>

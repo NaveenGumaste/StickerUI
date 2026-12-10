@@ -42,12 +42,21 @@ import {
 } from '@/lib/canvas-export';
 import {
   deleteCanvas,
+  getCachedMyCanvasesSnapshot,
   getCanvasBySlug,
   listMyCanvases,
   publishCanvas,
   type AuthUser,
   type StickerCanvas,
 } from '@/lib/data-service';
+import {
+  playClickPop,
+  playFinishTick,
+  playPeelSwish,
+  playRemovePoof,
+  playStickerStick,
+  playSuccessPop,
+} from '@/lib/sound-effects';
 import { StickerRenderer } from './StickerRenderer';
 import { useStudio } from './StudioProvider';
 
@@ -142,6 +151,7 @@ export function StudioCanvasView() {
     origX: number;
     origY: number;
     origScale: number;
+    moved: boolean;
   } | null>(null);
 
   // Load remix from ?remix=[slug] query parameter
@@ -171,9 +181,15 @@ export function StudioCanvasView() {
   }, []);
 
   const refreshMyCanvases = useCallback(async (ownerId: string) => {
-    setLoadingCanvases(true);
+    const cached = getCachedMyCanvasesSnapshot(ownerId);
+    if (cached.hasCache) {
+      setMyCanvases(cached.canvases);
+      setLoadingCanvases(false);
+    } else {
+      setLoadingCanvases(true);
+    }
     try {
-      const list = await listMyCanvases(ownerId);
+      const list = await listMyCanvases(ownerId, { forceRefresh: true });
       setMyCanvases(list);
     } finally {
       setLoadingCanvases(false);
@@ -183,12 +199,21 @@ export function StudioCanvasView() {
   useEffect(() => {
     if (!myCanvasesOpen || !user) return;
     let cancelled = false;
-    void listMyCanvases(user.id).then((list) => {
+    void (async () => {
+      const cached = getCachedMyCanvasesSnapshot(user.id);
+      if (cached.hasCache && !cancelled) {
+        setMyCanvases(cached.canvases);
+        setLoadingCanvases(false);
+        if (cached.isFresh) {
+          return;
+        }
+      }
+      const list = await listMyCanvases(user.id);
       if (!cancelled) {
         setMyCanvases(list);
         setLoadingCanvases(false);
       }
-    });
+    })();
     return () => {
       cancelled = true;
     };
@@ -240,6 +265,7 @@ export function StudioCanvasView() {
         return [...prev, nextItem];
       });
       setSharedCanvas(null);
+      playStickerStick();
     },
     []
   );
@@ -259,6 +285,7 @@ export function StudioCanvasView() {
 
   const bringSelectedForward = () => {
     if (!selectedId) return;
+    playFinishTick('neutral');
     setItems((prev) => {
       const maxZ = prev.reduce((m, i) => Math.max(m, i.zIndex), 1);
       return prev.map((i) =>
@@ -269,6 +296,7 @@ export function StudioCanvasView() {
 
   const sendSelectedBack = () => {
     if (!selectedId) return;
+    playFinishTick('neutral');
     setItems((prev) => {
       const minZ = prev.reduce((m, i) => Math.min(m, i.zIndex), 1);
       return prev.map((i) =>
@@ -279,6 +307,7 @@ export function StudioCanvasView() {
 
   const deleteSelected = () => {
     if (!selectedId) return;
+    playRemovePoof();
     setItems((prev) => prev.filter((i) => i.id !== selectedId));
     setSelectedId(null);
     setSharedCanvas(null);
@@ -301,7 +330,13 @@ export function StudioCanvasView() {
     mode: 'move' | 'resize'
   ) => {
     e.stopPropagation();
+    const wasSelected = selectedId === item.id;
     setSelectedId(item.id);
+    if (mode === 'resize') {
+      playFinishTick('neutral');
+    } else if (!wasSelected) {
+      playClickPop(0.75);
+    }
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     dragRef.current = {
       id: item.id,
@@ -311,6 +346,7 @@ export function StudioCanvasView() {
       origX: item.x,
       origY: item.y,
       origScale: item.scale,
+      moved: false,
     };
   };
 
@@ -318,6 +354,16 @@ export function StudioCanvasView() {
     const drag = dragRef.current;
     if (!drag || !stageRef.current) return;
     const rect = stageRef.current.getBoundingClientRect();
+
+    if (
+      !drag.moved &&
+      Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) >= 5
+    ) {
+      drag.moved = true;
+      if (drag.mode === 'move') {
+        playPeelSwish(0.85);
+      }
+    }
 
     if (drag.mode === 'move') {
       const dxPct = ((e.clientX - drag.startX) / rect.width) * 100;
@@ -343,7 +389,11 @@ export function StudioCanvasView() {
   };
 
   const handleStickerPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current) return;
+    const drag = dragRef.current;
+    if (!drag) return;
+    if (drag.moved && drag.mode === 'move') {
+      playStickerStick();
+    }
     try {
       (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
     } catch {
@@ -365,6 +415,7 @@ export function StudioCanvasView() {
     try {
       await navigator.clipboard.writeText(exportCode);
       setCopiedCode(true);
+      playSuccessPop();
       window.setTimeout(() => setCopiedCode(false), 1800);
     } catch {
       // Ignored
@@ -375,6 +426,7 @@ export function StudioCanvasView() {
     setExportingPng(true);
     try {
       await exportCanvasToPng({ title, template, background, items });
+      playSuccessPop();
     } finally {
       setExportingPng(false);
     }
@@ -426,6 +478,7 @@ export function StudioCanvasView() {
     try {
       await navigator.clipboard.writeText(url);
       setCopiedShareLink(true);
+      playSuccessPop();
       window.setTimeout(() => setCopiedShareLink(false), 1800);
     } catch {
       // Ignored
@@ -564,6 +617,7 @@ export function StudioCanvasView() {
             </button>
             <Link
               href={`/studio/${sharedCanvas.slug}`}
+              prefetch={true}
               className="inline-flex items-center gap-1 rounded-lg border border-emerald-600/40 bg-white dark:bg-[#141414] px-3 py-1.5 font-medium text-emerald-800 dark:text-emerald-300"
             >
               <span>Open Shared Page</span>
@@ -621,6 +675,7 @@ export function StudioCanvasView() {
                   <div className="flex items-center gap-1 shrink-0">
                     <Link
                       href={`/studio/${c.slug}`}
+                      prefetch={true}
                       className="rounded-md border border-[#CBD5E1] dark:border-neutral-700 bg-white dark:bg-[#222222] px-2 py-1 text-[11px] font-medium text-[#0F172A] dark:text-neutral-200"
                     >
                       Open
@@ -702,6 +757,7 @@ export function StudioCanvasView() {
                       title={swatch.name}
                       aria-label={`Set canvas background to ${swatch.name}`}
                       onClick={() => {
+                        playFinishTick('neutral');
                         setBackground(swatch.hex);
                         setSharedCanvas(null);
                       }}
@@ -753,6 +809,7 @@ export function StudioCanvasView() {
                   onDragStart={(e) => {
                     e.dataTransfer.setData('text/plain', sticker.id);
                     e.dataTransfer.effectAllowed = 'copy';
+                    playPeelSwish(0.75);
                   }}
                   onClick={() => addStickerToCanvas(sticker)}
                   title={`Add ${sticker.name}`}
@@ -760,6 +817,7 @@ export function StudioCanvasView() {
                 >
                   <StickerRenderer
                     sticker={sticker}
+                    instanceId={`studio-picker-${sticker.id}`}
                     config={mergeWithDefaults(sticker, {
                       size: 46,
                       peel: false,
@@ -892,7 +950,11 @@ export function StudioCanvasView() {
                         : 'hover:ring-1 hover:ring-[#2563EB]/40'
                     }`}
                   >
-                    <StickerRenderer sticker={def} config={cfg} />
+                    <StickerRenderer
+                      sticker={def}
+                      instanceId={`studio-canvas-${item.id}`}
+                      config={cfg}
+                    />
 
                     {/* Corner Resize Handle */}
                     {isSelected && (
@@ -929,6 +991,7 @@ export function StudioCanvasView() {
                   <button
                     type="button"
                     onClick={() => {
+                      playRemovePoof();
                       setItems([]);
                       setSelectedId(null);
                       setSharedCanvas(null);
@@ -1059,7 +1122,10 @@ export function StudioCanvasView() {
                         <button
                           key={opt.id}
                           type="button"
-                          onClick={() => updateSelected({ finish: opt.id })}
+                          onClick={() => {
+                            playFinishTick(opt.id);
+                            updateSelected({ finish: opt.id });
+                          }}
                           className={`rounded-md py-1 text-[11px] font-medium cursor-pointer ${
                             selectedItem.finish === opt.id
                               ? 'bg-white dark:bg-[#262626] text-[#0F172A] dark:text-white shadow-2xs'
@@ -1082,9 +1148,15 @@ export function StudioCanvasView() {
                         type="button"
                         role="switch"
                         aria-checked={selectedItem.peel}
-                        onClick={() =>
-                          updateSelected({ peel: !selectedItem.peel })
-                        }
+                        onClick={() => {
+                          const nextPeel = !selectedItem.peel;
+                          if (nextPeel) {
+                            playPeelSwish(0.72);
+                          } else {
+                            playClickPop(0.65);
+                          }
+                          updateSelected({ peel: nextPeel });
+                        }}
                         className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
                           selectedItem.peel
                             ? 'bg-[#111111] dark:bg-white'
@@ -1120,7 +1192,10 @@ export function StudioCanvasView() {
                         key={swatch.hex}
                         type="button"
                         title={swatch.name}
-                        onClick={() => updateSelected({ color: swatch.hex })}
+                        onClick={() => {
+                          playFinishTick('neutral');
+                          updateSelected({ color: swatch.hex });
+                        }}
                         style={{ backgroundColor: swatch.hex }}
                         className={`h-5.5 w-5.5 rounded-full border-2 cursor-pointer transition-transform ${
                           active

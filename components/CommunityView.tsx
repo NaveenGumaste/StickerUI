@@ -14,6 +14,7 @@ import {
 import { STICKER_CATALOG } from '@/lib/stickers/catalog';
 import { mergeWithDefaults } from '@/lib/stickers/types';
 import {
+  getCachedPublicKitsSnapshot,
   KIT_VIBE_TAGS,
   listPublicKits,
   remixKit,
@@ -43,6 +44,14 @@ export function CommunityView() {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
+      const cached = getCachedPublicKitsSnapshot({ sortBy, tag: activeTag });
+      if (cached.hasCache && !cancelled) {
+        setKits(cached.kits);
+        setLoading(false);
+        if (cached.isFresh) {
+          return;
+        }
+      }
       try {
         const data = await listPublicKits(
           { sortBy, tag: activeTag },
@@ -69,14 +78,26 @@ export function CommunityView() {
 
   const handleSelectTag = (nextTag: string | null) => {
     if (nextTag === activeTag) return;
-    setLoading(true);
+    const cached = getCachedPublicKitsSnapshot({ sortBy, tag: nextTag });
+    if (cached.hasCache) {
+      setKits(cached.kits);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     setWaking(false);
     setActiveTag(nextTag);
   };
 
   const handleSelectSort = (nextSort: KitSortMode) => {
     if (nextSort === sortBy) return;
-    setLoading(true);
+    const cached = getCachedPublicKitsSnapshot({ sortBy: nextSort, tag: activeTag });
+    if (cached.hasCache) {
+      setKits(cached.kits);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     setWaking(false);
     setSortBy(nextSort);
   };
@@ -255,6 +276,7 @@ export function CommunityView() {
                 {/* Sticker Thumbnail Stage */}
                 <Link
                   href={`/kit/${kit.slug}`}
+                  prefetch={true}
                   className="grid grid-cols-3 gap-3 border-b border-[#E4E7EC] dark:border-neutral-800/90 bg-[#F8FAFC] dark:bg-[#181818] p-5 sm:grid-cols-6"
                 >
                   {kit.items.slice(0, 6).map((item, idx) => {
@@ -287,6 +309,7 @@ export function CommunityView() {
                       <div className="min-w-0">
                         <Link
                           href={`/kit/${kit.slug}`}
+                          prefetch={true}
                           className="font-display text-lg font-bold tracking-tight text-[#0F172A] dark:text-white hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors"
                         >
                           {kit.title}
@@ -366,6 +389,7 @@ export function CommunityView() {
 
                       <Link
                         href={`/kit/${kit.slug}`}
+                        prefetch={true}
                         className="inline-flex items-center gap-1 rounded-lg bg-[#111111] dark:bg-white px-3 py-1.5 text-xs font-semibold text-white dark:text-neutral-950 hover:bg-[#262626] dark:hover:bg-neutral-200 transition-colors whitespace-nowrap"
                       >
                         <span>View Kit</span>
