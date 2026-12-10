@@ -31,6 +31,14 @@ import {
   getByteSizeLabel,
 } from '@/lib/stickers/code-generator';
 import type { CopyFormat, StickerStat } from '@/lib/data-service';
+import {
+  playClickPop,
+  playFinishTick,
+  playHoverPeel,
+  playPeelSwish,
+  playResetCascade,
+  playSuccessPop,
+} from '@/lib/sound-effects';
 import { StickerRenderer } from './StickerRenderer';
 
 interface InspectorDrawerProps {
@@ -139,6 +147,7 @@ export function InspectorDrawer({
     try {
       await navigator.clipboard.writeText(generatedCode);
       setCopiedKey(keySnapshot);
+      playSuccessPop();
       onTrackCopy?.(sticker.id, telemetryFormat);
       window.setTimeout(() => {
         setCopiedKey((prev) => (prev === keySnapshot ? null : prev));
@@ -153,6 +162,7 @@ export function InspectorDrawer({
       document.execCommand('copy');
       document.body.removeChild(textarea);
       setCopiedKey(keySnapshot);
+      playSuccessPop();
       onTrackCopy?.(sticker.id, telemetryFormat);
       window.setTimeout(() => {
         setCopiedKey((prev) => (prev === keySnapshot ? null : prev));
@@ -181,6 +191,7 @@ export function InspectorDrawer({
     anchor.click();
     document.body.removeChild(anchor);
     URL.revokeObjectURL(url);
+    playSuccessPop();
   };
 
   const handleHexChange = (raw: string) => {
@@ -326,11 +337,19 @@ export function InspectorDrawer({
                       </div>
                     </div>
                   ) : (
-                    <StickerRenderer
-                      sticker={sticker}
-                      instanceId="inspector-stage"
-                      config={config}
-                    />
+                    <div
+                      onMouseEnter={() => {
+                        if (config.peel) {
+                          playHoverPeel();
+                        }
+                      }}
+                    >
+                      <StickerRenderer
+                        sticker={sticker}
+                        instanceId="inspector-stage"
+                        config={config}
+                      />
+                    </div>
                   )}
 
                   {/* Quick Hover Hint */}
@@ -407,7 +426,10 @@ export function InspectorDrawer({
                             title={swatch.label}
                             aria-label={`Preview on ${swatch.label}`}
                             aria-pressed={active}
-                            onClick={() => setSurface(swatch.id)}
+                            onClick={() => {
+                              playFinishTick('neutral');
+                              setSurface(swatch.id);
+                            }}
                             style={{ backgroundColor: swatch.hex }}
                             className={`h-7 w-7 rounded-full border transition-all cursor-pointer ${swatch.borderClass} ${
                               active
@@ -431,7 +453,10 @@ export function InspectorDrawer({
                         <button
                           key={mode.id}
                           type="button"
-                          onClick={() => setSurface(mode.id)}
+                          onClick={() => {
+                            playFinishTick('neutral');
+                            setSurface(mode.id);
+                          }}
                           className={`rounded-md px-2 py-1 text-xs font-medium transition-colors cursor-pointer ${
                             surface === mode.id
                               ? 'bg-[#111111] dark:bg-white text-white dark:text-neutral-950'
@@ -454,9 +479,15 @@ export function InspectorDrawer({
                       role="switch"
                       aria-checked={config.peel}
                       aria-label="Toggle interactive peel effect"
-                      onClick={() =>
-                        onChangeConfig({ ...config, peel: !config.peel })
-                      }
+                      onClick={() => {
+                        const nextPeel = !config.peel;
+                        if (nextPeel) {
+                          playPeelSwish(0.78);
+                        } else {
+                          playClickPop(0.65);
+                        }
+                        onChangeConfig({ ...config, peel: nextPeel });
+                      }}
                       className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
                         config.peel
                           ? 'bg-[#111111] dark:bg-white'
@@ -490,6 +521,7 @@ export function InspectorDrawer({
                   <button
                     type="button"
                     onClick={() => {
+                      playResetCascade();
                       setHexDraft(null);
                       onChangeConfig(getDefaultConfig(sticker));
                     }}
@@ -534,9 +566,10 @@ export function InspectorDrawer({
                         <button
                           key={preset}
                           type="button"
-                          onClick={() =>
-                            onChangeConfig({ ...config, size: preset })
-                          }
+                          onClick={() => {
+                            playFinishTick('neutral');
+                            onChangeConfig({ ...config, size: preset });
+                          }}
                           className={`rounded-md border px-2 py-1 font-mono text-xs tabular-nums transition-colors cursor-pointer ${
                             config.size === preset
                               ? 'border-[#2563EB] dark:border-[#3B82F6] bg-[#2563EB]/10 dark:bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#60A5FA] font-medium'
@@ -568,6 +601,7 @@ export function InspectorDrawer({
                             title={swatch.name}
                             aria-label={`Set accent color to ${swatch.name}`}
                             onClick={() => {
+                              playFinishTick('neutral');
                               setHexDraft(null);
                               onChangeConfig({
                                 ...config,
@@ -631,9 +665,10 @@ export function InspectorDrawer({
                       <button
                         key={opt.id}
                         type="button"
-                        onClick={() =>
-                          onChangeConfig({ ...config, finish: opt.id })
-                        }
+                        onClick={() => {
+                          playFinishTick(opt.id);
+                          onChangeConfig({ ...config, finish: opt.id });
+                        }}
                         className={segBtnClass(config.finish === opt.id)}
                       >
                         {opt.label}
@@ -784,6 +819,7 @@ export function InspectorDrawer({
                         aria-selected={format === tab.id}
                         type="button"
                         onClick={() => {
+                          playFinishTick('neutral');
                           setFormat(tab.id);
                           setCopiedKey(null);
                         }}

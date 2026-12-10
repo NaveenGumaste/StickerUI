@@ -35,6 +35,7 @@ import {
   splitHighlightSegments,
   type CatalogFilterState,
 } from '@/lib/stickers/search';
+import { playHoverPeel, playSuccessPop } from '@/lib/sound-effects';
 import { StickerRenderer } from './StickerRenderer';
 import { RevealMoment } from './MotionPrimitives';
 import {
@@ -131,6 +132,11 @@ const StickerCard = React.memo(function StickerCard({
   return (
     <article
       onClick={() => onSelectSticker(sticker)}
+      onMouseEnter={() => {
+        if (renderCfg.peel) {
+          playHoverPeel();
+        }
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -366,6 +372,7 @@ export function CatalogSection({
       try {
         await navigator.clipboard.writeText(svg);
         setCopiedId(sticker.id);
+        playSuccessPop();
         onTrackCopy?.(sticker.id, 'svg');
         window.setTimeout(() => {
           setCopiedId((prev) => (prev === sticker.id ? null : prev));
@@ -380,6 +387,7 @@ export function CatalogSection({
         document.execCommand('copy');
         document.body.removeChild(textarea);
         setCopiedId(sticker.id);
+        playSuccessPop();
         onTrackCopy?.(sticker.id, 'svg');
         window.setTimeout(() => {
           setCopiedId((prev) => (prev === sticker.id ? null : prev));

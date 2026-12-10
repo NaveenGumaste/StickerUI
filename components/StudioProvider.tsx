@@ -47,6 +47,13 @@ import {
   isSaveDataEnabled,
   resetMemoryCacheMirrors,
 } from '@/lib/client-cache';
+import {
+  SOUND_STORAGE_KEY,
+  playClickPop,
+  playRemovePoof,
+  playSuccessPop,
+  syncSoundEnabledCache,
+} from '@/lib/sound-effects';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { PageTransition } from './PageTransition';
@@ -146,6 +153,9 @@ interface StudioContextValue {
   theme: ThemeMode;
   setTheme: (next: ThemeMode) => void;
   toggleTheme: () => void;
+  soundEnabled: boolean;
+  setSoundEnabled: (next: boolean) => void;
+  toggleSound: () => void;
   savedIds: string[];
   customConfigs: Record<string, StickerConfig>;
   toggleSave: (id: string) => void;
@@ -504,6 +514,18 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
+  const rawSound = useSyncExternalStore(
+    subscribeStorage,
+    () => readStorageString(SOUND_STORAGE_KEY),
+    () => 'true'
+  );
+
+  const soundEnabled = rawSound !== 'false';
+
+  useEffect(() => {
+    syncSoundEnabledCache(soundEnabled);
+  }, [soundEnabled]);
+
   const rawSaved = useSyncExternalStore(
     subscribeStorage,
     () => readStorageString(SAVED_STORAGE_KEY),
@@ -563,18 +585,37 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     setTheme(theme === 'dark' ? 'light' : 'dark');
   }, [setTheme, theme]);
 
+  const setSoundEnabled = useCallback((next: boolean) => {
+    syncSoundEnabledCache(next);
+    writeStorageString(SOUND_STORAGE_KEY, next ? 'true' : 'false');
+    if (next) {
+      playClickPop(0.85);
+    }
+  }, []);
+
+  const toggleSound = useCallback(() => {
+    setSoundEnabled(!soundEnabled);
+  }, [setSoundEnabled, soundEnabled]);
+
   const toggleSave = useCallback(
     (id: string) => {
-      const next = savedIds.includes(id)
+      const removing = savedIds.includes(id);
+      const next = removing
         ? savedIds.filter((item) => item !== id)
         : [...savedIds, id];
       writeStorageString(SAVED_STORAGE_KEY, JSON.stringify(next));
+      if (removing) {
+        playRemovePoof();
+      } else {
+        playSuccessPop();
+      }
     },
     [savedIds]
   );
 
   const selectSticker = useCallback(
     (sticker: StickerDefinition, overrideConfig?: Partial<StickerConfig>) => {
+      playClickPop();
       if (overrideConfig) {
         const merged = mergeWithDefaults(sticker, {
           ...customConfigs[sticker.id],
@@ -592,6 +633,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   );
 
   const openSavedPack = useCallback((tab: SavedPackTab = 'pack') => {
+    playClickPop(0.75);
     setPackInitialTab(tab);
     setHasOpenedPack(true);
     setIsPackOpen(true);
@@ -618,6 +660,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
 
       writeStorageString(SAVED_STORAGE_KEY, JSON.stringify(Array.from(nextSaved)));
       writeStorageString(CONFIG_STORAGE_KEY, JSON.stringify(nextConfigs));
+      playSuccessPop();
     },
     [savedIds, customConfigs]
   );
@@ -705,6 +748,9 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       theme,
       setTheme,
       toggleTheme,
+      soundEnabled,
+      setSoundEnabled,
+      toggleSound,
       savedIds,
       customConfigs,
       toggleSave,
@@ -728,6 +774,9 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       theme,
       setTheme,
       toggleTheme,
+      soundEnabled,
+      setSoundEnabled,
+      toggleSound,
       savedIds,
       customConfigs,
       toggleSave,
@@ -755,9 +804,11 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         <Navbar
           savedCount={savedIds.length}
           theme={theme}
+          soundEnabled={soundEnabled}
           user={user}
           profile={profile}
           onSetTheme={setTheme}
+          onToggleSound={toggleSound}
           onOpenSavedPack={() => openSavedPack('pack')}
           onOpenMyKits={() => openSavedPack('my-kits')}
           onOpenAuth={() => openAuthModal({ mode: 'signin' })}
@@ -800,15 +851,17 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
             savedStickers={savedStickers}
             customConfigs={customConfigs}
             onClose={() => setIsPackOpen(false)}
-            onRemove={(id) =>
+            onRemove={(id) => {
+              playRemovePoof();
               writeStorageString(
                 SAVED_STORAGE_KEY,
                 JSON.stringify(savedIds.filter((item) => item !== id))
-              )
-            }
-            onClearAll={() =>
-              writeStorageString(SAVED_STORAGE_KEY, JSON.stringify([]))
-            }
+              );
+            }}
+            onClearAll={() => {
+              playRemovePoof();
+              writeStorageString(SAVED_STORAGE_KEY, JSON.stringify([]));
+            }}
             onInspect={selectSticker}
             onRequireAuth={(reason, onAuthed) =>
               openAuthModal({ mode: 'signin', reason, onSuccess: onAuthed })

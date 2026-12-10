@@ -16,6 +16,11 @@ import {
   type StickerDefinition,
   type StickerFinish,
 } from '@/lib/stickers/types';
+import {
+  playHoverPeel,
+  playPeelSwish,
+  playStickerStick,
+} from '@/lib/sound-effects';
 import { StickerRenderer } from './StickerRenderer';
 import { useHydratedReducedMotion } from './MotionPrimitives';
 
@@ -259,9 +264,11 @@ function DraggableAlpineSticker({
     didDragRef.current = true;
     onBringToFront(spec.key);
     onMoved();
+    playPeelSwish(0.92);
   };
 
   const handleDragEnd = () => {
+    playStickerStick();
     if (clearDragTimerRef.current !== null) {
       window.clearTimeout(clearDragTimerRef.current);
     }
@@ -326,6 +333,7 @@ function DraggableAlpineSticker({
         <button
           type="button"
           onClick={handleClick}
+          onMouseEnter={() => playHoverPeel()}
           title={`Drag or click to customize ${sticker.name}`}
           aria-label={`Inspect ${sticker.name} sticker in scene`}
           className={`block cursor-grab active:cursor-grabbing rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${

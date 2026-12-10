@@ -13,6 +13,8 @@ import {
   LogOut,
   Menu,
   UserRound,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import type { AuthUser } from '@/lib/data-service';
@@ -25,9 +27,11 @@ import { AvatarPortrait } from './AvatarPortrait';
 interface NavbarProps {
   savedCount: number;
   theme: ThemeMode;
+  soundEnabled: boolean;
   user: AuthUser | null;
   profile: UserProfile | null;
   onSetTheme: (next: ThemeMode) => void;
+  onToggleSound: () => void;
   onOpenSavedPack: () => void;
   onOpenMyKits: () => void;
   onOpenAuth: () => void;
@@ -49,9 +53,11 @@ const MORE_NAV_LINKS = [
 export function Navbar({
   savedCount,
   theme,
+  soundEnabled,
   user,
   profile,
   onSetTheme,
+  onToggleSound,
   onOpenSavedPack,
   onOpenMyKits,
   onOpenAuth,
@@ -200,8 +206,34 @@ export function Navbar({
           </div>
         </nav>
 
-        {/* Zone 3: Theme switch + Auth/Account + Saved Pack + Mobile menu toggle */}
+        {/* Zone 3: Sound toggle + Theme switch + Auth/Account + Saved Pack + Mobile menu toggle */}
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleSound}
+            aria-pressed={soundEnabled}
+            aria-label={
+              soundEnabled
+                ? 'Mute tactile sound effects'
+                : 'Enable tactile sound effects'
+            }
+            title={
+              soundEnabled
+                ? 'Sound effects on (click to mute)'
+                : 'Sound effects muted (click to enable)'
+            }
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#161616] text-[#475569] dark:text-neutral-300 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] hover:text-[#0F172A] dark:hover:text-white active:scale-[0.96] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6]"
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <VolumeX
+                className="h-4 w-4 text-[#94A3B8] dark:text-neutral-500"
+                aria-hidden="true"
+              />
+            )}
+          </button>
+
           <AnimatedThemeToggler
             theme={theme}
             onThemeChange={onSetTheme}

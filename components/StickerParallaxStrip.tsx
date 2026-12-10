@@ -9,6 +9,7 @@ import {
   getDefaultConfig,
   type StickerDefinition,
 } from '@/lib/stickers/types';
+import { playHoverPeel } from '@/lib/sound-effects';
 import { StickerRenderer } from './StickerRenderer';
 import { RevealMoment } from './MotionPrimitives';
 
@@ -18,23 +19,23 @@ interface StickerParallaxStripProps {
 }
 
 const ROW_ONE_IDS = [
+  'octo-buddy',
   'party-popper',
   'cobalt-pup',
+  'disco-ball',
   'rocket-launch',
   'fresh-strawberry',
-  'camera-snap',
-  'matcha-cup',
-  'pixel-palette',
+  'moka-pot',
   'tokyo-stamp',
 ];
 
 const ROW_TWO_IDS = [
+  'ai-chip-core',
   'trophy-cup',
-  'midnight-cat',
+  'chill-capybara',
   'coffee-cup',
-  'ramen-bowl',
+  'lava-lamp',
   'night-mode-moon',
-  'happy-frog',
   'verified-seal',
   'saturn-rings',
 ];
@@ -70,6 +71,7 @@ export function StickerParallaxStrip({
         type="button"
         tabIndex={isClone ? -1 : undefined}
         onClick={() => onSelectSticker(sticker)}
+        onMouseEnter={() => playHoverPeel()}
         whileHover={{ y: -3, scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
         transition={{ type: 'spring', stiffness: 420, damping: 24 }}

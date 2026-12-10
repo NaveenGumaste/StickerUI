@@ -9,6 +9,7 @@ import {
   type StickerDefinition,
   type StickerFinish,
 } from '@/lib/stickers/types';
+import { playFinishTick, playResetCascade } from '@/lib/sound-effects';
 import { useHydratedReducedMotion } from './MotionPrimitives';
 import { HeroSceneBackdrop } from './HeroSceneBackdrop';
 
@@ -34,6 +35,7 @@ export function HeroSection({
   }, []);
 
   const handleResetLayout = useCallback(() => {
+    playResetCascade();
     setResetVersion((prev) => prev + 1);
     setHasMovedStickers(false);
   }, []);
@@ -73,7 +75,7 @@ export function HeroSection({
               ·
             </span>
             <span className="truncate">
-              Static illustrated collection &amp; interactive Studio
+              25 new animated &amp; static stickers now in Stickerbook
             </span>
             <ArrowRight
               className="h-3.5 w-3.5 shrink-0 text-white/85 transition-transform duration-200 group-hover:translate-x-0.5"
@@ -156,7 +158,12 @@ export function HeroSection({
                   key={finish}
                   type="button"
                   aria-pressed={isActive}
-                  onClick={() => setActiveFinish(finish)}
+                  onClick={() => {
+                    if (!isActive) {
+                      playFinishTick(finish);
+                    }
+                    setActiveFinish(finish);
+                  }}
                   className={`relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                     isActive
                       ? 'text-[#0F172A]'

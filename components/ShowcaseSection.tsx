@@ -8,6 +8,7 @@ import {
   getDefaultConfig,
   type StickerDefinition,
 } from '@/lib/stickers/types';
+import { playClickPop, playRemovePoof } from '@/lib/sound-effects';
 import { StickerRenderer } from './StickerRenderer';
 import {
   ParallaxLayer,
@@ -105,7 +106,17 @@ export function ShowcaseSection({
 
             <button
               type="button"
-              onClick={() => setShowStickers((prev) => !prev)}
+              onClick={() =>
+                setShowStickers((prev) => {
+                  const next = !prev;
+                  if (next) {
+                    playClickPop(0.85);
+                  } else {
+                    playRemovePoof();
+                  }
+                  return next;
+                })
+              }
               className="inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#141414] px-4 py-2.5 text-sm font-medium text-[#0F172A] dark:text-neutral-100 shadow-2xs hover:bg-[#F1F5F9] dark:hover:bg-[#1E1E1E] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               {showStickers ? (
