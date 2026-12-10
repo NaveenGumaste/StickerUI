@@ -17,10 +17,10 @@ import {
   type StickerFinish,
 } from '@/lib/stickers/types';
 import {
-  playHoverPeel,
   playPeelSwish,
   playStickerStick,
 } from '@/lib/sound-effects';
+import { useInViewport } from '@/lib/viewport-observer';
 import { StickerRenderer } from './StickerRenderer';
 import { useHydratedReducedMotion } from './MotionPrimitives';
 
@@ -184,6 +184,7 @@ function DraggableAlpineSticker({
   scrollYProgress,
   sectionRef,
   prefersReduced,
+  isOffscreen,
   onBringToFront,
   onMoved,
   onSelect,
@@ -196,6 +197,7 @@ function DraggableAlpineSticker({
   scrollYProgress: MotionValue<number>;
   sectionRef: React.RefObject<HTMLElement | null>;
   prefersReduced: boolean;
+  isOffscreen: boolean;
   onBringToFront: (key: string) => void;
   onMoved: () => void;
   onSelect: (sticker: StickerDefinition) => void;
@@ -333,7 +335,6 @@ function DraggableAlpineSticker({
         <button
           type="button"
           onClick={handleClick}
-          onMouseEnter={() => playHoverPeel()}
           title={`Drag or click to customize ${sticker.name}`}
           aria-label={`Inspect ${sticker.name} sticker in scene`}
           className={`block cursor-grab active:cursor-grabbing rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
@@ -344,6 +345,7 @@ function DraggableAlpineSticker({
           <StickerRenderer
             sticker={sticker}
             instanceId={`hero-alpine-${spec.key}`}
+            isOffscreen={isOffscreen}
             config={{
               ...getDefaultConfig(sticker),
               size: spec.size,
@@ -369,6 +371,10 @@ export function HeroSceneBackdrop({
 }: HeroSceneBackdropProps) {
   const prefersReduced = useHydratedReducedMotion();
   const [dragOrder, setDragOrder] = useState<string[]>([]);
+  const heroInView = useInViewport(sectionRef, {
+    rootMargin: '120px 0px',
+    initialInView: true,
+  });
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -412,6 +418,9 @@ export function HeroSceneBackdrop({
           alt="Sunny meadow hills, winding stream, and distant alpine mountains under a clear blue sky"
           fill
           priority
+          fetchPriority="high"
+          placeholder="blur"
+          quality={82}
           sizes="100vw"
           referrerPolicy="no-referrer"
           className="object-cover object-[50%_52%] transition-[filter] duration-500 ease-out dark:brightness-[0.84] dark:contrast-[1.04]"
@@ -441,6 +450,7 @@ export function HeroSceneBackdrop({
             scrollYProgress={scrollYProgress}
             sectionRef={sectionRef}
             prefersReduced={prefersReduced}
+            isOffscreen={!heroInView}
             onBringToFront={handleBringToFront}
             onMoved={onStickerMoved}
             onSelect={onSelectSticker}

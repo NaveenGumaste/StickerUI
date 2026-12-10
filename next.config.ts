@@ -19,9 +19,10 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  // Optimize local and remote images with modern AVIF/WebP formats & compact avatar sizes
+  // Optimize local and remote images with modern AVIF/WebP formats & compact sizes
   images: {
     formats: ['image/avif', 'image/webp'],
+    deviceSizes: [640, 828, 1080, 1440, 1920],
     imageSizes: [24, 34, 48, 64, 96, 160, 256, 384],
     minimumCacheTTL: 31536000,
     remotePatterns: [
@@ -32,6 +33,9 @@ const nextConfig: NextConfig = {
         pathname: '/**', // This allows any path under the hostname
       },
     ],
+  },
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'motion'],
   },
   output: 'standalone',
   transpilePackages: ['motion'],

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { AboutView } from '@/components/AboutView';
 import { JsonLd } from '@/components/JsonLd';
+import { pickStickersByIds } from '@/lib/stickers/subset';
 import {
   absoluteUrl,
   buildRouteMetadata,
@@ -19,7 +20,16 @@ export const metadata: Metadata = buildRouteMetadata({
   ogImageAlt: 'About StickerUI and creator Naveen Gumaste',
 });
 
+const ABOUT_STICKER_IDS = [
+  'handcrafted-badge',
+  'pixel-palette',
+  'zero-deps-seal',
+  'fps-dial',
+  'open-source-heart',
+] as const;
+
 export default function AboutPage() {
+  const aboutStickers = pickStickersByIds(ABOUT_STICKER_IDS);
   const homeUrl = absoluteUrl('/');
   const pageUrl = absoluteUrl('/about');
 
@@ -61,7 +71,7 @@ export default function AboutPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <AboutView />
+      <AboutView stickers={aboutStickers} />
     </>
   );
 }

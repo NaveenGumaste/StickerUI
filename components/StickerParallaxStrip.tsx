@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
@@ -9,7 +9,7 @@ import {
   getDefaultConfig,
   type StickerDefinition,
 } from '@/lib/stickers/types';
-import { playHoverPeel } from '@/lib/sound-effects';
+import { useInViewport } from '@/lib/viewport-observer';
 import { StickerRenderer } from './StickerRenderer';
 import { RevealMoment } from './MotionPrimitives';
 
@@ -44,6 +44,12 @@ export function StickerParallaxStrip({
   stickers,
   onSelectSticker,
 }: StickerParallaxStripProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const inView = useInViewport(sectionRef, {
+    rootMargin: '160px 0px',
+    initialInView: true,
+  });
+
   const { rowOne, rowTwo } = useMemo(() => {
     const map = new Map(stickers.map((s) => [s.id, s]));
     const pick = (ids: string[]) =>
@@ -71,7 +77,6 @@ export function StickerParallaxStrip({
         type="button"
         tabIndex={isClone ? -1 : undefined}
         onClick={() => onSelectSticker(sticker)}
-        onMouseEnter={() => playHoverPeel()}
         whileHover={{ y: -3, scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
         transition={{ type: 'spring', stiffness: 420, damping: 24 }}
@@ -86,6 +91,7 @@ export function StickerParallaxStrip({
             sticker={sticker}
             instanceId={`strip-${rowKey}-${isClone ? 'b' : 'a'}-${sticker.id}-${index}`}
             config={cfg}
+            isOffscreen={!inView}
           />
         </span>
 
@@ -103,8 +109,11 @@ export function StickerParallaxStrip({
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Live moving sticker showcase"
-      className="relative z-30 -mt-32 sm:-mt-36 lg:-mt-40 overflow-x-clip bg-transparent pt-2 pb-12 lg:pb-16 transition-colors"
+      className={`relative z-30 -mt-32 sm:-mt-36 lg:-mt-40 overflow-x-clip bg-transparent pt-2 pb-12 lg:pb-16 transition-colors ${
+        inView ? '' : 'dc-offscreen'
+      }`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <RevealMoment className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -125,7 +134,7 @@ export function StickerParallaxStrip({
         </RevealMoment>
       </div>
 
-      {/* Continuous Seamless Opposing Dual-Track Marquee (Pauses on Hover & Focus) */}
+      {/* Continuous Seamless Opposing Dual-Track Marquee (Pauses on Hover, Focus & Offscreen) */}
       <div className="mt-5 space-y-3.5 mask-edge-fade-x overflow-hidden py-1">
         {/* Row 1: Smooth leftward drift */}
         <div className="dc-marquee-row overflow-hidden motion-reduce:overflow-x-auto py-0.5">

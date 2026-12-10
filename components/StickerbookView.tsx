@@ -2,8 +2,11 @@
 
 import React from 'react';
 import { STICKER_CATALOG } from '@/lib/stickers/catalog';
+import { primeCatalogCache } from '@/lib/stickers/catalog-loader';
 import { useStudio } from './StudioProvider';
 import { CatalogSection } from './CatalogSection';
+
+primeCatalogCache(STICKER_CATALOG);
 
 export function StickerbookView() {
   const {

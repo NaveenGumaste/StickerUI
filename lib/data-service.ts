@@ -20,7 +20,7 @@ import {
   writeCachedStickerStats,
   type AuthCacheMode,
 } from './client-cache';
-import { STICKER_CATALOG } from '@/lib/stickers/catalog';
+import { VALID_STICKER_ID_SET } from '@/lib/stickers/valid-ids';
 import {
   isValidHex,
   type AnimationTrigger,
@@ -103,7 +103,7 @@ export interface RequestOptions {
   forceRefresh?: boolean;
 }
 
-const VALID_STICKER_IDS = new Set(STICKER_CATALOG.map((s) => s.id));
+const VALID_STICKER_IDS = VALID_STICKER_ID_SET;
 const VALID_FINISHES = new Set<StickerFinish>(['flat', 'glossy', 'foil']);
 const VALID_MOTIONS = new Set<AnimationTrigger>(['hover', 'loop', 'paused']);
 const VALID_TEMPLATES = new Set<CanvasTemplateId>([

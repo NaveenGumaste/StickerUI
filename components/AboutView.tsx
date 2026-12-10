@@ -14,7 +14,6 @@ import {
   Twitter,
 } from 'lucide-react';
 import creatorNaveen from '@/src/assets/images/creator-naveen.webp';
-import { STICKER_CATALOG } from '@/lib/stickers/catalog';
 import {
   getDefaultConfig,
   type StickerDefinition,
@@ -79,20 +78,19 @@ const SOCIAL_LINKS = [
 
 const BUY_ME_A_COFFEE_URL = 'https://buymeacoffee.com/zod404';
 
-export function AboutView() {
+export function AboutView({ stickers }: { stickers: StickerDefinition[] }) {
   const { selectSticker } = useStudio();
   const prefersReduced = useHydratedReducedMotion();
 
   const stickerMap = useMemo(() => {
     const map = new Map<string, StickerDefinition>();
-    for (const sticker of STICKER_CATALOG) {
+    for (const sticker of stickers) {
       map.set(sticker.id, sticker);
     }
     return map;
-  }, []);
+  }, [stickers]);
 
-  const craftedSticker =
-    stickerMap.get('handcrafted-badge') ?? STICKER_CATALOG[0];
+  const craftedSticker = stickerMap.get('handcrafted-badge') ?? stickers[0];
   const paletteSticker = stickerMap.get('pixel-palette');
   const zeroDepsSticker = stickerMap.get('zero-deps-seal');
   const fpsDialSticker = stickerMap.get('fps-dial');

@@ -4,7 +4,6 @@ import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
-import { STICKER_CATALOG } from '@/lib/stickers/catalog';
 import { getDefaultConfig, type StickerDefinition } from '@/lib/stickers/types';
 import { StickerRenderer } from './StickerRenderer';
 import { ParallaxSticker, RevealMoment } from './MotionPrimitives';
@@ -143,18 +142,24 @@ const RELEASES: ReleaseEntry[] = [
   },
 ];
 
-export function ChangelogView() {
+export function ChangelogView({
+  stickers,
+  totalCount,
+}: {
+  stickers: StickerDefinition[];
+  totalCount: number;
+}) {
   const { selectSticker } = useStudio();
 
   const stickerMap = useMemo(() => {
     const map = new Map<string, StickerDefinition>();
-    for (const sticker of STICKER_CATALOG) {
+    for (const sticker of stickers) {
       map.set(sticker.id, sticker);
     }
     return map;
-  }, []);
+  }, [stickers]);
 
-  const parallaxAccent = stickerMap.get('zero-deps-seal') ?? STICKER_CATALOG[0];
+  const parallaxAccent = stickerMap.get('zero-deps-seal') ?? stickers[0];
 
   return (
     <div className="relative overflow-x-clip">
@@ -189,7 +194,7 @@ export function ChangelogView() {
               </div>
 
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#2563EB] dark:text-[#60A5FA] mb-3">
-                Release History · {RELEASES.length} Releases · {STICKER_CATALOG.length} Specimens
+                Release History · {RELEASES.length} Releases · {totalCount} Specimens
               </p>
 
               <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-neutral-50 leading-[1.08]">
@@ -222,7 +227,7 @@ export function ChangelogView() {
         <div className="space-y-12 md:space-y-14">
           {RELEASES.map((release, index) => {
             const leadSticker =
-              stickerMap.get(release.stickerId) ?? STICKER_CATALOG[0];
+              stickerMap.get(release.stickerId) ?? stickers[0];
             const featuredStickers = release.featuredIds
               .map((id) => stickerMap.get(id))
               .filter((s): s is StickerDefinition => Boolean(s));

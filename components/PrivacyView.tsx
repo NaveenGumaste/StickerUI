@@ -4,7 +4,6 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ArrowLeft, ArrowUpRight, Check, ShieldCheck, Trash2 } from 'lucide-react';
-import { STICKER_CATALOG } from '@/lib/stickers/catalog';
 import { getDefaultConfig, type StickerDefinition } from '@/lib/stickers/types';
 import { StickerRenderer } from './StickerRenderer';
 import { ParallaxSticker, RevealMoment } from './MotionPrimitives';
@@ -49,7 +48,7 @@ const PRIVACY_PRINCIPLES = [
   },
 ];
 
-export function PrivacyView() {
+export function PrivacyView({ stickers }: { stickers: StickerDefinition[] }) {
   const {
     theme,
     savedIds,
@@ -61,18 +60,15 @@ export function PrivacyView() {
 
   const stickerMap = useMemo(() => {
     const map = new Map<string, StickerDefinition>();
-    for (const sticker of STICKER_CATALOG) {
+    for (const sticker of stickers) {
       map.set(sticker.id, sticker);
     }
     return map;
-  }, []);
+  }, [stickers]);
 
-  const privacyLockSticker =
-    stickerMap.get('privacy-lock') ?? STICKER_CATALOG[0];
-  const shieldSticker =
-    stickerMap.get('shield-guard') ?? STICKER_CATALOG[0];
-  const zeroDepsSticker =
-    stickerMap.get('zero-deps-seal') ?? STICKER_CATALOG[0];
+  const privacyLockSticker = stickerMap.get('privacy-lock') ?? stickers[0];
+  const shieldSticker = stickerMap.get('shield-guard') ?? stickers[0];
+  const zeroDepsSticker = stickerMap.get('zero-deps-seal') ?? stickers[0];
 
   const customConfigCount = Object.keys(customConfigs).length;
   const hasStoredData =

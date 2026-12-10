@@ -302,6 +302,14 @@
   animation-play-state: paused !important;
 }
 
+/* Automatically pause off-screen sticker & marquee GPU animations */
+.dc-offscreen .dc-anim,
+.dc-offscreen.dc-anim,
+.dc-offscreen .dc-marquee-track-left,
+.dc-offscreen .dc-marquee-track-right {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dc-anim {
     animation: none !important;

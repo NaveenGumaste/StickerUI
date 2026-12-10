@@ -22,10 +22,12 @@ import {
   X,
 } from 'lucide-react';
 import { STICKER_CATALOG } from '@/lib/stickers/catalog';
+import { primeCatalogCache } from '@/lib/stickers/catalog-loader';
 import {
   CURATED_SWATCHES,
   FINISH_LABELS,
   mergeWithDefaults,
+  type StickerConfig,
   type StickerDefinition,
   type StickerFinish,
 } from '@/lib/stickers/types';
@@ -49,6 +51,7 @@ import {
   type AuthUser,
   type StickerCanvas,
 } from '@/lib/data-service';
+import { observeViewport, useInViewport } from '@/lib/viewport-observer';
 import {
   playClickPop,
   playFinishTick,
@@ -60,7 +63,68 @@ import {
 import { StickerRenderer } from './StickerRenderer';
 import { useStudio } from './StudioProvider';
 
+primeCatalogCache(STICKER_CATALOG);
+
 const STICKER_MAP = new Map(STICKER_CATALOG.map((s) => [s.id, s]));
+const INITIAL_PICKER_BATCH = 24;
+const PICKER_BATCH_STEP = 24;
+
+interface StudioPickerTileProps {
+  sticker: StickerDefinition;
+  index: number;
+  scrollRootRef: React.RefObject<HTMLDivElement | null>;
+  onAdd: (sticker: StickerDefinition) => void;
+}
+
+const StudioPickerTile = React.memo(function StudioPickerTile({
+  sticker,
+  index,
+  scrollRootRef,
+  onAdd,
+}: StudioPickerTileProps) {
+  const tileRef = useRef<HTMLButtonElement>(null);
+  const inView = useInViewport(tileRef, {
+    rootRef: scrollRootRef,
+    rootMargin: '120px 0px',
+    initialInView: index < 12,
+  });
+
+  const pickerConfig = useMemo<StickerConfig>(
+    () =>
+      mergeWithDefaults(sticker, {
+        size: 46,
+        peel: false,
+        trigger: 'paused',
+      }),
+    [sticker]
+  );
+
+  return (
+    <button
+      ref={tileRef}
+      type="button"
+      draggable
+      onDragStart={(e) => {
+        e.dataTransfer.setData('text/plain', sticker.id);
+        e.dataTransfer.effectAllowed = 'copy';
+        playPeelSwish(0.75);
+      }}
+      onClick={() => onAdd(sticker)}
+      title={`Add ${sticker.name}`}
+      className="group flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E4E7EC] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#181818] p-2 hover:border-[#2563EB]/60 dark:hover:border-[#3B82F6]/60 hover:bg-white dark:hover:bg-[#202020] transition-colors cursor-grab active:cursor-grabbing"
+    >
+      <StickerRenderer
+        sticker={sticker}
+        instanceId={`studio-picker-${sticker.id}`}
+        config={pickerConfig}
+        isOffscreen={!inView}
+      />
+      <span className="w-full truncate text-center text-[10px] font-medium text-[#475569] dark:text-neutral-400">
+        {sticker.name}
+      </span>
+    </button>
+  );
+});
 
 const DEFAULT_STUDIO_ITEMS: CanvasStickerPlacement[] = [
   {
@@ -229,6 +293,56 @@ export function StudioCanvasView() {
         s.tags.some((t) => t.toLowerCase().includes(q))
     );
   }, [pickerQuery]);
+
+  const pickerScrollRef = useRef<HTMLDivElement>(null);
+  const pickerSentinelRef = useRef<HTMLDivElement>(null);
+  const normalizedPickerQuery = pickerQuery.trim().toLowerCase();
+  const [pickerBatchState, setPickerBatchState] = useState<{
+    query: string;
+    count: number;
+  }>(() => ({ query: '', count: INITIAL_PICKER_BATCH }));
+
+  const visiblePickerCount =
+    pickerBatchState.query === normalizedPickerQuery
+      ? pickerBatchState.count
+      : INITIAL_PICKER_BATCH;
+  const hasMorePickerStickers =
+    visiblePickerCount < filteredPickerStickers.length;
+  const visiblePickerStickers = useMemo(
+    () => filteredPickerStickers.slice(0, visiblePickerCount),
+    [filteredPickerStickers, visiblePickerCount]
+  );
+
+  useEffect(() => {
+    if (!hasMorePickerStickers) return;
+    const sentinel = pickerSentinelRef.current;
+    const scrollRoot = pickerScrollRef.current;
+    if (!sentinel || !scrollRoot) return;
+    return observeViewport(
+      sentinel,
+      (isIntersecting) => {
+        if (!isIntersecting) return;
+        setPickerBatchState((prev) => {
+          const base =
+            prev.query === normalizedPickerQuery
+              ? prev.count
+              : INITIAL_PICKER_BATCH;
+          return {
+            query: normalizedPickerQuery,
+            count: Math.min(
+              base + PICKER_BATCH_STEP,
+              filteredPickerStickers.length
+            ),
+          };
+        });
+      },
+      { root: scrollRoot, rootMargin: '140px 0px' }
+    );
+  }, [
+    hasMorePickerStickers,
+    normalizedPickerQuery,
+    filteredPickerStickers.length,
+  ]);
 
   const selectedItem = useMemo(
     () => items.find((i) => i.id === selectedId) ?? null,
@@ -800,35 +914,26 @@ export function StudioCanvasView() {
               />
             </div>
 
-            <div className="mt-3 grid max-h-[340px] grid-cols-3 gap-2 overflow-y-auto pr-1">
-              {filteredPickerStickers.map((sticker) => (
-                <button
+            <div
+              ref={pickerScrollRef}
+              className="studio-scrollbar mt-3 grid max-h-[340px] grid-cols-3 gap-2 overflow-y-auto pr-1"
+            >
+              {visiblePickerStickers.map((sticker, idx) => (
+                <StudioPickerTile
                   key={sticker.id}
-                  type="button"
-                  draggable
-                  onDragStart={(e) => {
-                    e.dataTransfer.setData('text/plain', sticker.id);
-                    e.dataTransfer.effectAllowed = 'copy';
-                    playPeelSwish(0.75);
-                  }}
-                  onClick={() => addStickerToCanvas(sticker)}
-                  title={`Add ${sticker.name}`}
-                  className="group flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E4E7EC] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#181818] p-2 hover:border-[#2563EB]/60 dark:hover:border-[#3B82F6]/60 hover:bg-white dark:hover:bg-[#202020] transition-colors cursor-grab active:cursor-grabbing"
-                >
-                  <StickerRenderer
-                    sticker={sticker}
-                    instanceId={`studio-picker-${sticker.id}`}
-                    config={mergeWithDefaults(sticker, {
-                      size: 46,
-                      peel: false,
-                      trigger: 'paused',
-                    })}
-                  />
-                  <span className="w-full truncate text-center text-[10px] font-medium text-[#475569] dark:text-neutral-400">
-                    {sticker.name}
-                  </span>
-                </button>
+                  sticker={sticker}
+                  index={idx}
+                  scrollRootRef={pickerScrollRef}
+                  onAdd={addStickerToCanvas}
+                />
               ))}
+              {hasMorePickerStickers && (
+                <div
+                  ref={pickerSentinelRef}
+                  aria-hidden="true"
+                  className="col-span-3 h-2 w-full"
+                />
+              )}
             </div>
           </div>
         </aside>

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { STICKER_CATALOG } from '@/lib/stickers/catalog';
+import type { StickerDefinition } from '@/lib/stickers/types';
 import { useStudio } from './StudioProvider';
 import { HeroSection } from './HeroSection';
 import { StickerParallaxStrip } from './StickerParallaxStrip';
@@ -9,36 +9,33 @@ import { ShowcaseSection } from './ShowcaseSection';
 import { UsageGuideSection } from './UsageGuideSection';
 import { FaqSection } from './FaqSection';
 
-export function StickerUIApp() {
+export function StickerUIApp({
+  stickers,
+}: {
+  stickers: StickerDefinition[];
+}) {
   const { selectSticker } = useStudio();
 
   return (
     <>
-      <HeroSection
-        allStickers={STICKER_CATALOG}
-        onSelectSticker={selectSticker}
-      />
+      <HeroSection allStickers={stickers} onSelectSticker={selectSticker} />
 
       <StickerParallaxStrip
-        stickers={STICKER_CATALOG}
+        stickers={stickers}
         onSelectSticker={selectSticker}
       />
 
-      <ShowcaseSection
-        stickers={STICKER_CATALOG}
-        onSelectSticker={selectSticker}
-      />
+      <ShowcaseSection stickers={stickers} onSelectSticker={selectSticker} />
 
       <UsageGuideSection
-        stickers={STICKER_CATALOG}
+        stickers={stickers}
         onSelectSticker={selectSticker}
-        onOpenFirstSticker={() => selectSticker(STICKER_CATALOG[0])}
+        onOpenFirstSticker={() => {
+          if (stickers[0]) selectSticker(stickers[0]);
+        }}
       />
 
-      <FaqSection
-        stickers={STICKER_CATALOG}
-        onSelectSticker={selectSticker}
-      />
+      <FaqSection stickers={stickers} onSelectSticker={selectSticker} />
     </>
   );
 }

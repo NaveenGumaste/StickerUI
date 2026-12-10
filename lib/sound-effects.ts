@@ -9,7 +9,6 @@ export const SOUND_STORAGE_KEY = 'stickerui:sound-enabled:v1';
 let audioCtx: AudioContext | null = null;
 let cachedNoiseBuffer: AudioBuffer | null = null;
 let cachedEnabled: boolean | null = null;
-let lastHoverPeelAt = 0;
 
 function readEnabledFromStorage(): boolean {
   if (typeof window === 'undefined') return true;
@@ -185,18 +184,6 @@ export function playPeelSwish(intensity = 1): void {
   } catch {
     // Ignore audio synthesis errors
   }
-}
-
-/**
- * Throttled, extra-gentle hover peel swish for sticker cards so sweeping a cursor
- * across a catalog feels silky and never spams overlapping audio.
- */
-export function playHoverPeel(): void {
-  if (!isSoundEnabled()) return;
-  const nowMs = performance.now();
-  if (nowMs - lastHoverPeelAt < 190) return;
-  lastHoverPeelAt = nowMs;
-  playPeelSwish(0.38);
 }
 
 /**

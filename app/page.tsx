@@ -1,6 +1,7 @@
 import { StickerUIApp } from '@/components/StickerUIApp';
 import { JsonLd } from '@/components/JsonLd';
 import { FAQ_ITEMS } from '@/lib/faq-data';
+import { pickStickersByIds } from '@/lib/stickers/subset';
 import {
   absoluteUrl,
   ROOT_DESCRIPTION,
@@ -8,7 +9,40 @@ import {
   SITE_NAME,
 } from '@/lib/site-url';
 
+const HOME_STICKER_IDS = [
+  'octo-buddy',
+  'gold-starburst',
+  'synced-cloud',
+  'sparkle-cluster',
+  'airmail-stamp',
+  'rocket-launch',
+  'coffee-cup',
+  'compass-dial',
+  'camera-snap',
+  'pixel-palette',
+  'open-source-heart',
+  'party-popper',
+  'cobalt-pup',
+  'disco-ball',
+  'fresh-strawberry',
+  'moka-pot',
+  'tokyo-stamp',
+  'ai-chip-core',
+  'trophy-cup',
+  'chill-capybara',
+  'lava-lamp',
+  'night-mode-moon',
+  'verified-seal',
+  'saturn-rings',
+  'trending-climb',
+  'live-signal',
+  'shipped-stamp',
+  'fresh-release',
+  'hot-flame',
+] as const;
+
 export default function HomePage() {
+  const homeStickers = pickStickersByIds(HOME_STICKER_IDS);
   const homeUrl = absoluteUrl('/');
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -63,7 +97,7 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <StickerUIApp />
+      <StickerUIApp stickers={homeStickers} />
     </>
   );
 }

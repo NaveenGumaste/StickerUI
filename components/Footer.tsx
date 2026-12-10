@@ -10,7 +10,6 @@ import {
   useVelocity,
 } from 'motion/react';
 import { Moon, Sun } from 'lucide-react';
-import { STICKER_CATALOG } from '@/lib/stickers/catalog';
 import {
   getDefaultConfig,
   type StickerDefinition,
@@ -22,6 +21,7 @@ import type { ThemeMode } from './StudioProvider';
 
 interface FooterProps {
   theme: ThemeMode;
+  stickers: StickerDefinition[];
   onSetTheme: (next: ThemeMode) => void;
   onOpenSavedPack: () => void;
   onSelectSticker: (sticker: StickerDefinition) => void;
@@ -29,12 +29,15 @@ interface FooterProps {
 
 export function Footer({
   theme,
+  stickers,
   onSetTheme,
   onOpenSavedPack,
   onSelectSticker,
 }: FooterProps) {
-  const crafted = STICKER_CATALOG.find((s) => s.id === 'handcrafted-badge');
-  const moon = STICKER_CATALOG.find((s) => s.id === 'night-mode-moon');
+  const crafted = stickers.find((s) => s.id === 'handcrafted-badge');
+  const moon = stickers.find((s) => s.id === 'night-mode-moon');
+  const leadSticker =
+    stickers.find((s) => s.id === 'octo-buddy') ?? stickers[0];
   const stageRef = useRef<HTMLDivElement>(null);
   const prefersReduced = useHydratedReducedMotion();
 
@@ -268,7 +271,9 @@ export function Footer({
               <li>
                 <button
                   type="button"
-                  onClick={() => onSelectSticker(STICKER_CATALOG[0])}
+                  onClick={() => {
+                    if (leadSticker) onSelectSticker(leadSticker);
+                  }}
                   className="hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer"
                 >
                   Live Customizer

@@ -4,6 +4,7 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
@@ -26,6 +27,7 @@ import {
 import {
   generatePureSvg,
   getCachedStickerByteSize,
+  peekCachedStickerByteSize,
 } from '@/lib/stickers/code-generator';
 import {
   filterAndSortStickers,
@@ -35,13 +37,21 @@ import {
   splitHighlightSegments,
   type CatalogFilterState,
 } from '@/lib/stickers/search';
-import { playHoverPeel, playSuccessPop } from '@/lib/sound-effects';
+import {
+  observeViewport,
+  scheduleIdleTask,
+  useInViewport,
+} from '@/lib/viewport-observer';
+import { playSuccessPop } from '@/lib/sound-effects';
 import { StickerRenderer } from './StickerRenderer';
 import { RevealMoment } from './MotionPrimitives';
 import {
   CatalogSearchFilter,
   type GridSurface,
 } from './CatalogSearchFilter';
+
+const INITIAL_BATCH_SIZE = 24;
+const BATCH_INCREMENT = 24;
 
 const INITIAL_FILTER_STATE: CatalogFilterState = {
   query: '',
@@ -71,6 +81,7 @@ const EMPTY_STATE_TAGS = ['code', 'launch', 'design', 'security'];
 
 interface StickerCardProps {
   sticker: StickerDefinition;
+  cardIndex: number;
   customConfig?: StickerConfig;
   globalTrigger: AnimationTrigger;
   surface: GridSurface;
@@ -87,6 +98,7 @@ interface StickerCardProps {
 
 const StickerCard = React.memo(function StickerCard({
   sticker,
+  cardIndex,
   customConfig,
   globalTrigger,
   surface,
@@ -100,6 +112,12 @@ const StickerCard = React.memo(function StickerCard({
   onToggleTag,
   onQuickCopySvg,
 }: StickerCardProps) {
+  const cardRef = useRef<HTMLElement>(null);
+  const inView = useInViewport(cardRef, {
+    rootMargin: '280px 0px',
+    initialInView: cardIndex < 12,
+  });
+
   const baseCfg = useMemo(
     () => mergeWithDefaults(sticker, customConfig),
     [sticker, customConfig]
@@ -114,10 +132,16 @@ const StickerCard = React.memo(function StickerCard({
     [baseCfg, globalTrigger]
   );
 
-  const byteLabel = useMemo(
-    () => getCachedStickerByteSize(sticker, baseCfg),
-    [sticker, baseCfg]
-  );
+  const cachedByteSize = peekCachedStickerByteSize(sticker, baseCfg);
+  const [idleByteSize, setIdleByteSize] = useState<string | null>(null);
+  const byteLabel = cachedByteSize ?? idleByteSize;
+
+  useEffect(() => {
+    if (!inView || cachedByteSize !== null) return;
+    return scheduleIdleTask(() => {
+      setIdleByteSize(getCachedStickerByteSize(sticker, baseCfg));
+    }, 500);
+  }, [inView, cachedByteSize, sticker, baseCfg]);
 
   const matchedTag = useMemo(
     () => findMatchedTag(sticker, query, selectedTags),
@@ -131,12 +155,8 @@ const StickerCard = React.memo(function StickerCard({
 
   return (
     <article
+      ref={cardRef}
       onClick={() => onSelectSticker(sticker)}
-      onMouseEnter={() => {
-        if (renderCfg.peel) {
-          playHoverPeel();
-        }
-      }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -153,7 +173,11 @@ const StickerCard = React.memo(function StickerCard({
         className={`relative flex h-44 items-center justify-center border-b border-[#E4E7EC] dark:border-neutral-800/90 transition-colors ${stageBgClass}`}
       >
         <div className="transition-transform duration-200 ease-out group-hover:-translate-y-1.5 group-hover:scale-105">
-          <StickerRenderer sticker={sticker} config={renderCfg} />
+          <StickerRenderer
+            sticker={sticker}
+            config={renderCfg}
+            isOffscreen={!inView}
+          />
         </div>
 
         {/* Top-right Bookmark Toggle */}
@@ -205,7 +229,9 @@ const StickerCard = React.memo(function StickerCard({
             <span aria-hidden="true">·</span>
             <span className="truncate">{sticker.motionLabel}</span>
             <span aria-hidden="true">·</span>
-            <span className="font-mono shrink-0">{byteLabel}</span>
+            <span className="font-mono shrink-0 min-w-[3.4ch]">
+              {byteLabel ?? '—'}
+            </span>
           </p>
           {matchedTag && (
             <button
@@ -340,6 +366,42 @@ export function CatalogSection({
       ),
     [stickers, filterState, savedIds, customConfigs, copyCounts]
   );
+
+  // Progressive auto-load window: mounts 24 stickers immediately and expands seamlessly on scroll
+  const filterWindowKey = `${filterState.query}|${filterState.category}|${filterState.selectedTags.join(',')}|${filterState.finish}|${filterState.motion}|${filterState.onlySaved ? 1 : 0}|${filterState.sortBy}|${stickers.length}`;
+  const [batchState, setBatchState] = useState<{ key: string; count: number }>(
+    () => ({ key: filterWindowKey, count: INITIAL_BATCH_SIZE })
+  );
+  const visibleCount =
+    batchState.key === filterWindowKey ? batchState.count : INITIAL_BATCH_SIZE;
+  const hasMoreStickers = visibleCount < filteredStickers.length;
+  const visibleStickers = useMemo(
+    () => filteredStickers.slice(0, visibleCount),
+    [filteredStickers, visibleCount]
+  );
+
+  const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!hasMoreStickers) return;
+    const sentinel = loadMoreSentinelRef.current;
+    if (!sentinel) return;
+    return observeViewport(
+      sentinel,
+      (isIntersecting) => {
+        if (!isIntersecting) return;
+        setBatchState((prev) => {
+          const base =
+            prev.key === filterWindowKey ? prev.count : INITIAL_BATCH_SIZE;
+          return {
+            key: filterWindowKey,
+            count: Math.min(base + BATCH_INCREMENT, filteredStickers.length),
+          };
+        });
+      },
+      { rootMargin: '420px 0px' }
+    );
+  }, [hasMoreStickers, filterWindowKey, filteredStickers.length]);
 
   const handleChangeFilter = useCallback(
     (patch: Partial<CatalogFilterState>) => {
@@ -525,26 +587,36 @@ export function CatalogSection({
             </div>
           </div>
         ) : (
-          <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredStickers.map((sticker) => (
-              <StickerCard
-                key={sticker.id}
-                sticker={sticker}
-                customConfig={customConfigs[sticker.id]}
-                globalTrigger={globalTrigger}
-                surface={surface}
-                stageBgClass={stageBgClass}
-                isSaved={savedSet.has(sticker.id)}
-                isCopied={copiedId === sticker.id}
-                query={filterState.query}
-                selectedTags={filterState.selectedTags}
-                onSelectSticker={onSelectSticker}
-                onToggleSave={onToggleSave}
-                onToggleTag={handleToggleTag}
-                onQuickCopySvg={handleQuickCopySvg}
+          <>
+            <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {visibleStickers.map((sticker, idx) => (
+                <StickerCard
+                  key={sticker.id}
+                  sticker={sticker}
+                  cardIndex={idx}
+                  customConfig={customConfigs[sticker.id]}
+                  globalTrigger={globalTrigger}
+                  surface={surface}
+                  stageBgClass={stageBgClass}
+                  isSaved={savedSet.has(sticker.id)}
+                  isCopied={copiedId === sticker.id}
+                  query={filterState.query}
+                  selectedTags={filterState.selectedTags}
+                  onSelectSticker={onSelectSticker}
+                  onToggleSave={onToggleSave}
+                  onToggleTag={handleToggleTag}
+                  onQuickCopySvg={handleQuickCopySvg}
+                />
+              ))}
+            </div>
+            {hasMoreStickers && (
+              <div
+                ref={loadMoreSentinelRef}
+                aria-hidden="true"
+                className="h-4 w-full"
               />
-            ))}
-          </div>
+            )}
+          </>
         )}
       </div>
     </section>

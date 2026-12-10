@@ -981,12 +981,26 @@ export function getByteSizeLabel(code: string): string {
   return `${(bytes / 1024).toFixed(1)} KB`;
 }
 
-export function getCachedStickerByteSize(
+function makeByteSizeCacheKey(
   sticker: StickerDefinition,
   config: StickerConfig
 ): string {
   const finish = normalizeFinish(config.finish, sticker.defaultFinish);
-  const key = `${sticker.id}|${config.accentColor}|${finish}|${config.showDieCut ? 1 : 0}|${config.shadowStyle}|${config.speed}|${config.trigger}|${config.peel ? 1 : 0}`;
+  return `${sticker.id}|${config.accentColor}|${finish}|${config.showDieCut ? 1 : 0}|${config.shadowStyle}|${config.speed}|${config.trigger}|${config.peel ? 1 : 0}`;
+}
+
+export function peekCachedStickerByteSize(
+  sticker: StickerDefinition,
+  config: StickerConfig
+): string | null {
+  return BYTE_SIZE_CACHE.get(makeByteSizeCacheKey(sticker, config)) ?? null;
+}
+
+export function getCachedStickerByteSize(
+  sticker: StickerDefinition,
+  config: StickerConfig
+): string {
+  const key = makeByteSizeCacheKey(sticker, config);
   const cached = BYTE_SIZE_CACHE.get(key);
   if (cached) return cached;
   const label = getByteSizeLabel(generatePureSvg(sticker, config));

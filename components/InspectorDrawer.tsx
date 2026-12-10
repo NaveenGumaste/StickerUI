@@ -34,7 +34,6 @@ import type { CopyFormat, StickerStat } from '@/lib/data-service';
 import {
   playClickPop,
   playFinishTick,
-  playHoverPeel,
   playPeelSwish,
   playResetCascade,
   playSuccessPop,
@@ -337,19 +336,11 @@ export function InspectorDrawer({
                       </div>
                     </div>
                   ) : (
-                    <div
-                      onMouseEnter={() => {
-                        if (config.peel) {
-                          playHoverPeel();
-                        }
-                      }}
-                    >
-                      <StickerRenderer
-                        sticker={sticker}
-                        instanceId="inspector-stage"
-                        config={config}
-                      />
-                    </div>
+                    <StickerRenderer
+                      sticker={sticker}
+                      instanceId="inspector-stage"
+                      config={config}
+                    />
                   )}
 
                   {/* Quick Hover Hint */}

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import { StudioProvider } from '@/components/StudioProvider';
+import { pickStickersByIds } from '@/lib/stickers/subset';
 import {
   absoluteUrl,
   getSiteUrl,
@@ -95,11 +96,19 @@ export const metadata: Metadata = {
   },
 };
 
+const FOOTER_STICKER_IDS = [
+  'handcrafted-badge',
+  'night-mode-moon',
+  'octo-buddy',
+] as const;
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const footerStickers = pickStickersByIds(FOOTER_STICKER_IDS);
+
   return (
     <html
       lang="en"
@@ -119,7 +128,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className="font-sans bg-[#F8F9FA] text-[#0F172A] dark:bg-[#090909] dark:text-neutral-100 antialiased selection:bg-[#2563EB]/20 selection:text-[#1D4ED8] dark:selection:bg-[#3B82F6]/30 dark:selection:text-blue-200"
       >
-        <StudioProvider>{children}</StudioProvider>
+        <StudioProvider footerStickers={footerStickers}>{children}</StudioProvider>
       </body>
     </html>
   );

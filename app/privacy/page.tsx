@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { PrivacyView } from '@/components/PrivacyView';
 import { buildRouteMetadata } from '@/lib/site-url';
+import { pickStickersByIds } from '@/lib/stickers/subset';
 
 export const metadata: Metadata = buildRouteMetadata({
   title: 'Privacy Policy · StickerUI',
@@ -11,6 +12,13 @@ export const metadata: Metadata = buildRouteMetadata({
   ogImageAlt: 'StickerUI Privacy Policy — 100% client-side with zero tracking',
 });
 
+const PRIVACY_STICKER_IDS = [
+  'privacy-lock',
+  'shield-guard',
+  'zero-deps-seal',
+] as const;
+
 export default function PrivacyPage() {
-  return <PrivacyView />;
+  const privacyStickers = pickStickersByIds(PRIVACY_STICKER_IDS);
+  return <PrivacyView stickers={privacyStickers} />;
 }

@@ -12,7 +12,10 @@ import React, {
 } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
-import { STICKER_CATALOG } from '@/lib/stickers/catalog';
+import {
+  getLoadedFullCatalogSync,
+  loadFullCatalog,
+} from '@/lib/stickers/catalog-loader';
 import {
   mergeWithDefaults,
   type StickerConfig,
@@ -186,10 +189,18 @@ export function useStudio() {
   return ctx;
 }
 
-export function StudioProvider({ children }: { children: React.ReactNode }) {
+export function StudioProvider({
+  children,
+  footerStickers,
+}: {
+  children: React.ReactNode;
+  footerStickers: StickerDefinition[];
+}) {
   const router = useRouter();
-  const [selectedStickerId, setSelectedStickerId] = useState<string | null>(
-    null
+  const [selectedSticker, setSelectedSticker] =
+    useState<StickerDefinition | null>(null);
+  const [fullCatalog, setFullCatalog] = useState<StickerDefinition[] | null>(
+    () => getLoadedFullCatalogSync()
   );
   const [hasOpenedInspector, setHasOpenedInspector] = useState(false);
   const [isPackOpen, setIsPackOpen] = useState(false);
@@ -436,6 +447,11 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
 
       if (isSaveDataEnabled()) return;
 
+      // Quietly pre-warm the full 134-sticker catalog chunk during browser idle time
+      void loadFullCatalog().then((catalog) => {
+        setFullCatalog((prev) => prev ?? catalog);
+      });
+
       // Pre-warm public community kits & top kit detail routes during idle time
       void listPublicKits({ sortBy: 'trending' }).then((kits) => {
         for (const kit of kits.slice(0, 3)) {
@@ -562,20 +578,31 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     }
   }, [rawConfigs]);
 
-  const selectedSticker = useMemo(
-    () => STICKER_CATALOG.find((s) => s.id === selectedStickerId) ?? null,
-    [selectedStickerId]
-  );
+  // Hydrate full catalog on demand whenever user has saved stickers or opens Saved Pack
+  useEffect(() => {
+    if (fullCatalog) return;
+    if (savedIds.length === 0 && !isPackOpen) return;
+    let cancelled = false;
+    void loadFullCatalog().then((catalog) => {
+      if (!cancelled) {
+        setFullCatalog(catalog);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [fullCatalog, savedIds.length, isPackOpen]);
 
   const activeConfig = useMemo(() => {
     if (!selectedSticker) return null;
     return mergeWithDefaults(selectedSticker, customConfigs[selectedSticker.id]);
   }, [selectedSticker, customConfigs]);
 
-  const savedStickers = useMemo(
-    () => STICKER_CATALOG.filter((s) => savedIds.includes(s.id)),
-    [savedIds]
-  );
+  const savedStickers = useMemo(() => {
+    if (savedIds.length === 0) return [];
+    const source = fullCatalog ?? footerStickers;
+    return source.filter((s) => savedIds.includes(s.id));
+  }, [fullCatalog, footerStickers, savedIds]);
 
   const setTheme = useCallback((next: ThemeMode) => {
     writeStorageString(THEME_STORAGE_KEY, next);
@@ -627,7 +654,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         );
       }
       setHasOpenedInspector(true);
-      setSelectedStickerId(sticker.id);
+      setSelectedSticker(sticker);
     },
     [customConfigs]
   );
@@ -641,39 +668,55 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
 
   const loadKitIntoPack = useCallback(
     (items: KitStickerItem[]) => {
-      const catalogMap = new Map(STICKER_CATALOG.map((s) => [s.id, s]));
-      const nextSaved = new Set(savedIds);
-      const nextConfigs: Record<string, StickerConfig> = { ...customConfigs };
+      const applyWithCatalog = (catalog: StickerDefinition[]) => {
+        const catalogMap = new Map(catalog.map((s) => [s.id, s]));
+        const nextSaved = new Set(savedIds);
+        const nextConfigs: Record<string, StickerConfig> = { ...customConfigs };
 
-      for (const item of items) {
-        const def = catalogMap.get(item.stickerId);
-        if (!def) continue;
-        nextSaved.add(def.id);
-        nextConfigs[def.id] = mergeWithDefaults(def, {
-          accentColor: item.color,
-          finish: item.finish,
-          peel: item.peel,
-          trigger: def.isStatic ? 'paused' : item.motion,
-          size: item.size,
-        });
+        for (const item of items) {
+          const def = catalogMap.get(item.stickerId);
+          if (!def) continue;
+          nextSaved.add(def.id);
+          nextConfigs[def.id] = mergeWithDefaults(def, {
+            accentColor: item.color,
+            finish: item.finish,
+            peel: item.peel,
+            trigger: def.isStatic ? 'paused' : item.motion,
+            size: item.size,
+          });
+        }
+
+        writeStorageString(
+          SAVED_STORAGE_KEY,
+          JSON.stringify(Array.from(nextSaved))
+        );
+        writeStorageString(CONFIG_STORAGE_KEY, JSON.stringify(nextConfigs));
+        playSuccessPop();
+      };
+
+      const loaded = fullCatalog ?? getLoadedFullCatalogSync();
+      if (loaded) {
+        applyWithCatalog(loaded);
+        return;
       }
 
-      writeStorageString(SAVED_STORAGE_KEY, JSON.stringify(Array.from(nextSaved)));
-      writeStorageString(CONFIG_STORAGE_KEY, JSON.stringify(nextConfigs));
-      playSuccessPop();
+      void loadFullCatalog().then((catalog) => {
+        setFullCatalog(catalog);
+        applyWithCatalog(catalog);
+      });
     },
-    [savedIds, customConfigs]
+    [savedIds, customConfigs, fullCatalog]
   );
 
   const updateConfig = useCallback(
     (next: StickerConfig) => {
-      if (!selectedStickerId) return;
+      if (!selectedSticker) return;
       writeStorageString(
         CONFIG_STORAGE_KEY,
-        JSON.stringify({ ...customConfigs, [selectedStickerId]: next })
+        JSON.stringify({ ...customConfigs, [selectedSticker.id]: next })
       );
     },
-    [customConfigs, selectedStickerId]
+    [customConfigs, selectedSticker]
   );
 
   const clearAllLocalData = useCallback(() => {
@@ -819,6 +862,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
           <main className="flex-1">{children}</main>
 
           <Footer
+            stickers={footerStickers}
             theme={theme}
             onSetTheme={setTheme}
             onOpenSavedPack={() => openSavedPack('pack')}
@@ -836,7 +880,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
             stat={
               selectedSticker ? stickerStats[selectedSticker.id] : undefined
             }
-            onClose={() => setSelectedStickerId(null)}
+            onClose={() => setSelectedSticker(null)}
             onChangeConfig={updateConfig}
             onToggleSave={toggleSave}
             onTrackCopy={trackStickerCopy}
