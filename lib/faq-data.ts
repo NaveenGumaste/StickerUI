@@ -20,7 +20,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     topic: 'Licensing',
     question: 'Can I use StickerUI in commercial projects?',
     answer:
-      'Yes. All stickers are MIT-licensed—free for personal, client, and commercial projects with no attribution required.',
+      'Yes. All stickers are MIT-licensed and free for personal, client, and commercial projects with no attribution required.',
   },
   {
     id: 'no-account-privacy',
