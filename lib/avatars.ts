@@ -1,3 +1,5 @@
+import { isSaveDataEnabled } from './client-cache';
+
 export type AvatarVibe = 'All' | 'Studio' | 'Creative' | 'Playful' | 'Classic';
 
 export interface AvatarPreset {
@@ -8,7 +10,27 @@ export interface AvatarPreset {
   src: string;
   backdrop: string;
   alt: string;
+  spriteCol: number;
+  spriteRow: number;
 }
+
+/**
+ * High-resolution 5x4 WebP sprite sheet used inside the 20-avatar picker modal.
+ * Each 320x320 Retina tile has a 4px edge-extruded gutter on every side (328x328 cell)
+ * to eliminate 1px pastel seam bleeding on responsive/fractional CSS grids.
+ */
+export const AVATAR_SPRITE = {
+  src: '/avatars/avatar-sprite.webp',
+  columns: 5,
+  rows: 4,
+  tileSize: 320,
+  gutter: 4,
+  cellSize: 328,
+  sheetWidth: 1640,
+  sheetHeight: 1312,
+  quality: 85,
+  optimizedWidth: 1920,
+} as const;
 
 export const AVATAR_VIBES: readonly AvatarVibe[] = [
   'All',
@@ -18,7 +40,10 @@ export const AVATAR_VIBES: readonly AvatarVibe[] = [
   'Classic',
 ] as const;
 
-export const AVATAR_PRESETS: readonly AvatarPreset[] = [
+const RAW_AVATAR_PRESETS: readonly Omit<
+  AvatarPreset,
+  'spriteCol' | 'spriteRow'
+>[] = [
   {
     id: 'milo',
     name: 'Milo',
@@ -201,6 +226,14 @@ export const AVATAR_PRESETS: readonly AvatarPreset[] = [
   },
 ] as const;
 
+export const AVATAR_PRESETS: readonly AvatarPreset[] = RAW_AVATAR_PRESETS.map(
+  (preset, index) => ({
+    ...preset,
+    spriteCol: index % AVATAR_SPRITE.columns,
+    spriteRow: Math.floor(index / AVATAR_SPRITE.columns),
+  })
+);
+
 const AVATAR_MAP = new Map<string, AvatarPreset>(
   AVATAR_PRESETS.map((preset) => [preset.id, preset])
 );
@@ -216,4 +249,80 @@ export function getAvatarPreset(id?: string | null): AvatarPreset {
     return AVATAR_MAP.get(id)!;
   }
   return AVATAR_PRESETS[0];
+}
+
+/**
+ * Exact terminating-decimal percentage positioning to crop a single bleed-free
+ * 320x320 avatar tile out of the 1640x1312 WebP sprite sheet at any container size.
+ */
+export function getAvatarSpriteImageStyle(preset: AvatarPreset): {
+  width: string;
+  height: string;
+  left: string;
+  top: string;
+} {
+  const { sheetWidth, sheetHeight, tileSize, cellSize, gutter } = AVATAR_SPRITE;
+  const widthPct = (sheetWidth / tileSize) * 100;
+  const heightPct = (sheetHeight / tileSize) * 100;
+  const leftPct = -((preset.spriteCol * cellSize + gutter) / tileSize) * 100;
+  const topPct = -((preset.spriteRow * cellSize + gutter) / tileSize) * 100;
+
+  return {
+    width: `${widthPct}%`,
+    height: `${heightPct}%`,
+    left: `${leftPct}%`,
+    top: `${topPct}%`,
+  };
+}
+
+let spritePreloadStarted = false;
+let spriteLoadedFlag = false;
+const spriteLoadListeners = new Set<() => void>();
+
+export function isAvatarSpriteLoaded(): boolean {
+  return spriteLoadedFlag;
+}
+
+export function markAvatarSpriteLoaded(): void {
+  if (spriteLoadedFlag) return;
+  spriteLoadedFlag = true;
+  for (const listener of spriteLoadListeners) {
+    listener();
+  }
+  spriteLoadListeners.clear();
+}
+
+export function subscribeAvatarSpriteLoaded(cb: () => void): () => void {
+  if (spriteLoadedFlag) {
+    cb();
+    return () => {};
+  }
+  spriteLoadListeners.add(cb);
+  return () => {
+    spriteLoadListeners.delete(cb);
+  };
+}
+
+/**
+ * Quietly pre-warms the exact Next.js optimized sprite sheet URL in browser cache
+ * when hovering or focusing the Profile avatar edit button (skipped under Data Saver).
+ */
+export function preloadAvatarSprite(): void {
+  if (typeof window === 'undefined') return;
+  if (spritePreloadStarted || spriteLoadedFlag || isSaveDataEnabled()) return;
+  spritePreloadStarted = true;
+
+  const optimizedUrl = `/_next/image?url=${encodeURIComponent(
+    AVATAR_SPRITE.src
+  )}&w=${AVATAR_SPRITE.optimizedWidth}&q=${AVATAR_SPRITE.quality}`;
+
+  const img = new window.Image();
+  img.decoding = 'async';
+  img.onload = () => {
+    markAvatarSpriteLoaded();
+  };
+  img.onerror = () => {
+    spritePreloadStarted = false;
+  };
+  img.src = optimizedUrl;
 }

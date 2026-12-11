@@ -20,7 +20,7 @@ import {
 import { useStudio } from './StudioProvider';
 import { AvatarPortrait } from './AvatarPortrait';
 import { AvatarPickerModal } from './AvatarPickerModal';
-import { getAvatarPreset } from '@/lib/avatars';
+import { getAvatarPreset, preloadAvatarSprite } from '@/lib/avatars';
 import {
   createDefaultProfileDraft,
   GENDER_OPTIONS,
@@ -457,6 +457,8 @@ function ProfileEditorForm({
               <div className="-mt-14 flex items-end justify-between gap-4">
                 <button
                   type="button"
+                  onMouseEnter={preloadAvatarSprite}
+                  onFocus={preloadAvatarSprite}
                   onClick={() => {
                     setAvatarError(null);
                     setAvatarModalOpen(true);

@@ -1,8 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { getAvatarPreset } from '@/lib/avatars';
+import {
+  AVATAR_SPRITE,
+  getAvatarPreset,
+  getAvatarSpriteImageStyle,
+  isAvatarSpriteLoaded,
+  markAvatarSpriteLoaded,
+  subscribeAvatarSpriteLoaded,
+} from '@/lib/avatars';
 
 interface AvatarPortraitProps {
   avatarId?: string | null;
@@ -13,6 +20,7 @@ interface AvatarPortraitProps {
   loading?: 'lazy' | 'eager';
   quality?: number;
   sizes?: string;
+  renderMode?: 'individual' | 'sprite';
   className?: string;
 }
 
@@ -25,14 +33,26 @@ export function AvatarPortrait({
   loading = 'lazy',
   quality = 78,
   sizes,
+  renderMode = 'individual',
   className = '',
 }: AvatarPortraitProps) {
   const preset = getAvatarPreset(avatarId);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const [spriteFailed, setSpriteFailed] = useState(false);
+  const [spriteReady, setSpriteReady] = useState(() => isAvatarSpriteLoaded());
 
-  const hasError = failedSrc === preset.src;
-  const isLoaded = loadedSrc === preset.src;
+  const useSprite = renderMode === 'sprite' && !spriteFailed;
+
+  useEffect(() => {
+    if (!useSprite || spriteReady) return;
+    return subscribeAvatarSpriteLoaded(() => {
+      setSpriteReady(true);
+    });
+  }, [useSprite, spriteReady]);
+
+  const hasError = !useSprite && failedSrc === preset.src;
+  const isLoaded = useSprite ? spriteReady : loadedSrc === preset.src;
 
   const initial = (fallbackLabel?.trim()[0] || preset.name[0] || 'S').toUpperCase();
 
@@ -47,6 +67,54 @@ export function AvatarPortrait({
         } ${className}`}
       >
         <span className={size <= 32 ? 'text-xs' : 'text-xl'}>{initial}</span>
+      </div>
+    );
+  }
+
+  if (useSprite) {
+    const spriteStyle = getAvatarSpriteImageStyle(preset);
+    const wrapperStyle = fill
+      ? { backgroundColor: preset.backdrop }
+      : {
+          width: size,
+          height: size,
+          backgroundColor: preset.backdrop,
+        };
+
+    return (
+      <div
+        style={wrapperStyle}
+        className={`relative overflow-hidden ${
+          fill ? 'h-full w-full' : 'shrink-0'
+        } ${className}`}
+      >
+        {!isLoaded && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 animate-pulse bg-white/25 dark:bg-black/15"
+          />
+        )}
+        <Image
+          src={AVATAR_SPRITE.src}
+          alt={preset.alt}
+          width={AVATAR_SPRITE.sheetWidth}
+          height={AVATAR_SPRITE.sheetHeight}
+          priority={priority}
+          loading={priority ? undefined : loading}
+          quality={AVATAR_SPRITE.quality}
+          decoding="async"
+          sizes={`${AVATAR_SPRITE.sheetWidth}px`}
+          referrerPolicy="no-referrer"
+          style={spriteStyle}
+          onLoad={() => {
+            markAvatarSpriteLoaded();
+            setSpriteReady(true);
+          }}
+          onError={() => setSpriteFailed(true)}
+          className={`pointer-events-none absolute max-w-none select-none transition-opacity duration-200 ${
+            isLoaded ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
       </div>
     );
   }

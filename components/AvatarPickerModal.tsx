@@ -102,6 +102,7 @@ export function AvatarPickerModal({
               avatarId={selectedPreset.id}
               size={44}
               priority
+              renderMode="sprite"
               className="rounded-xl border border-[#E2E8F0] dark:border-neutral-700"
             />
             <div className="min-w-0">
@@ -207,9 +208,8 @@ export function AvatarPickerModal({
                     <AvatarPortrait
                       avatarId={preset.id}
                       fill
-                      loading="lazy"
-                      quality={75}
-                      sizes="(max-width: 640px) 42vw, 144px"
+                      loading="eager"
+                      renderMode="sprite"
                       className="transition-transform duration-200 ease-out group-hover:scale-[1.04]"
                     />
                     {isSelected && (
