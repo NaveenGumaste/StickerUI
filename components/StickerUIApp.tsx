@@ -11,28 +11,24 @@ import { FaqSection } from './FaqSection';
 
 export function StickerUIApp({
   stickers,
+  count,
 }: {
+  count: number;
   stickers: StickerDefinition[];
 }) {
   const { selectSticker } = useStudio();
 
   return (
     <>
-      <HeroSection allStickers={stickers} onSelectSticker={selectSticker} />
+      <HeroSection count={count} allStickers={stickers} onSelectSticker={selectSticker} />
 
-      <StickerParallaxStrip
-        stickers={stickers}
-        onSelectSticker={selectSticker}
-      />
-
-      <ShowcaseSection stickers={stickers} onSelectSticker={selectSticker} />
+      <ShowcaseSection stickers={stickers} onSelectSticker={selectSticker}>
+        <StickerParallaxStrip stickers={stickers} onSelectSticker={selectSticker} />
+      </ShowcaseSection>
 
       <UsageGuideSection
         stickers={stickers}
         onSelectSticker={selectSticker}
-        onOpenFirstSticker={() => {
-          if (stickers[0]) selectSticker(stickers[0]);
-        }}
       />
 
       <FaqSection stickers={stickers} onSelectSticker={selectSticker} />
