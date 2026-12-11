@@ -1,214 +1,103 @@
 'use client';
 
-import React, { useCallback, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { AnimatePresence, motion } from 'motion/react';
-import { ArrowDown, ArrowRight, RotateCcw } from 'lucide-react';
-import {
-  FINISH_LABELS,
-  type StickerDefinition,
-  type StickerFinish,
-} from '@/lib/stickers/types';
+import localFont from 'next/font/local';
+import { ArrowDown, ArrowRight, ArrowUpRight, Pause, Play, RotateCcw } from 'lucide-react';
+import { FINISH_LABELS, type StickerDefinition, type StickerFinish } from '@/lib/stickers/types';
 import { playFinishTick, playResetCascade } from '@/lib/sound-effects';
 import { useHydratedReducedMotion } from './MotionPrimitives';
 import { HeroSceneBackdrop } from './HeroSceneBackdrop';
 
+const pen = localFont({ src: '../app/fonts/caveat-latin-600-normal.woff2', weight: '600' });
+
 interface HeroSectionProps {
+  count: number;
   allStickers: StickerDefinition[];
   onSelectSticker: (sticker: StickerDefinition) => void;
 }
 
-const FINISH_OPTIONS: readonly StickerFinish[] = ['flat', 'glossy', 'foil'];
-
-export function HeroSection({
-  allStickers,
-  onSelectSticker,
-}: HeroSectionProps) {
+export function HeroSection({ count, allStickers, onSelectSticker }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const prefersReduced = useHydratedReducedMotion();
-  const [activeFinish, setActiveFinish] = useState<StickerFinish>('flat');
-  const [hasMovedStickers, setHasMovedStickers] = useState(false);
-  const [resetVersion, setResetVersion] = useState(0);
-
-  const handleStickerMoved = useCallback(() => {
-    setHasMovedStickers(true);
-  }, []);
-
-  const handleResetLayout = useCallback(() => {
-    playResetCascade();
-    setResetVersion((prev) => prev + 1);
-    setHasMovedStickers(false);
-  }, []);
+  const reduced = useHydratedReducedMotion();
+  const [paused, setPaused] = useState(false);
+  const [finish, setFinish] = useState<StickerFinish>('flat');
+  const [moved, setMoved] = useState(false);
+  const [reset, setReset] = useState(0);
 
   return (
-    <section
-      id="top"
-      ref={sectionRef}
-      className="relative -mt-16 flex min-h-[700px] sm:min-h-[760px] lg:min-h-[820px] flex-col items-center overflow-x-clip bg-[#F8F9FA] dark:bg-[#090909] transition-colors"
-    >
-      {/* Full-height sunlit alpine panorama with all 11 draggable & clickable stickers */}
+    <section id="top" ref={sectionRef} className="su-section su-hero hero" data-enter="" tabIndex={-1}>
       <HeroSceneBackdrop
         stickers={allStickers}
-        activeFinish={activeFinish}
-        resetVersion={resetVersion}
+        activeFinish={finish}
+        resetVersion={reset}
         sectionRef={sectionRef}
         onSelectSticker={onSelectSticker}
-        onStickerMoved={handleStickerMoved}
+        onStickerMoved={() => setMoved(true)}
+        still={paused || reduced}
       />
 
-      {/* Open-sky inverted-pyramid centerpiece pushed into the optical center of the panorama */}
-      <div className="pointer-events-none relative z-40 mx-auto flex w-full max-w-3xl flex-col items-center px-4 pt-36 pb-52 text-center sm:px-6 sm:pt-42 sm:pb-60 lg:pt-44 lg:pb-64">
-        {/* Frosted announcement banner unified with the finish switcher below */}
-        <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.44, ease: [0.16, 1, 0.3, 1] }}
-          className="pointer-events-auto mb-5 max-w-full"
-        >
-          <Link
-            href="/changelog"
-            prefetch={true}
-            className="group inline-flex max-w-full items-center gap-2 rounded-xl border border-white/28 bg-black/22 px-3.5 py-1.5 text-xs sm:text-sm font-medium text-white/95 backdrop-blur-md shadow-[0_8px_24px_rgba(10,48,104,0.18)] hover:bg-black/32 hover:border-white/45 active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <span className="font-semibold text-white shrink-0">New</span>
-            <span aria-hidden="true" className="text-white/55 shrink-0">
-              ·
-            </span>
-            <span className="truncate">
-              25 new animated &amp; static stickers now in Stickerbook
-            </span>
-            <ArrowRight
-              className="h-3.5 w-3.5 shrink-0 text-white/85 transition-transform duration-200 group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
+      {!moved && (
+        <div className={`su-note ${pen.className}`} aria-hidden="true">
+          Drag me!
+          <svg viewBox="0 0 80 52" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M76 4Q63 48 6 37m13-9L5 37l12 12" />
+          </svg>
+        </div>
+      )}
+
+      <div className="wrap su-intro">
+        <Link href="/changelog" className="su-news">
+          <span>New</span> 25 stickers added <ArrowRight size={15} aria-hidden />
+        </Link>
+        <h1>
+          <span>Stickers for</span>{' '}
+          <span>modern <em>UI.
+            <svg aria-hidden="true" viewBox="0 0 194 23" preserveAspectRatio="none">
+              <path d="M4 18Q73 -1 189 7Q111 6 46 20" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" pathLength="1" />
+            </svg>
+          </em></span>
+        </h1>
+        <p>{count} animated and static stickers you can customize<br className="su-wide-break" /> and copy as React, SVG, or HTML + CSS.</p>
+        <div className="su-actions">
+          <Link className="su-btn su-primary" href="/stickerbook" prefetch>
+            Open Stickerbook <ArrowUpRight size={20} aria-hidden />
           </Link>
-        </motion.div>
-
-        <motion.h1
-          initial={prefersReduced ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.48, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-          className="font-display text-4xl font-bold tracking-tight text-white leading-[1.04] text-balance drop-shadow-[0_2px_18px_rgba(10,48,104,0.34)] dark:drop-shadow-[0_2px_22px_rgba(0,0,0,0.65)] sm:text-5xl lg:text-6xl"
-        >
-          Stickers for modern UI.
-        </motion.h1>
-
-        <motion.p
-          initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.48,
-            delay: 0.1,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className="mt-4 max-w-[44ch] text-base font-medium leading-relaxed text-white/95 drop-shadow-[0_1px_12px_rgba(10,48,104,0.38)] dark:text-neutral-200 dark:drop-shadow-[0_1px_14px_rgba(0,0,0,0.65)] sm:text-lg"
-        >
-          Crisp animated and static die-cut stickers, built to copy for React,
-          SVG, and CSS.
-        </motion.p>
-
-        <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.48,
-            delay: 0.15,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className="pointer-events-auto mt-7 flex flex-wrap items-center justify-center gap-3"
-        >
-          <Link
-            href="/stickerbook"
-            prefetch={true}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-[#0F172A] shadow-[0_10px_28px_rgba(10,48,104,0.22)] hover:bg-[#F8FAFC] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1D74D2]"
-          >
-            <span>Open Stickerbook</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-
-          <a
-            href="#in-context"
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/40 bg-black/22 backdrop-blur-md px-5 py-3 text-sm font-semibold text-white hover:bg-black/34 hover:border-white/60 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <span>See Examples</span>
-            <ArrowDown className="h-4 w-4 text-white/90" aria-hidden="true" />
+          <a className="su-btn" href="#in-context">
+            See examples <ArrowDown size={18} aria-hidden />
           </a>
-        </motion.div>
-
-        {/* Subtle frosted vinyl finish switcher + conditional Reset */}
-        <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.48,
-            delay: 0.2,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className="pointer-events-auto mt-5 flex flex-wrap items-center justify-center gap-2"
-        >
-          <div
-            role="group"
-            aria-label="Preview vinyl sticker finish"
-            className="inline-flex items-center gap-0.5 rounded-xl border border-white/25 bg-black/22 p-1 backdrop-blur-md shadow-[0_8px_24px_rgba(10,48,104,0.18)]"
-          >
-            {FINISH_OPTIONS.map((finish) => {
-              const isActive = activeFinish === finish;
-              return (
-                <button
-                  key={finish}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => {
-                    if (!isActive) {
-                      playFinishTick(finish);
-                    }
-                    setActiveFinish(finish);
-                  }}
-                  className={`relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                    isActive
-                      ? 'text-[#0F172A]'
-                      : 'text-white/85 hover:text-white'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId={
-                        prefersReduced ? undefined : 'hero-alpine-finish'
-                      }
-                      transition={{
-                        type: 'spring',
-                        stiffness: 420,
-                        damping: 32,
-                      }}
-                      aria-hidden="true"
-                      className="absolute inset-0 rounded-lg bg-white shadow-xs"
-                    />
-                  )}
-                  <span className="relative z-10">{FINISH_LABELS[finish]}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <AnimatePresence>
-            {hasMovedStickers && (
-              <motion.button
-                key="reset-alpine-stickers"
-                type="button"
-                onClick={handleResetLayout}
-                initial={prefersReduced ? false : { opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={prefersReduced ? undefined : { opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="inline-flex h-[34px] items-center gap-1.5 rounded-xl border border-white/25 bg-black/22 px-3 text-xs font-medium text-white backdrop-blur-md hover:bg-black/36 hover:border-white/45 active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Reset</span>
-              </motion.button>
-            )}
-          </AnimatePresence>
-        </motion.div>
+        </div>
       </div>
+
+      <div className="su-tools">
+        <div role="group" aria-label="Preview sticker finish" className="su-finishes">
+          {(['flat', 'glossy', 'foil'] as const).map((option) => (
+            <button key={option} aria-pressed={option === finish} onClick={() => {
+              if (finish !== option) playFinishTick(option);
+              setFinish(option);
+            }}>
+              <i aria-hidden="true" data-finish={option} />{FINISH_LABELS[option]}
+            </button>
+          ))}
+        </div>
+        {moved && (
+          <button className="su-round" aria-label="Reset sticker positions" title="Reset sticker positions"
+            onClick={() => {
+              playResetCascade();
+              setReset(value => value + 1);
+              setMoved(false);
+            }}>
+            <RotateCcw size={18} />
+          </button>
+        )}
+      </div>
+      {!reduced && (
+        <button className="su-round su-pause" onClick={() => setPaused(!paused)}
+          title={paused ? 'Play sticker animations' : 'Pause sticker animations'}
+          aria-label={paused ? 'Play sticker animations' : 'Pause sticker animations'}>
+          {paused ? <Play size={15} fill="currentColor" /> : <Pause size={15} fill="currentColor" />}
+        </button>
+      )}
     </section>
   );
 }
