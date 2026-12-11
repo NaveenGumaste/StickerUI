@@ -452,6 +452,9 @@ export function StudioProvider({
         setFullCatalog((prev) => prev ?? catalog);
       });
 
+      // The home page renders catalog stickers only. No kit detail links are visible there.
+      if (window.location.pathname === '/') return;
+
       // Pre-warm public community kits & top kit detail routes during idle time
       void listPublicKits({ sortBy: 'trending' }).then((kits) => {
         for (const kit of kits.slice(0, 3)) {
