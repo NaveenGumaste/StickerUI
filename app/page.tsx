@@ -1,7 +1,8 @@
+import './landing.css';
 import { StickerUIApp } from '@/components/StickerUIApp';
 import { JsonLd } from '@/components/JsonLd';
 import { FAQ_ITEMS } from '@/lib/faq-data';
-import { pickStickersByIds } from '@/lib/stickers/subset';
+import { pickStickersByIds, TOTAL_STICKER_COUNT } from '@/lib/stickers/subset';
 import {
   absoluteUrl,
   ROOT_DESCRIPTION,
@@ -11,35 +12,30 @@ import {
 
 const HOME_STICKER_IDS = [
   'octo-buddy',
-  'gold-starburst',
-  'synced-cloud',
-  'sparkle-cluster',
-  'airmail-stamp',
-  'rocket-launch',
-  'coffee-cup',
-  'compass-dial',
-  'camera-snap',
-  'pixel-palette',
+  'sunny-face',
   'open-source-heart',
+  'midnight-cat',
+  'paper-plane-send',
+  'fast-build-bolt',
+  'cherry-pair',
+  'coffee-cup',
+  'rocket-launch',
   'party-popper',
   'cobalt-pup',
   'disco-ball',
   'fresh-strawberry',
   'moka-pot',
   'tokyo-stamp',
-  'ai-chip-core',
-  'trophy-cup',
-  'chill-capybara',
-  'lava-lamp',
   'night-mode-moon',
   'verified-seal',
   'saturn-rings',
-  'trending-climb',
-  'live-signal',
   'shipped-stamp',
-  'fresh-release',
-  'hot-flame',
+  'trophy-cup',
+  'happy-frog',
+  'rainbow-arc',
 ] as const;
+
+export const metadata = { other: { 'page-type': 'software', 'site-kind': 'software' } };
 
 export default function HomePage() {
   const homeStickers = pickStickersByIds(HOME_STICKER_IDS);
@@ -97,7 +93,7 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <StickerUIApp stickers={homeStickers} />
+      <StickerUIApp stickers={homeStickers} count={TOTAL_STICKER_COUNT} />
     </>
   );
 }
