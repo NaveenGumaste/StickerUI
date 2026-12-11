@@ -64,6 +64,7 @@ export function Navbar({
   onSignOut,
 }: NavbarProps) {
   const pathname = usePathname();
+  const home = pathname === '/';
   const [accountOpen, setAccountOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -120,12 +121,12 @@ export function Navbar({
   const avatarInitial = (firstName[0] || 'S').toUpperCase();
 
   return (
-    <header className="sticky top-0 z-30 transition-colors">
-      {/* Feathered top mist — blends seamlessly downward with zero hard bottom line */}
-      <div
+    <header className={home ? 'su-nav sticky top-0 z-30' : 'sticky top-0 z-30 transition-colors'}>
+      {home && <a className="su-skip" href="#top">Skip to content</a>}
+      {!home && <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#F8F9FA]/95 via-[#F8F9FA]/72 to-transparent dark:from-[#090909]/95 dark:via-[#090909]/72 dark:to-transparent backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_58%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_58%,transparent_100%)]"
-      />
+      />}
       <div className="relative z-10 mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 lg:gap-6 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single-element brand wordmark */}
         <Link
@@ -134,6 +135,17 @@ export function Navbar({
           onClick={() => setMobileOpen(false)}
           className="font-display text-xl font-bold tracking-tight text-[#0F172A] dark:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6] rounded-sm"
         >
+          {home && (
+            <svg aria-hidden="true" width="38" height="38" viewBox="0 0 40 40" fill="none">
+              <path d="M37 20A17 17 0 1 0 20 37c3 0 6-1 8-2l8-9c.7-2 1-4 1-6Z" fill="#3557ef" />
+              <g transform="rotate(-12 20 20)" fill="white">
+                <ellipse cx="15" cy="16" rx="1.8" ry="3.4" />
+                <ellipse cx="24" cy="16" rx="1.8" ry="3.4" />
+                <path d="M11 22c3 8 14 8 17 0" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+              </g>
+              <path d="M26 36Q25 25 36.5 25L26 36Z" fill="#b6c7ff" />
+            </svg>
+          )}
           StickerUI
         </Link>
 
@@ -207,7 +219,7 @@ export function Navbar({
         </nav>
 
         {/* Zone 3: Sound toggle + Theme switch + Auth/Account + Saved Pack + Mobile menu toggle */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0" data-nav-tools>
           <button
             type="button"
             onClick={onToggleSound}
@@ -382,6 +394,7 @@ export function Navbar({
             <button
               type="button"
               onClick={onOpenAuth}
+              data-sign-in
               className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#161616] px-3 text-sm font-medium text-[#0F172A] dark:text-neutral-200 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6]"
             >
               <LogIn className="h-3.5 w-3.5 text-[#475569] dark:text-neutral-400" aria-hidden="true" />
@@ -392,6 +405,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenSavedPack}
+            data-saved-pack aria-label={`Saved Pack (${savedCount})`}
             className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#2563EB] px-3.5 text-sm font-medium text-white shadow-xs hover:bg-[#1D4ED8] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#090909]"
           >
             <Bookmark className="h-4 w-4" aria-hidden="true" />
@@ -420,7 +434,7 @@ export function Navbar({
 
       {/* Compact Mobile Navigation Menu */}
       {mobileOpen && (
-        <div className="md:hidden relative z-20 mx-4 mt-1 rounded-2xl border border-[#E2E8F0] dark:border-neutral-800 bg-white/98 dark:bg-[#121212]/98 p-3 shadow-xl shadow-slate-900/10 dark:shadow-black/70 backdrop-blur-md">
+        <div data-mobile-panel className="md:hidden relative z-20 mx-4 mt-1 rounded-2xl border border-[#E2E8F0] dark:border-neutral-800 bg-white/98 dark:bg-[#121212]/98 p-3 shadow-xl shadow-slate-900/10 dark:shadow-black/70 backdrop-blur-md">
           <nav aria-label="Mobile navigation" className="space-y-2.5">
             <div className="grid grid-cols-3 gap-1">
               {PRIMARY_NAV_LINKS.map((item) => {
@@ -553,4 +567,3 @@ export function Navbar({
     </header>
   );
 }
-
