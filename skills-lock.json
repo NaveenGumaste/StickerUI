@@ -1,5 +1,75 @@
 {
   "skills": {
+    "amazon-workspaces-agent-access": {
+      "commit": "44524aae301a4b49ca9d1697ded693f9977d5a31",
+      "computedHash": "0f05d7995c0c5515ba3032a3798a8646b03e7a708357b97d082416faa9b41057",
+      "skillPath": "skills/specialized-skills/end-user-computing-skills/amazon-workspaces-agent-access/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "aws-amplify": {
+      "commit": "44524aae301a4b49ca9d1697ded693f9977d5a31",
+      "computedHash": "9c1285cd0de29114220a0c0dac985a6b5312318e3c0eedc76362e9dc95e63787",
+      "skillPath": "skills/core-skills/aws-amplify/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "aws-database": {
+      "commit": "44524aae301a4b49ca9d1697ded693f9977d5a31",
+      "computedHash": "b9e6336fdec1f431d50d76406c7b80a9a0a3aec31d191173a0d4346537d3edc8",
+      "skillPath": "skills/core-skills/aws-database/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "aws-deployment": {
+      "commit": "44524aae301a4b49ca9d1697ded693f9977d5a31",
+      "computedHash": "298db824a30a46ce3f06c66a9d7d7af66336df79f67c75bca6dfee303ac71a15",
+      "skillPath": "skills/core-skills/aws-deployment/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "aws-iam": {
+      "commit": "44524aae301a4b49ca9d1697ded693f9977d5a31",
+      "computedHash": "0b0a18dcf4bc953aa49c3fc18175c9ab9fb7b4b0977462a34cb800110504edc4",
+      "skillPath": "skills/core-skills/aws-iam/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "aws-networking": {
+      "commit": "44524aae301a4b49ca9d1697ded693f9977d5a31",
+      "computedHash": "eeda90040f3d694841d90f4c714a49da4bd779126a8c4d81330b28677c6ea9a3",
+      "skillPath": "skills/core-skills/aws-networking/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "aws-security": {
+      "commit": "44524aae301a4b49ca9d1697ded693f9977d5a31",
+      "computedHash": "308162ec5bdcff3e6cadf6c3ba6ef652b1b29901cd007bc61b7f47de8cea32f4",
+      "skillPath": "skills/core-skills/aws-security/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "aws-storage": {
+      "commit": "44524aae301a4b49ca9d1697ded693f9977d5a31",
+      "computedHash": "5a9bc6b0ecf7fdc0fcc9404967f06b5a06c264ae6e04ba88dca3399a1a8e383e",
+      "skillPath": "skills/core-skills/aws-storage/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "aws-well-architected-review": {
+      "commit": "44524aae301a4b49ca9d1697ded693f9977d5a31",
+      "computedHash": "b906ab59a73d274c059d089a9368b33053defd13b4a95550f0fc957c9a617025",
+      "skillPath": "skills/core-skills/aws-well-architected-review/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
+    "cloudfront": {
+      "commit": "44524aae301a4b49ca9d1697ded693f9977d5a31",
+      "computedHash": "648292b22960951d72930f6958deaf867e7c659530d7dcd6f561fafc6c83231b",
+      "skillPath": "skills/specialized-skills/networking-and-content-delivery-skills/cloudfront/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
+      "sourceType": "github"
+    },
     "design-taste-frontend": {
       "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
       "computedHash": "b10eab0a9684cd09cf34c31ef04a3bf530a5f4404422f9c520d42372d670c7fc",
@@ -12,6 +82,13 @@
       "computedHash": "29ab514c18184d26b2b0f1a05b4fafaff066f14f0f32f8176d1d60575588cab1",
       "skillPath": "skills/git-skill/SKILL.md",
       "source": "NaveenGumaste/keyskills",
+      "sourceType": "github"
+    },
+    "route53": {
+      "commit": "44524aae301a4b49ca9d1697ded693f9977d5a31",
+      "computedHash": "f3f4641fd22af688bf845bb89c6860c7be5add7d9499e7d688dd45c8764b0313",
+      "skillPath": "skills/specialized-skills/networking-and-content-delivery-skills/route53/SKILL.md",
+      "source": "aws/agent-toolkit-for-aws",
       "sourceType": "github"
     },
     "seo-setup": {
