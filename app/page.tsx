@@ -5,6 +5,8 @@ import { FAQ_ITEMS } from '@/lib/faq-data';
 import { pickStickersByIds, TOTAL_STICKER_COUNT } from '@/lib/stickers/subset';
 import {
   absoluteUrl,
+  buildRouteMetadata,
+  ROOT_TITLE,
   ROOT_DESCRIPTION,
   SITE_LANGUAGE,
   SITE_NAME,
@@ -35,7 +37,16 @@ const HOME_STICKER_IDS = [
   'rainbow-arc',
 ] as const;
 
-export const metadata = { other: { 'page-type': 'software', 'site-kind': 'software' } };
+const homeMetadata = buildRouteMetadata({
+  title: ROOT_TITLE,
+  description: ROOT_DESCRIPTION,
+  path: '/',
+});
+
+export const metadata = {
+  ...homeMetadata,
+  other: { ...homeMetadata.other, 'page-type': 'software', 'site-kind': 'software' },
+};
 
 export default function HomePage() {
   const homeStickers = pickStickersByIds(HOME_STICKER_IDS);
