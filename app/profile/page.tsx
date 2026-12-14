@@ -1,16 +1,21 @@
-import type { Metadata } from 'next';
+import { PageJsonLd } from '@/components/JsonLd';
 import { ProfileView } from '@/components/ProfileView';
-import { absoluteUrl, SITE_NAME } from '@/lib/site-url';
+import { buildRouteMetadata, SITE_NAME } from '@/lib/site-url';
 
-export const metadata: Metadata = {
+export const metadata = buildRouteMetadata({
   title: `Creator Profile — ${SITE_NAME}`,
   description:
     'Customize your StickerUI creator profile, pick from 20 modern 3D animated character headshots, and connect your website, GitHub, and Medium links.',
-  alternates: {
-    canonical: absoluteUrl('/profile'),
-  },
-};
+  path: '/profile',
+  ogImagePath: '/og/profile.png',
+  ogImageAlt: 'Creator Profile, StickerUI creators and their work',
+});
 
 export default function ProfilePage() {
-  return <ProfileView />;
+  return (
+    <>
+      <PageJsonLd metadata={metadata} />
+      <ProfileView />
+    </>
+  );
 }
