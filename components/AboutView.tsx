@@ -433,7 +433,7 @@ export function AboutView({ stickers }: { stickers: StickerDefinition[] }) {
                         <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200/90 dark:border-neutral-700/80 bg-white dark:bg-[#222222] text-[#2563EB] dark:text-[#60A5FA] transition-colors group-hover:border-[#2563EB]/40 dark:group-hover:border-[#60A5FA]/40">
                           <Icon className="h-4 w-4" aria-hidden="true" />
                         </span>
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200/80 dark:border-neutral-800 text-slate-400 dark:text-neutral-500 transition-colors group-hover:border-[#2563EB]/40 dark:group-hover:border-[#60A5FA]/40 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA]">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200/80 dark:border-neutral-800 text-slate-500 dark:text-neutral-500 transition-colors group-hover:border-[#2563EB]/40 dark:group-hover:border-[#60A5FA]/40 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA]">
                           <ArrowUpRight
                             className="h-3.5 w-3.5"
                             aria-hidden="true"
