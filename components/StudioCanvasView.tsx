@@ -614,7 +614,7 @@ export function StudioCanvasView() {
         <div className="flex flex-wrap items-center gap-3 min-w-0">
           <div className="inline-flex items-center gap-1.5 rounded-lg bg-[#F1F5F9] dark:bg-[#1D1D1D] px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] dark:text-white shrink-0">
             <Layers className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
-            <span>Sticker Studio</span>
+              <h1>Sticker Studio</h1>
           </div>
 
           <input
