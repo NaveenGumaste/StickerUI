@@ -318,7 +318,7 @@ export function ChangelogView({
                                 <span className="text-xs font-medium text-slate-800 dark:text-neutral-200 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors">
                                   {sticker.name}
                                 </span>
-                                <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 dark:text-neutral-500 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors" />
+                                <ArrowUpRight className="w-3.5 h-3.5 text-slate-500 dark:text-neutral-500 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors" />
                               </motion.button>
                             ))}
                           </div>
