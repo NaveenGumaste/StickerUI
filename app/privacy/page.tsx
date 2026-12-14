@@ -1,15 +1,15 @@
-import type { Metadata } from 'next';
+import { PageJsonLd } from '@/components/JsonLd';
 import { PrivacyView } from '@/components/PrivacyView';
 import { buildRouteMetadata } from '@/lib/site-url';
 import { pickStickersByIds } from '@/lib/stickers/subset';
 
-export const metadata: Metadata = buildRouteMetadata({
+export const metadata = buildRouteMetadata({
   title: 'Privacy Policy · StickerUI',
   description:
-    'StickerUI runs 100% client-side with zero tracking cookies, zero analytics, and transparent local browser storage controls.',
+    'Learn what StickerUI saves in your browser, how optional accounts work, and what becomes public when you share sticker kits and Studio canvases.',
   path: '/privacy',
-  ogImagePath: '/og-image.png',
-  ogImageAlt: 'StickerUI Privacy Policy — 100% client-side with zero tracking',
+  ogImagePath: '/og/privacy.png',
+  ogImageAlt: 'Privacy policy for accounts, sharing, and storage',
 });
 
 const PRIVACY_STICKER_IDS = [
@@ -20,5 +20,10 @@ const PRIVACY_STICKER_IDS = [
 
 export default function PrivacyPage() {
   const privacyStickers = pickStickersByIds(PRIVACY_STICKER_IDS);
-  return <PrivacyView stickers={privacyStickers} />;
+  return (
+    <>
+      <PageJsonLd metadata={metadata} />
+      <PrivacyView stickers={privacyStickers} />
+    </>
+  );
 }
