@@ -146,6 +146,20 @@ StickerUI is architected to run at **$0.00/month** on AWS Amplify's Basic tier:
 | `npm run build` | Build production bundle |
 | `npm run start` | Start production server |
 | `npm run lint` | Run ESLint across the codebase |
+| `bun run seo:assets` | Render the favicon, app icons, and social images from the local logo, fonts, and sticker catalog |
+| `bun run seo:check` | Check the running server's sitemap pages, preview tags, structured data, and image responses with JavaScript disabled |
+
+### SEO and social previews
+
+StickerUI uses `https://stickerui.ngxlabs.tech` for canonical links, preview images, structured data, the sitemap and `llms.txt`. The shared `SITE_URL` in `lib/site-url.ts` keeps generated pages and dynamic links on the same domain even when the hosting platform provides a preview URL. Rebuild after changing it.
+
+Publish `public/` and `.next/static/` alongside a standalone build so crawlers can fetch icons and previews. Check `/robots.txt`, `/sitemap.xml`, and `/llms.txt` on the deployed host.
+
+The browser tab uses `public/favicon.svg`. Run `bun run seo:assets --favicon-only` to rebuild its ICO and PNG fallbacks without Chromium.
+
+The app icons and social previews use `public/icon.svg`. Install Chromium once with `bunx playwright-core install chromium` for full artwork rendering and SEO checks. Run `bun run seo:assets` after updating the logo or the card designs in `scripts/render-social.mjs`. Commit the generated files with those changes.
+
+Run `bun run seo:check http://localhost:3000` against a local production server. The optional second argument is the expected canonical origin. The checks request assets from the server under test, so a local pass does not verify public access or search indexing.
 
 ---
 
