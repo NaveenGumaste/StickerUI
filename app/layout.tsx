@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
+import { GoogleAnalytics } from '@next/third-parties/google';
+import { AnalyticsRouteViews } from '@/components/AnalyticsRouteViews';
 import { StudioProvider } from '@/components/StudioProvider';
 import { pickStickersByIds } from '@/lib/stickers/subset';
 import { SITE_NAME, SITE_URL } from '@/lib/site-url';
@@ -86,6 +88,12 @@ export default function RootLayout({
       >
         <StudioProvider footerStickers={footerStickers}>{children}</StudioProvider>
       </body>
+      {process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_GA_ID && (
+        <>
+          <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
+          <AnalyticsRouteViews />
+        </>
+      )}
     </html>
   );
 }
