@@ -951,7 +951,7 @@ export function CatalogSearchFilter({
                   className={`font-mono text-[11px] tabular-nums ${
                     active
                       ? 'text-[#2563EB] dark:text-[#60A5FA]'
-                      : 'text-[#94A3B8] dark:text-neutral-500'
+                      : 'text-inherit'
                   }`}
                 >
                   {count}
