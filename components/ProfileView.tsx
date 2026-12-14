@@ -84,6 +84,36 @@ const PRESET_GENDERS = new Set<string>(
   GENDER_OPTIONS.filter((opt) => opt !== 'Custom')
 );
 
+function ProfileHeader({ publicHandle }: { publicHandle?: string }) {
+  return (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between pb-8 border-b border-[#E2E8F0] dark:border-neutral-800">
+      <div className="max-w-2xl">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] dark:text-white [text-wrap:balance]">
+          Creator Profile
+        </h1>
+        <p className="mt-2 text-base text-[#475569] dark:text-neutral-400">
+          Personalize your StickerUI identity, hover your profile picture to
+          switch 3D avatars, and connect your website, GitHub, and Medium
+          links.
+        </p>
+      </div>
+
+      <div className="flex items-center gap-2.5 shrink-0">
+        {publicHandle && (
+          <Link
+            href={`/u/${publicHandle}`}
+            prefetch={true}
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#161616] px-4 text-sm font-medium text-[#0F172A] dark:text-neutral-100 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+          >
+            <span>View Public Page</span>
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function ProfileView() {
   const {
     user,
@@ -102,8 +132,7 @@ export function ProfileView() {
   if (authLoading || profileLoading) {
     return (
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-        <div className="h-9 w-56 rounded-lg bg-[#E2E8F0] dark:bg-neutral-800 animate-pulse" />
-        <div className="mt-2 h-5 w-96 max-w-full rounded-md bg-[#E2E8F0]/70 dark:bg-neutral-800/70 animate-pulse" />
+        <ProfileHeader />
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-5 xl:col-span-4 h-[460px] rounded-2xl border border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#121212] animate-pulse" />
           <div className="lg:col-span-7 xl:col-span-8 space-y-6">
@@ -393,9 +422,6 @@ function ProfileEditorForm({
   };
 
   const publicHandle = normalizeHandle(profile?.handle || draft.handle);
-  const canOpenPublicPage = Boolean(
-    profile && profile.isPublic && profile.handle
-  );
 
   const handleCopyProfileLink = async () => {
     if (!publicHandle) return;
@@ -411,32 +437,7 @@ function ProfileEditorForm({
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-      {/* Page Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between pb-8 border-b border-[#E2E8F0] dark:border-neutral-800">
-        <div className="max-w-2xl">
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] dark:text-white [text-wrap:balance]">
-            Creator Profile
-          </h1>
-          <p className="mt-2 text-base text-[#475569] dark:text-neutral-400">
-            Personalize your StickerUI identity, hover your profile picture to
-            switch 3D avatars, and connect your website, GitHub, and Medium
-            links.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5 shrink-0">
-          {canOpenPublicPage && (
-            <Link
-              href={`/u/${profile!.handle}`}
-              prefetch={true}
-              className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#161616] px-4 text-sm font-medium text-[#0F172A] dark:text-neutral-100 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
-            >
-              <span>View Public Page</span>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          )}
-        </div>
-      </div>
+      <ProfileHeader publicHandle={profile?.isPublic ? profile.handle : undefined} />
 
       {/* Main Split Workspace */}
       <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
