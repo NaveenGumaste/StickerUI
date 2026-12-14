@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
-const FALLBACK_SITE_URL =
-  'https://ais-pre-plponi4l6teydfudk73j2m-661224794666.asia-southeast1.run.app';
+// Keep canonicals stable even when hosting providers inject preview URLs.
+export const SITE_URL = 'https://stickerui.ngxlabs.tech';
 
 export const SITE_NAME = 'StickerUI';
 export const SITE_LOCALE = 'en_US';
@@ -12,37 +12,7 @@ export const ROOT_TITLE =
 export const ROOT_DESCRIPTION =
   'Animated and static die-cut vector stickers ready to copy as React TSX, Pure SVG, and HTML/CSS for dashboards and personal sites.';
 export const OG_IMAGE_ALT =
-  'StickerUI — Stickers for modern UI. Crisp animated and static SVG stickers for React, SVG, and CSS.';
-
-function parseValidOrigin(candidate?: string): string | null {
-  if (!candidate) return null;
-  const trimmed = candidate.trim();
-  if (!trimmed || trimmed === 'MY_APP_URL') return null;
-
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      return null;
-    }
-    return parsed.origin;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Single source of truth for the site's canonical origin.
- * Shared across Metadata API, sitemap.xml, robots.txt, JSON-LD, and llms.txt
- * so canonical, Open Graph, sitemap, and schema URLs always agree.
- */
-export function getSiteUrl(): string {
-  return (
-    parseValidOrigin(process.env.APP_URL) ??
-    parseValidOrigin(process.env.AMPLIFY_APP_URL) ??
-    parseValidOrigin(process.env.NEXT_PUBLIC_SITE_URL) ??
-    FALLBACK_SITE_URL
-  );
-}
+  'StickerUI stickers for modern UI, available as React, SVG, or HTML + CSS.';
 
 /**
  * Builds a canonical absolute URL matching Next.js Metadata API normalization
@@ -50,12 +20,11 @@ export function getSiteUrl(): string {
  * JSON-LD, and llms.txt agree character-for-character.
  */
 export function absoluteUrl(path: string): string {
-  const origin = getSiteUrl();
   if (!path || path === '/') {
-    return origin;
+    return SITE_URL;
   }
   const normalized = path.startsWith('/') ? path : `/${path}`;
-  return `${origin}${normalized.replace(/\/+$/, '')}`;
+  return `${SITE_URL}${normalized.replace(/\/+$/, '')}`;
 }
 
 export function buildRouteMetadata({
@@ -70,16 +39,15 @@ export function buildRouteMetadata({
   path: string;
   ogImagePath?: string;
   ogImageAlt?: string;
-}): Metadata {
+}) {
   const url = absoluteUrl(path);
   const ogImageUrl = absoluteUrl(ogImagePath);
 
   return {
     title,
     description,
-    alternates: {
-      canonical: url,
-    },
+    other: { thumbnail: ogImageUrl },
+    alternates: { canonical: url },
     openGraph: {
       title,
       description,
@@ -108,5 +76,5 @@ export function buildRouteMetadata({
         },
       ],
     },
-  };
+  } satisfies Metadata;
 }
