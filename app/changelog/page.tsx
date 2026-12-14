@@ -1,15 +1,15 @@
-import type { Metadata } from 'next';
+import { PageJsonLd } from '@/components/JsonLd';
 import { ChangelogView } from '@/components/ChangelogView';
 import { buildRouteMetadata } from '@/lib/site-url';
 import { pickStickersByIds, TOTAL_STICKER_COUNT } from '@/lib/stickers/subset';
 
-export const metadata: Metadata = buildRouteMetadata({
+export const metadata = buildRouteMetadata({
   title: 'Changelog · StickerUI',
   description:
     'Release history for StickerUI animated vector stickers, studio shading upgrades, and code compilers.',
   path: '/changelog',
-  ogImagePath: '/og-image.png',
-  ogImageAlt: 'StickerUI Changelog — Release history and studio upgrades',
+  ogImagePath: '/og/changelog.png',
+  ogImageAlt: 'StickerUI changelog, new stickers, features, and fixes',
 });
 
 const CHANGELOG_STICKER_IDS = [
@@ -47,9 +47,12 @@ const CHANGELOG_STICKER_IDS = [
 export default function ChangelogPage() {
   const changelogStickers = pickStickersByIds(CHANGELOG_STICKER_IDS);
   return (
-    <ChangelogView
-      stickers={changelogStickers}
-      totalCount={TOTAL_STICKER_COUNT}
-    />
+    <>
+      <PageJsonLd metadata={metadata} type="CollectionPage" />
+      <ChangelogView
+        stickers={changelogStickers}
+        totalCount={TOTAL_STICKER_COUNT}
+      />
+    </>
   );
 }
