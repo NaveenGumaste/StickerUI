@@ -842,7 +842,7 @@ export function StudioCanvasView() {
                       <p className="text-xs font-semibold text-[#0F172A] dark:text-white truncate">
                         {tpl.name.replace(' Card', '').replace(' Header', '')}
                       </p>
-                      <p className="text-[10px] text-[#64748B] dark:text-neutral-400 truncate">
+                      <p className="text-[10px] text-[#475569] dark:text-neutral-400 truncate">
                         {tpl.subtitle}
                       </p>
                     </button>
@@ -1101,7 +1101,7 @@ export function StudioCanvasView() {
                       setSelectedId(null);
                       setSharedCanvas(null);
                     }}
-                    className="inline-flex items-center gap-1 hover:text-[#DC2626] dark:hover:text-red-400 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[#475569] dark:text-neutral-400 hover:text-[#B91C1C] dark:hover:text-red-400 cursor-pointer"
                   >
                     <RotateCcw className="h-3 w-3" aria-hidden="true" />
                     <span>Clear Stage</span>
@@ -1148,7 +1148,7 @@ export function StudioCanvasView() {
                       type="button"
                       onClick={deleteSelected}
                       aria-label={`Delete ${selectedDef.name} from canvas`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#FECACA] dark:border-red-900/50 bg-[#FEF2F2] dark:bg-red-950/30 px-2.5 py-1.5 text-xs font-medium text-[#DC2626] dark:text-red-400 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#FECACA] dark:border-red-900/50 bg-[#FEF2F2] dark:bg-red-950/30 px-2.5 py-1.5 text-xs font-medium text-[#B91C1C] dark:text-red-400 cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Delete</span>
