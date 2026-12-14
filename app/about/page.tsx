@@ -16,8 +16,8 @@ export const metadata: Metadata = buildRouteMetadata({
   title: ABOUT_TITLE,
   description: ABOUT_DESCRIPTION,
   path: '/about',
-  ogImagePath: '/og-image.png',
-  ogImageAlt: 'About StickerUI and creator Naveen Gumaste',
+  ogImagePath: '/og/about.png',
+  ogImageAlt: 'About StickerUI, behind the sticker library',
 });
 
 const ABOUT_STICKER_IDS = [
