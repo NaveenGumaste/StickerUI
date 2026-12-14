@@ -1,41 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { NextRequest } from 'next/server';
-import { renderOgCard, type OgCardKey } from '@/lib/og-card';
 
-const VALID_CARDS: Record<string, OgCardKey> = {
-  'home.png': 'home',
-  'stickerbook.png': 'stickerbook',
-  'changelog.png': 'changelog',
-  'privacy.png': 'privacy',
-};
+// Preserve the original home alias. All other cards are served from public/og.
+export const dynamicParams = false;
 
-export async function GET(
-  _req: NextRequest,
-  context: { params: Promise<{ card: string }> }
-) {
-  const { card } = await context.params;
-  const key = VALID_CARDS[card];
-  if (!key) {
-    return new Response('Not found', { status: 404 });
-  }
+export function generateStaticParams() {
+  return [{ card: 'home.png' }];
+}
 
-  // Serve the bright-day scenic hero OG image directly for /og/home.png
-  if (key === 'home') {
-    try {
-      const file = await readFile(
-        path.join(process.cwd(), 'public', 'og-image.png')
-      );
-      return new Response(file, {
-        headers: {
-          'Content-Type': 'image/png',
-          'Cache-Control': 'public, max-age=3600, s-maxage=86400',
-        },
-      });
-    } catch {
-      // Fallback to generated card if static file is unavailable
-    }
-  }
-
-  return renderOgCard(key);
+export async function GET() {
+  const file = await readFile(path.join(process.cwd(), 'public', 'og-image.png'));
+  return new Response(file, { headers: { 'Content-Type': 'image/png' } });
 }
