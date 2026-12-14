@@ -1,168 +1,157 @@
 # StickerUI
 
-**Tactile die-cut SVG stickers, community sticker kits, and an interactive visual sticker studio — built on Next.js 15 and AWS Amplify (Gen 3).**
+**A little personality for every interface.**
 
-StickerUI is an open-source web studio featuring **109 die-cut vector stickers** (**45 animated** + **64 static** across 7 categories) that anyone can customize live, harmonize to their brand colors, arrange visually on a 16:9 canvas, publish as shareable community kits, and copy straight into production as zero-dependency **React TSX**, **Pure SVG**, or **HTML + CSS**.
+StickerUI is an open-source collection of animated and static die-cut vector stickers for websites, dashboards, portfolios, and digital products. Customize stickers in your browser, compose visual layouts, and export reusable React TSX, SVG, or HTML + CSS.
 
-Built for the **AWS Amplify Your Ideas** hackathon (`#personal-expression`) to run on the **AWS Amplify Basic free tier ($0/month)**.
+[**Live demo**](https://stickerui.ngxlabs.tech) · [Stickerbook](https://stickerui.ngxlabs.tech/stickerbook) · [Studio](https://stickerui.ngxlabs.tech/studio) · [Community](https://stickerui.ngxlabs.tech/community)
 
----
+![StickerUI preview](public/og-image.png)
 
-## Key Features
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+![Next.js 15](https://img.shields.io/badge/Next.js-15-black)
+![React 19](https://img.shields.io/badge/React-19-61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6)
 
-- **109 Die-Cut Vector Stickers (45 Animated + 64 Static):** Spanning `Dashboard & Status`, `Celebration & Feedback`, `Developer & Code`, `UI & Navigation`, `Editorial & Objects`, `Characters & Mascots`, and `Food & Lifestyle`.
-- **Three Physical Finishes & Peel Physics:** Switch any sticker between **Flat Vinyl**, **Glossy**, and **Prism Foil**, toggle the die-cut white border, and add a subtle corner peel effect.
-- **Deterministic Brand Matcher (Zero Paid APIs):** Describe a project vibe (e.g., *"matcha cafe landing page"* or *"retro dev blog"*) and pick 1–3 brand hex colors to instantly generate a harmonized 6-sticker pack, load it into your Saved Pack, or publish it as a shareable kit.
-- **Community Sticker Kits (`/community` & `/kit/[slug]`):** Publish your Saved Pack with custom accents, sizes, and finishes to a permanent URL, browse trending or most-remixed kits, and one-click **Remix** any kit directly into your own pack.
-- **Interactive Sticker Studio (`/studio` & `/studio/[slug]`):** Visually compose stickers onto 16:9 templates (`Portfolio Hero`, `Changelog Card`, `GitHub README Banner`, `Blank Canvas`), drag to position, resize, rotate, layer, export clean **React TSX / HTML+CSS**, download a crisp **2× PNG**, or share a live remixable canvas link.
-- **Anonymous Copy Telemetry & Trending Sort:** Every snippet copy atomically records sticker popularity and format preference (`TSX`, `SVG`, `HTML`) through a PostgreSQL `SECURITY DEFINER` RPC — powering the **Trending** sort without tracking individuals.
-- **Zero-Friction Guest Mode + Simple Email/Password Auth:** Browsing, searching, customizing, copying code, and local Saved Packs require zero login. Optional Email & Password accounts unlock publishing kits and saving canvases across devices.
+## Features
 
----
+- **Stickerbook:** Browse 109 vector stickers (45 animated and 64 static) across seven categories.
+- **Live customization:** Adjust colors, sizes, die-cut borders, corner peel, and three finishes: Flat Vinyl, Glossy, and Prism Foil.
+- **Brand Matcher:** Generate a coordinated six-sticker pack using a project description and brand colors. Matching runs locally without external AI APIs.
+- **Saved Packs:** Collect customized stickers and export reusable React TSX, SVG, or HTML + CSS.
+- **Sticker Studio:** Arrange, resize, rotate, and layer stickers on a 16:9 canvas. Start with a portfolio hero, changelog card, README banner, or blank canvas. Export code or download a 2× PNG.
+- **Community Kits:** Discover, publish, share, and remix collections. Cloud-connected mode supports shared Studio canvases and public creator profiles.
+- **Trending Stickers:** Discover popular artwork through aggregate copy statistics.
+- **Guest Mode:** Browse, customize, and copy stickers without creating an account. Optional accounts unlock persistent community publishing in cloud-connected mode.
 
-## AWS Amplify (Gen 3) Architecture
+## Technology stack
 
-StickerUI uses a clean, serverless AWS Amplify Gen 3 stack with automatic local-preview fallback when backend credentials are not present:
+| Layer | Technologies |
+| --- | --- |
+| Frontend | Next.js 15 (App Router), React 19, TypeScript |
+| Styling and motion | Tailwind CSS 4, Motion, Lucide |
+| Artwork and export | Parametric SVG, browser Canvas API |
+| Authentication and data | AWS Amplify Gen 3, managed email/password authentication, PostgreSQL |
+| Local preview | Browser localStorage |
 
-- **Hosting & CDN:** Next.js 15 App Router static routes (`/`, `/stickerbook`, `/about`, `/changelog`, `/privacy`) stay CDN-cacheable to protect the free-tier compute allowance; interactive data loads cleanly via `@aws-amplifygen3/backend-client-js`.
-- **Managed Better Auth (`amplify.jsonc`):** Built-in Email & Password authentication with free built-in email verification (`requireEmailVerification: true`) and trusted origin verification callbacks.
-- **Serverless PostgreSQL & PostgREST Data API (`migrations/20261206120000_init_stickerui.sql`):**
-  - `public.sticker_kits` (`bigint` identity PK, `stickers` JSONB) — Publicly readable kits; authenticated owners manage their own rows via Row-Level Security (`(select auth.uid()) = owner_id`).
-  - `public.sticker_canvases` (`bigint` identity PK, `items` JSONB) — Publicly readable shared Studio layouts; authenticated owners manage their own canvases.
-  - `public.sticker_stats` (`copy_count`, `tsx_copies`, `svg_copies`, `html_copies`) — Publicly readable aggregate copy counts; direct table writes are revoked and updated exclusively through `public.record_sticker_copy(p_sticker_id, p_format)`.
-  - `public.increment_kit_remix(p_slug)` — `SECURITY DEFINER` RPC (`set search_path = ''`) for atomic remix counting.
-- **Cold-Start Resilience (`lib/data-service.ts`):** Scale-to-zero PostgreSQL requests include automatic 1-retry wake-up handling with a friendly inline `"Waking backend..."` status indicator.
-- **Dual-Mode Local Preview:** When `AMPLIFY_BACKEND_URL` and `AMPLIFY_BACKEND_PUBLISHABLE_KEY` are unset, StickerUI transparently falls back to a pre-seeded browser storage backend so every feature (auth, kits, remixing, studio sharing, and copy counters) works immediately in local development and preview sandboxes.
-
----
-
-## Getting Started
+## Getting started
 
 ### Prerequisites
 
-- Node.js `20+`
-- npm `10+`
-- *(Optional for live AWS backend)* AWS CLI v2 with `aws amplifygen3` configured
+- Git
+- Node.js 20+
+- npm 10+
 
-### 1. Local Preview (Zero Setup Required)
+### Run locally
+
+No AWS account, API key, or database is required for local preview.
 
 ```bash
-npm install
+git clone https://github.com/NaveenGumaste/StickerUI.git
+cd StickerUI
+npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Without Amplify credentials, the app runs in full local preview mode with pre-seeded community kits, sample canvases, and local accounts.
+Open [http://localhost:3000](http://localhost:3000).
 
-### 2. Local Development with AWS Amplify (Gen 3)
+Without backend configuration, StickerUI uses browser storage and sample data. Preview accounts, kits, canvases, and statistics are browser-local and are not synchronized across users or devices. Use test credentials only; local preview authentication is not intended for production.
+
+## Backend and deployment
+
+StickerUI supports two operating modes:
+
+| Mode | Configuration | Persistence |
+| --- | --- | --- |
+| Local preview | No backend variables | Browser-local data |
+| Cloud-connected | Backend URL and publishable key | Managed authentication, PostgreSQL, shared community content |
+
+The existing cloud implementation uses AWS Amplify Gen 3. To connect your own backend, copy the environment template to `.env.local`:
 
 ```bash
-# Copy environment template
 cp .env.example .env.local
+```
 
-# Run the local Amplify Gen 3 backend (Auth + PostgreSQL + SQL migrations)
+Set the following variables using values from your own backend:
+
+```dotenv
+AMPLIFY_BACKEND_URL=
+AMPLIFY_BACKEND_PUBLISHABLE_KEY=
+```
+
+The `NEXT_PUBLIC_AMPLIFY_BACKEND_URL` and `NEXT_PUBLIC_AMPLIFY_BACKEND_PUBLISHABLE_KEY` aliases are also supported. Use a client-safe publishable key, never an administrator or service-role credential. Do not commit populated environment files.
+
+With AWS CLI v2 and the Amplify Gen 3 commands configured for your own AWS account:
+
+```bash
+# Start the local backend
 aws amplifygen3 local run
 ```
 
-Add the local backend URL and publishable key into `.env.local`:
+Run `npm run dev` in a separate terminal. Use the backend URL and publishable key returned by your local environment if they are not injected automatically.
 
-```env
-AMPLIFY_BACKEND_URL=http://localhost:4000
-AMPLIFY_BACKEND_PUBLISHABLE_KEY=your-publishable-key
-```
-
-Then start Next.js in a second terminal:
+To provision and deploy the application to your configured AWS environment:
 
 ```bash
-npm run dev
-```
-
-### 3. Deploy to AWS Amplify (Gen 3)
-
-```bash
-# Provision & deploy backend + SQL migrations + Next.js app
 aws amplifygen3 deploy
 ```
 
-Ensure `AMPLIFY_BACKEND_URL` and `AMPLIFY_BACKEND_PUBLISHABLE_KEY` are configured in your Amplify environment (automatically wired by Amplify Gen 3 deployments).
+See [deployment configuration](amplify.jsonc) and [database migrations](migrations/) for the existing implementation. Cloud deployment may incur charges depending on usage and applicable plan allowances.
 
----
+### Optional analytics
 
-## Cost-to-Run Analysis (AWS Amplify Basic Free Tier)
+Production builds can enable Google Analytics through `NEXT_PUBLIC_GA_ID`. Leave it unset to disable that integration. Aggregate sticker copy statistics are separate from Google Analytics.
 
-StickerUI is architected to run at **$0.00/month** on AWS Amplify's Basic tier:
-
-| Component | Service / Implementation | Monthly Cost (Basic Tier) | Notes |
-| --- | --- | --- | --- |
-| **Web Hosting & CDN** | AWS Amplify Hosting | **$0.00** | Static routes served from CDN; compact SVG assets |
-| **Authentication** | Amplify Gen 3 Email & Password Auth | **$0.00** | Built-in auth, no SMS/OTP fees |
-| **Database & API** | Amplify Gen 3 Scale-to-Zero PostgreSQL | **$0.00** | Auto-pauses when idle; lightweight JSONB rows & RPCs |
-| **Brand Matcher** | Deterministic client-side scoring (`lib/brand-matcher.ts`) | **$0.00** | Zero external LLM/AI API costs |
-| **PNG Canvas Export** | Client-side HTML5 Canvas (`lib/canvas-export.ts`) | **$0.00** | Rendered locally in browser at 2× resolution |
-| **Total Estimated Cost** | — | **$0.00 / month** | Fully within AWS Amplify Basic free tier |
-
----
-
-## Project Structure
+## Project structure
 
 ```text
-├── amplify.jsonc                          # AWS Amplify Gen 3 auth & migration config
-├── migrations/
-│   └── 20261206120000_init_stickerui.sql  # Tables, indexes, RLS policies & RPCs
-├── app/
-│   ├── page.tsx                           # Editorial landing page
-│   ├── stickerbook/page.tsx               # Searchable 109-sticker catalog + Brand Matcher
-│   ├── community/page.tsx                 # Public Community Sticker Kits gallery
-│   ├── kit/[slug]/page.tsx                # Shareable Sticker Kit detail & Remix page
-│   ├── studio/page.tsx                    # Interactive visual 16:9 Sticker Studio
-│   ├── studio/[slug]/page.tsx             # Public Shared Canvas showcase
-│   ├── about/page.tsx                     # Craft & architecture overview
-│   ├── changelog/page.tsx                 # Release history
-│   └── privacy/page.tsx                   # Transparent data policy & local reset
-├── components/
-│   ├── StudioProvider.tsx                 # Global session, saved pack, stats & modals
-│   ├── Navbar.tsx                         # Single-line nav, account menu & theme toggle
-│   ├── AuthModal.tsx                      # Email/Password Sign In & Sign Up modal
-│   ├── BrandMatcherModal.tsx              # Deterministic Brand Matcher studio modal
-│   ├── SavedPackDrawer.tsx                # Local Pack export + Publish Link + My Kits
-│   ├── CommunityView.tsx                  # Community Gallery UI
-│   ├── KitDetailView.tsx                  # Shareable Kit view & Remix flow
-│   ├── StudioCanvasView.tsx               # Drag/resize/export 16:9 Sticker Studio
-│   └── SharedCanvasView.tsx               # Read-only shared canvas showcase
-└── lib/
-    ├── backend.ts                         # Lazy AWS Amplify Gen 3 client wrapper
-    ├── data-service.ts                    # Dual-mode Amplify + localStorage data layer
-    ├── brand-matcher.ts                   # Zero-cost deterministic sticker matching engine
-    ├── canvas-export.ts                   # TSX, HTML+CSS & 2x PNG canvas exporters
-    └── stickers/                          # 109 parametric SVG stickers & code generators
+StickerUI/
+├── app/              # App Router pages, layouts, styles, and metadata
+├── components/       # UI, sticker customization, community, and Studio
+├── hooks/            # React hooks
+├── lib/              # Data, profiles, matching, and export utilities
+│   └── stickers/     # Sticker catalog, definitions, and code generators
+├── migrations/       # PostgreSQL schema and access policies
+├── public/           # Static artwork, icons, and preview assets
+├── scripts/          # SEO asset generation and checks
+├── docs/             # Project documentation
+└── amplify.jsonc     # Cloud deployment configuration
 ```
 
----
-
-## Scripts
+## Development commands
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start Next.js development server on port 3000 |
-| `npm run build` | Build production bundle |
-| `npm run start` | Start production server |
-| `npm run lint` | Run ESLint across the codebase |
-| `bun run seo:assets` | Render the favicon, app icons, and social images from the local logo, fonts, and sticker catalog |
-| `bun run seo:check` | Check the running server's sitemap pages, preview tags, structured data, and image responses with JavaScript disabled |
+| `npm ci` | Install locked dependencies |
+| `npm run dev` | Start the development server |
+| `npm run build` | Build for production |
+| `npm run start` | Start the production server |
+| `npm run lint` | Run ESLint |
+| `npm run seo:check -- http://localhost:3000` | Check metadata and assets on a running server |
+| `bun run seo:assets` | Regenerate icons and social preview images |
 
-### SEO and social previews
+Bun is needed for SEO asset generation. For full artwork rendering and browser-based SEO checks, install Chromium with `bunx playwright-core install chromium`.
 
-StickerUI uses `https://stickerui.ngxlabs.tech` for canonical links, preview images, structured data, the sitemap and `llms.txt`. The shared `SITE_URL` in `lib/site-url.ts` keeps generated pages and dynamic links on the same domain even when the hosting platform provides a preview URL. Rebuild after changing it.
+For self-hosted forks, review the canonical site URL in [`lib/site-url.ts`](lib/site-url.ts) before deploying. Rebuild after changing it. Standalone deployments must also serve `public/` and `.next/static/`.
 
-Publish `public/` and `.next/static/` alongside a standalone build so crawlers can fetch icons and previews. Check `/robots.txt`, `/sitemap.xml`, and `/llms.txt` on the deployed host.
+## Contributing
 
-The browser tab uses `public/favicon.svg`. Run `bun run seo:assets --favicon-only` to rebuild its ICO and PNG fallbacks without Chromium.
+Contributions are welcome, including new stickers, animation improvements, accessibility fixes, documentation, and bug reports.
 
-The app icons and social previews use `public/icon.svg`. Install Chromium once with `bunx playwright-core install chromium` for full artwork rendering and SEO checks. Run `bun run seo:assets` after updating the logo or the card designs in `scripts/render-social.mjs`. Commit the generated files with those changes.
+1. Fork the repository and create a branch for your change.
+2. Install dependencies and run the application locally.
+3. Keep changes focused and follow existing design patterns.
+4. Run `npm run lint` and `npm run build` before submitting.
+5. Open a pull request describing the change. Include screenshots or a short recording for visual changes.
 
-Run `bun run seo:check http://localhost:3000` against a local production server. The optional second argument is the expected canonical origin. The checks request assets from the server under test, so a local pass does not verify public access or search indexing.
+See the [StickerUI design language](docs/LANDING_PAGE_DESIGN_LANGUAGE.md) for visual and interaction guidelines. For bugs and feature suggestions, use [GitHub Issues](https://github.com/NaveenGumaste/StickerUI/issues). Do not include credentials or sensitive data in reports.
 
----
+## Project history
+
+StickerUI was originally built for the AWS Amplify Your Ideas hackathon in the personal-expression category. The [AWS Agent Toolkit notes](docs/AWS_AGENT_TOOLKIT.md) preserve the development and competition context.
 
 ## License
 
-Released under the [MIT License](https://opensource.org/licenses/MIT). Free for personal and commercial use.
+Released under the [MIT License](LICENSE). See the license for redistribution conditions. Third-party fonts, artwork, and dependencies may be subject to their own terms.
+
+Created by [Naveenkumar Gumaste](https://github.com/NaveenGumaste).
