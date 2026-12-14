@@ -152,7 +152,7 @@ export function Navbar({
         {/* Zone 2: Concise single-line desktop nav links + More dropdown */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium"
+          className="hidden md:flex items-center gap-3 lg:gap-6 text-sm font-medium"
         >
           {PRIMARY_NAV_LINKS.map((item) => (
             <Link
@@ -240,7 +240,7 @@ export function Navbar({
               <Volume2 className="h-4 w-4" aria-hidden="true" />
             ) : (
               <VolumeX
-                className="h-4 w-4 text-[#94A3B8] dark:text-neutral-500"
+                className="h-4 w-4 text-[#64748B] dark:text-neutral-400"
                 aria-hidden="true"
               />
             )}
@@ -269,6 +269,7 @@ export function Navbar({
                   setMoreOpen(false);
                 }}
                 aria-expanded={accountOpen}
+                aria-label={`Account menu for ${firstName}`}
                 aria-haspopup="menu"
                 className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#161616] pl-1.5 pr-2.5 text-sm font-medium text-[#0F172A] dark:text-neutral-100 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6]"
               >
@@ -285,7 +286,7 @@ export function Navbar({
                     {avatarInitial}
                   </span>
                 )}
-                <span className="max-w-[96px] truncate">{firstName}</span>
+                <span className="max-w-[96px] truncate md:max-lg:hidden">{firstName}</span>
                 <ChevronDown
                   className={`h-3.5 w-3.5 text-[#64748B] dark:text-neutral-400 transition-transform ${
                     accountOpen ? 'rotate-180' : ''
@@ -397,7 +398,7 @@ export function Navbar({
               data-sign-in
               className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#161616] px-3 text-sm font-medium text-[#0F172A] dark:text-neutral-200 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6]"
             >
-              <LogIn className="h-3.5 w-3.5 text-[#475569] dark:text-neutral-400" aria-hidden="true" />
+              <LogIn className="h-3.5 w-3.5 text-[#475569] dark:text-neutral-400 md:max-lg:hidden" aria-hidden="true" />
               <span>Sign In</span>
             </button>
           )}
@@ -409,9 +410,9 @@ export function Navbar({
             className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#2563EB] px-3.5 text-sm font-medium text-white shadow-xs hover:bg-[#1D4ED8] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#090909]"
           >
             <Bookmark className="h-4 w-4" aria-hidden="true" />
-            <span className="tabular-nums">
-              <span className="hidden xs:inline sm:inline">Saved Pack</span>
-              <span className="sm:hidden">Pack</span>
+            <span className="tabular-nums max-[370px]:hidden">
+              <span className="hidden sm:max-md:inline lg:inline">Saved </span>
+              <span className={savedCount > 0 ? 'max-[460px]:hidden' : undefined}>Pack</span>
               {savedCount > 0 ? ` (${savedCount})` : ''}
             </span>
           </button>
