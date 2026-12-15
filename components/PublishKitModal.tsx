@@ -153,6 +153,8 @@ function PublishKitModalContent({
   const vibeHintId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const skipRestoreFocusRef = useRef(false);
   const draftRevisionRef = useRef(0);
   const isMountedRef = useRef(true);
   const copyTimerRef = useRef<number | null>(null);
@@ -163,13 +165,48 @@ function PublishKitModalContent({
   const [publishing, setPublishing] = useState(false);
   const [waking, setWaking] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
-  const [publishedKit, setPublishedKit] = useState<StickerKit | null>(null);
-  const [shareUrl, setShareUrl] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [draftVersion, setDraftVersion] = useState(0);
+  const [publishedResult, setPublishedResult] = useState<{
+    kit: StickerKit;
+    shareUrl: string;
+    packSignature: string;
+    draftVersion: number;
+  } | null>(null);
+  const [copiedState, setCopiedState] = useState<string | null>(null);
 
   const [selectedStickerId, setSelectedStickerId] = useState<string | null>(
     () => savedStickers[0]?.id ?? null
   );
+
+  const packItems = useMemo<KitStickerItem[]>(
+    () =>
+      savedStickers.map((sticker) => {
+        const cfg = mergeWithDefaults(sticker, customConfigs[sticker.id]);
+        return {
+          stickerId: sticker.id,
+          color: cfg.accentColor,
+          finish: cfg.finish,
+          peel: cfg.peel,
+          motion: sticker.isStatic ? 'paused' : cfg.trigger,
+          size: cfg.size,
+        };
+      }),
+    [savedStickers, customConfigs]
+  );
+
+  const packSignature = useMemo(() => JSON.stringify(packItems), [packItems]);
+  const packSignatureRef = useRef(packSignature);
+
+  const activePublished =
+    publishedResult &&
+    publishedResult.packSignature === packSignature &&
+    publishedResult.draftVersion === draftVersion
+      ? publishedResult
+      : null;
+
+  const publishedKit = activePublished?.kit ?? null;
+  const shareUrl = activePublished?.shareUrl ?? '';
+  const copied = Boolean(shareUrl && copiedState === shareUrl);
 
   const atVibeLimit = selectedTags.length >= VIBE_LIMIT;
 
@@ -206,7 +243,15 @@ function PublishKitModalContent({
   }, [selectedSticker, selectedConfig]);
 
   useEffect(() => {
+    packSignatureRef.current = packSignature;
+  }, [packSignature]);
+
+  useEffect(() => {
     isMountedRef.current = true;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     const focusTimer = window.setTimeout(() => titleRef.current?.focus(), 30);
     return () => {
       isMountedRef.current = false;
@@ -214,18 +259,61 @@ function PublishKitModalContent({
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
+      const prev = previousFocusRef.current;
+      if (!skipRestoreFocusRef.current && prev && prev.isConnected) {
+        prev.focus();
+      }
     };
   }, []);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || publishing) return;
       const dialogs = document.querySelectorAll(
         '[role="dialog"][aria-modal="true"]'
       );
       const top = dialogs[dialogs.length - 1];
       if (top !== dialogRef.current) return;
-      onClose();
+
+      if (e.key === 'Escape') {
+        if (!publishing) onClose();
+        return;
+      }
+
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => {
+          const style = window.getComputedStyle(el);
+          return style.display !== 'none' && style.visibility !== 'hidden';
+        });
+        if (focusables.length === 0) {
+          e.preventDefault();
+          dialogRef.current.focus();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        if (e.shiftKey) {
+          if (
+            !active ||
+            active === first ||
+            !dialogRef.current.contains(active)
+          ) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (
+          !active ||
+          active === last ||
+          !dialogRef.current.contains(active)
+        ) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', handleKey);
     return () => {
@@ -235,9 +323,9 @@ function PublishKitModalContent({
 
   const clearLink = () => {
     draftRevisionRef.current += 1;
-    setShareUrl('');
-    setPublishedKit(null);
-    setCopied(false);
+    setDraftVersion((prev) => prev + 1);
+    setPublishedResult(null);
+    setCopiedState(null);
     setPublishError(null);
   };
 
@@ -274,17 +362,7 @@ function PublishKitModalContent({
     snapshot: { title: string; desc: string; tags: string[] }
   ) => {
     const submitRevision = draftRevisionRef.current;
-    const items: KitStickerItem[] = savedStickers.map((sticker) => {
-      const cfg = mergeWithDefaults(sticker, customConfigs[sticker.id]);
-      return {
-        stickerId: sticker.id,
-        color: cfg.accentColor,
-        finish: cfg.finish,
-        peel: cfg.peel,
-        motion: sticker.isStatic ? 'paused' : cfg.trigger,
-        size: cfg.size,
-      };
-    });
+    const submitPackSignature = packSignatureRef.current;
 
     setPublishing(true);
     setPublishError(null);
@@ -296,7 +374,7 @@ function PublishKitModalContent({
           title: snapshot.title || 'My Sticker Kit',
           description: snapshot.desc,
           tags: snapshot.tags,
-          items,
+          items: packItems,
           creatorName: authedUser.name,
         },
         {
@@ -306,7 +384,11 @@ function PublishKitModalContent({
         }
       );
 
-      if (!isMountedRef.current || draftRevisionRef.current !== submitRevision) {
+      if (
+        !isMountedRef.current ||
+        draftRevisionRef.current !== submitRevision ||
+        packSignatureRef.current !== submitPackSignature
+      ) {
         return;
       }
 
@@ -315,8 +397,12 @@ function PublishKitModalContent({
         return;
       }
 
-      setPublishedKit(result.kit);
-      setShareUrl(`${window.location.origin}/kit/${result.kit.slug}`);
+      setPublishedResult({
+        kit: result.kit,
+        shareUrl: `${window.location.origin}/kit/${result.kit.slug}`,
+        packSignature: submitPackSignature,
+        draftVersion: submitRevision,
+      });
       playSuccessPop();
       onPublished?.(result.kit);
     } finally {
@@ -358,14 +444,15 @@ function PublishKitModalContent({
 
   const handleCopy = async () => {
     if (!shareUrl) return;
-    await copyToClipboard(shareUrl);
+    const copiedUrl = shareUrl;
+    await copyToClipboard(copiedUrl);
     playSuccessPop();
-    setCopied(true);
+    setCopiedState(copiedUrl);
     if (copyTimerRef.current !== null) {
       window.clearTimeout(copyTimerRef.current);
     }
     copyTimerRef.current = window.setTimeout(() => {
-      setCopied(false);
+      setCopiedState((prev) => (prev === copiedUrl ? null : prev));
       copyTimerRef.current = null;
     }, 1800);
   };
@@ -393,7 +480,8 @@ function PublishKitModalContent({
   return (
     <div
       ref={dialogRef}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      tabIndex={-1}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 focus:outline-none"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -446,7 +534,7 @@ function PublishKitModalContent({
           <form
             id={formId}
             onSubmit={handleSubmit}
-            className="flex flex-col p-6 lg:col-span-5 lg:border-r border-b lg:border-b-0 border-[#E4E7EC] dark:border-neutral-800/80"
+            className="flex flex-col p-6 lg:col-span-5 lg:min-h-0 lg:overflow-y-auto studio-scrollbar lg:border-r border-b lg:border-b-0 border-[#E4E7EC] dark:border-neutral-800/80"
           >
             <div className="space-y-4">
               <div>
@@ -802,7 +890,7 @@ function PublishKitModalContent({
           </form>
 
           {/* Right Column: Pure Sticker Gallery */}
-          <aside className="flex flex-col bg-[#F8FAFC]/80 dark:bg-[#161616]/75 p-6 lg:col-span-7">
+          <aside className="flex flex-col bg-[#F8FAFC]/80 dark:bg-[#161616]/75 p-6 lg:col-span-7 lg:min-h-0 lg:overflow-y-auto studio-scrollbar">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-[#0F172A] dark:text-neutral-200">
@@ -906,6 +994,7 @@ function PublishKitModalContent({
               type="button"
               onClick={() => {
                 playClickPop(0.75);
+                skipRestoreFocusRef.current = true;
                 onManagePack();
               }}
               disabled={publishing}
