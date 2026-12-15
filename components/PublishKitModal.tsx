@@ -874,12 +874,16 @@ function PublishKitModalContent({
                   className="overflow-hidden"
                 >
                   <motion.div
+                    role="status"
                     initial={{ y: 8, scale: 0.98 }}
                     animate={{ y: 0, scale: 1 }}
                     exit={{ y: 4, scale: 0.98 }}
                     transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                     className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3.5 space-y-2.5"
                   >
+                    <span className="sr-only" aria-live="polite">
+                      {copied ? 'Shareable link copied to clipboard.' : ''}
+                    </span>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
                         Link ready to share

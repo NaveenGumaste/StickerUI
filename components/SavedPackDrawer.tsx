@@ -73,6 +73,7 @@ export function SavedPackDrawer({
   const [myKits, setMyKits] = useState<StickerKit[]>([]);
   const [loadingMyKits, setLoadingMyKits] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
@@ -92,19 +93,17 @@ export function SavedPackDrawer({
       }
       wasOpenRef.current = true;
       const timer = window.setTimeout(() => closeButtonRef.current?.focus(), 30);
-      const handleKey = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') handleClose();
-      };
-      window.addEventListener('keydown', handleKey);
       return () => {
         window.clearTimeout(timer);
-        window.removeEventListener('keydown', handleKey);
       };
     }
 
     if (wasOpenRef.current) {
       wasOpenRef.current = false;
-      if (!document.querySelector('[role="dialog"][aria-modal="true"]')) {
+      const otherModalOpen = Array.from(
+        document.querySelectorAll('[role="dialog"][aria-modal="true"]')
+      ).some((el) => el !== dialogRef.current);
+      if (!otherModalOpen) {
         const prev = previousFocusRef.current;
         if (prev && prev.isConnected) {
           prev.focus();
@@ -113,6 +112,17 @@ export function SavedPackDrawer({
         }
       }
     }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+    };
   }, [open, handleClose]);
 
   const refreshMyKits = useCallback(async (ownerId: string) => {
@@ -220,6 +230,7 @@ export function SavedPackDrawer({
     <AnimatePresence>
       {open && (
         <div
+          ref={dialogRef}
           className="fixed inset-0 z-50 flex justify-end"
           role="dialog"
           aria-modal="true"
@@ -330,8 +341,8 @@ export function SavedPackDrawer({
                         Your sticker pack is empty
                       </p>
                       <p className="mt-1.5 max-w-xs text-sm text-[#64748B] dark:text-neutral-400">
-                        Bookmark stickers from the Stickerbook to export them as
-                        one React file or publish a shareable kit link.
+                        Bookmark stickers from the Stickerbook to customize and
+                        export them as one React file.
                       </p>
                       <Link
                         href="/stickerbook"
@@ -450,8 +461,8 @@ export function SavedPackDrawer({
                         No published kits yet
                       </p>
                       <p className="mt-1 max-w-xs text-xs text-[#64748B] dark:text-neutral-400">
-                        Save stickers to your Local Pack, then use Saved Pack in
-                        the top bar to publish a remixable kit URL.
+                        Save stickers to your Local Pack, then use Publish Your
+                        Pack on the Community page to share a remixable kit URL.
                       </p>
                       <button
                         type="button"
