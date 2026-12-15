@@ -8,8 +8,6 @@ import {
   Copy,
   ExternalLink,
   FolderHeart,
-  Loader2,
-  Share2,
   SlidersHorizontal,
   Trash2,
   X,
@@ -28,11 +26,8 @@ import {
 import {
   deleteKit,
   getCachedMyKitsSnapshot,
-  KIT_VIBE_TAGS,
   listMyKits,
-  publishKit,
   type AuthUser,
-  type KitStickerItem,
   type StickerKit,
 } from '@/lib/data-service';
 import { StickerRenderer } from './StickerRenderer';
@@ -72,16 +67,6 @@ export function SavedPackDrawer({
   const [tabOverride, setTabOverride] = useState<SavedPackTab | null>(null);
   const activeTab: SavedPackTab = open ? (tabOverride ?? initialTab) : initialTab;
   const [copiedBundle, setCopiedBundle] = useState(false);
-
-  // Publish shareable kit form state
-  const [showPublishForm, setShowPublishForm] = useState(false);
-  const [kitTitle, setKitTitle] = useState('');
-  const [kitDesc, setKitDesc] = useState('');
-  const [selectedTags, setSelectedTags] = useState<string[]>(['SaaS']);
-  const [publishing, setPublishing] = useState(false);
-  const [waking, setWaking] = useState(false);
-  const [publishError, setPublishError] = useState<string | null>(null);
-  const [publishedKit, setPublishedKit] = useState<StickerKit | null>(null);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
   // My Kits tab state
@@ -189,92 +174,6 @@ export function SavedPackDrawer({
     window.setTimeout(() => {
       setCopiedSlug((prev) => (prev === slug ? null : prev));
     }, 1800);
-  };
-
-  const toggleVibeTag = (tag: string) => {
-    setSelectedTags((prev) =>
-      prev.includes(tag)
-        ? prev.filter((t) => t !== tag)
-        : prev.length < 4
-          ? [...prev, tag]
-          : prev
-    );
-  };
-
-  const executePublish = async (
-    authedUser: AuthUser,
-    snapshot: { title: string; desc: string; tags: string[] }
-  ) => {
-    const items: KitStickerItem[] = savedStickers.map((sticker) => {
-      const cfg = mergeWithDefaults(sticker, customConfigs[sticker.id]);
-      return {
-        stickerId: sticker.id,
-        color: cfg.accentColor,
-        finish: cfg.finish,
-        peel: cfg.peel,
-        motion: sticker.isStatic ? 'paused' : cfg.trigger,
-        size: cfg.size,
-      };
-    });
-
-    setPublishing(true);
-    setPublishError(null);
-    setWaking(false);
-
-    try {
-      const result = await publishKit(
-        {
-          title: snapshot.title || 'My Sticker Kit',
-          description: snapshot.desc,
-          tags: snapshot.tags,
-          items,
-          creatorName: authedUser.name,
-        },
-        { onWaking: () => setWaking(true) }
-      );
-
-      if (result.error || !result.kit) {
-        setPublishError(result.error || 'Could not publish kit.');
-        return;
-      }
-
-      setPublishedKit(result.kit);
-      setKitTitle('');
-      setKitDesc('');
-      setShowPublishForm(false);
-      void refreshMyKits(authedUser.id);
-    } finally {
-      setPublishing(false);
-      setWaking(false);
-    }
-  };
-
-  const handlePublishSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (savedStickers.length === 0) return;
-    const trimmedTitle = kitTitle.trim();
-    if (trimmedTitle.length < 2) {
-      setPublishError('Enter a kit title (at least 2 characters).');
-      return;
-    }
-
-    const snapshot = {
-      title: trimmedTitle,
-      desc: kitDesc.trim(),
-      tags: selectedTags,
-    };
-
-    if (!user) {
-      onRequireAuth(
-        'Sign in to publish your sticker pack as a permanent shareable link.',
-        (authedUser) => {
-          void executePublish(authedUser, snapshot);
-        }
-      );
-      return;
-    }
-
-    void executePublish(user, snapshot);
   };
 
   const handleDeleteKit = async (kitId: string) => {
@@ -397,46 +296,6 @@ export function SavedPackDrawer({
             <div className="flex-1 overflow-y-auto px-6 py-5">
               {activeTab === 'pack' ? (
                 <>
-                  {/* Published Confirmation Banner */}
-                  {publishedKit && (
-                    <div className="mb-4 rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3.5 text-xs">
-                      <p className="font-semibold text-emerald-800 dark:text-emerald-300">
-                        Published &ldquo;{publishedKit.title}&rdquo;
-                      </p>
-                      <p className="mt-1 font-mono text-[11px] text-emerald-900 dark:text-emerald-200 truncate">
-                        /kit/{publishedKit.slug}
-                      </p>
-                      <div className="mt-2.5 flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleCopyKitUrl(publishedKit.slug)}
-                          className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1.5 font-semibold text-white hover:bg-emerald-700 cursor-pointer"
-                        >
-                          {copiedSlug === publishedKit.slug ? (
-                            <>
-                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Copied Link</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Copy Link</span>
-                            </>
-                          )}
-                        </button>
-                        <Link
-                          href={`/kit/${publishedKit.slug}`}
-                          prefetch={true}
-                          onClick={onClose}
-                          className="inline-flex items-center gap-1 rounded-md border border-emerald-600/40 bg-white dark:bg-[#141414] px-2.5 py-1.5 font-medium text-emerald-800 dark:text-emerald-300"
-                        >
-                          <span>View Kit</span>
-                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                        </Link>
-                      </div>
-                    </div>
-                  )}
-
                   {savedStickers.length === 0 ? (
                     <div className="flex h-full flex-col items-center justify-center text-center py-12">
                       <p className="font-display text-base font-semibold text-[#0F172A] dark:text-white">
@@ -517,131 +376,6 @@ export function SavedPackDrawer({
                           );
                         })}
                       </ul>
-
-                      {/* Publish Shareable Kit Panel */}
-                      <div className="rounded-xl border border-[#E4E7EC] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#171717] p-4">
-                        <div className="flex items-center justify-between gap-2">
-                          <div>
-                            <p className="text-xs font-semibold text-[#0F172A] dark:text-white">
-                              Shareable Sticker Kit
-                            </p>
-                            <p className="text-[11px] text-[#64748B] dark:text-neutral-400">
-                              Publish a permanent `/kit/[slug]` page others can remix.
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowPublishForm((prev) => !prev);
-                              setPublishError(null);
-                            }}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] dark:border-neutral-700 bg-white dark:bg-[#222222] px-2.5 py-1.5 text-xs font-medium text-[#0F172A] dark:text-white hover:bg-[#F1F5F9] dark:hover:bg-[#2A2A2A] cursor-pointer whitespace-nowrap shrink-0"
-                          >
-                            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>{showPublishForm ? 'Hide' : 'Publish Link'}</span>
-                          </button>
-                        </div>
-
-                        {showPublishForm && (
-                          <form
-                            onSubmit={handlePublishSubmit}
-                            className="mt-4 space-y-3 border-t border-[#E4E7EC] dark:border-neutral-800 pt-3.5"
-                          >
-                            <div>
-                              <label
-                                htmlFor="publish-kit-title"
-                                className="block text-[11px] font-medium text-[#334155] dark:text-neutral-300"
-                              >
-                                Kit Title
-                              </label>
-                              <input
-                                id="publish-kit-title"
-                                type="text"
-                                required
-                                maxLength={100}
-                                value={kitTitle}
-                                onChange={(e) => setKitTitle(e.target.value)}
-                                placeholder="e.g. Fintech Dashboard Pack"
-                                className="mt-1 w-full rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#121212] px-3 py-2 text-xs text-[#0F172A] dark:text-neutral-100 placeholder:text-[#64748B] focus:border-[#2563EB] focus:outline-none"
-                              />
-                            </div>
-
-                            <div>
-                              <label
-                                htmlFor="publish-kit-desc"
-                                className="block text-[11px] font-medium text-[#334155] dark:text-neutral-300"
-                              >
-                                Description (optional)
-                              </label>
-                              <textarea
-                                id="publish-kit-desc"
-                                rows={2}
-                                maxLength={400}
-                                value={kitDesc}
-                                onChange={(e) => setKitDesc(e.target.value)}
-                                placeholder="What kind of project is this sticker set tuned for?"
-                                className="mt-1 w-full rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#121212] px-3 py-2 text-xs text-[#0F172A] dark:text-neutral-100 placeholder:text-[#64748B] focus:border-[#2563EB] focus:outline-none resize-none"
-                              />
-                            </div>
-
-                            <div>
-                              <span className="block text-[11px] font-medium text-[#334155] dark:text-neutral-300">
-                                Vibe Tags
-                              </span>
-                              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                                {KIT_VIBE_TAGS.map((tag) => {
-                                  const active = selectedTags.includes(tag);
-                                  return (
-                                    <button
-                                      key={tag}
-                                      type="button"
-                                      onClick={() => toggleVibeTag(tag)}
-                                      className={`rounded-md border px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                                        active
-                                          ? 'border-[#2563EB] dark:border-[#3B82F6] bg-[#2563EB]/10 dark:bg-[#3B82F6]/20 text-[#1D4ED8] dark:text-[#60A5FA]'
-                                          : 'border-[#E2E8F0] dark:border-neutral-800 bg-white dark:bg-[#121212] text-[#475569] dark:text-neutral-400'
-                                      }`}
-                                    >
-                                      {tag}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </div>
-
-                            {publishError && (
-                              <p
-                                role="alert"
-                                className="text-xs text-[#DC2626] dark:text-red-400"
-                              >
-                                {publishError}
-                              </p>
-                            )}
-
-                            <button
-                              type="submit"
-                              disabled={publishing}
-                              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#111111] dark:bg-white px-3.5 py-2 text-xs font-semibold text-white dark:text-neutral-950 hover:bg-[#262626] dark:hover:bg-neutral-200 disabled:opacity-60 transition-colors cursor-pointer"
-                            >
-                              {publishing && (
-                                <Loader2
-                                  className="h-3.5 w-3.5 animate-spin"
-                                  aria-hidden="true"
-                                />
-                              )}
-                              <span>
-                                {publishing
-                                  ? waking
-                                    ? 'Waking backend...'
-                                    : 'Publishing...'
-                                  : user
-                                    ? 'Publish Shareable Kit'
-                                    : 'Sign In & Publish Kit'}
-                              </span>
-                            </button>
-                          </form>
-                        )}
-                      </div>
                     </div>
                   )}
                 </>
@@ -658,8 +392,7 @@ export function SavedPackDrawer({
                         Sign in to view your published kits
                       </p>
                       <p className="mt-1 max-w-xs text-xs text-[#64748B] dark:text-neutral-400">
-                        Manage permanent `/kit/[slug]` links you have published
-                        from your Saved Pack or Brand Matcher.
+                        Manage the kits you have shared.
                       </p>
                       <button
                         type="button"

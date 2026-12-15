@@ -33,7 +33,7 @@ const SORT_TABS: { id: KitSortMode; label: string }[] = [
 ];
 
 export function CommunityView() {
-  const { loadKitIntoPack, openSavedPack, openBrandMatcher } = useStudio();
+  const { loadKitIntoPack, openShareKit, openBrandMatcher } = useStudio();
   const [sortBy, setSortBy] = useState<KitSortMode>('trending');
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [kits, setKits] = useState<StickerKit[]>([]);
@@ -151,7 +151,7 @@ export function CommunityView() {
 
           <button
             type="button"
-            onClick={() => openSavedPack('pack')}
+            onClick={openShareKit}
             className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-[#1D4ED8] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 active:scale-[0.98] transition-all whitespace-nowrap cursor-pointer"
           >
             <Share2 className="h-4 w-4" aria-hidden="true" />
