@@ -79,18 +79,27 @@ const FINISH_OPTIONS: {
 const FIELD_CLASS =
   'w-full rounded-xl border border-[#CBD5E1] dark:border-neutral-800 bg-[#F8FAFC] dark:bg-[#181818] px-3.5 py-2.5 text-sm text-[#0F172A] dark:text-neutral-100 placeholder:text-[#64748B] dark:placeholder:text-neutral-500 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:bg-white dark:focus:bg-[#1A1A1A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all';
 
-async function copyToClipboard(text: string) {
+async function copyToClipboard(text: string): Promise<boolean> {
   try {
+    if (!navigator.clipboard?.writeText) {
+      throw new Error('Clipboard API unavailable');
+    }
     await navigator.clipboard.writeText(text);
+    return true;
   } catch {
     const textarea = document.createElement('textarea');
     textarea.value = text;
     textarea.style.position = 'fixed';
     textarea.style.opacity = '0';
     document.body.appendChild(textarea);
-    textarea.select();
-    document.execCommand('copy');
-    document.body.removeChild(textarea);
+    try {
+      textarea.select();
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      document.body.removeChild(textarea);
+    }
   }
 }
 
@@ -165,6 +174,10 @@ function PublishKitModalContent({
   const [publishing, setPublishing] = useState(false);
   const [waking, setWaking] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
+  const [staleNotice, setStaleNotice] = useState<{
+    title: string;
+    slug: string;
+  } | null>(null);
   const [draftVersion, setDraftVersion] = useState(0);
   const [publishedResult, setPublishedResult] = useState<{
     kit: StickerKit;
@@ -173,6 +186,7 @@ function PublishKitModalContent({
     draftVersion: number;
   } | null>(null);
   const [copiedState, setCopiedState] = useState<string | null>(null);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   const [selectedStickerId, setSelectedStickerId] = useState<string | null>(
     () => savedStickers[0]?.id ?? null
@@ -248,6 +262,8 @@ function PublishKitModalContent({
 
   useEffect(() => {
     isMountedRef.current = true;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
@@ -255,6 +271,7 @@ function PublishKitModalContent({
     const focusTimer = window.setTimeout(() => titleRef.current?.focus(), 30);
     return () => {
       isMountedRef.current = false;
+      document.body.style.overflow = prevOverflow;
       window.clearTimeout(focusTimer);
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
@@ -282,9 +299,10 @@ function PublishKitModalContent({
       if (e.key === 'Tab' && dialogRef.current) {
         const focusables = Array.from(
           dialogRef.current.querySelectorAll<HTMLElement>(
-            'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])'
           )
         ).filter((el) => {
+          if (el.closest('[hidden], [inert]')) return false;
           const style = window.getComputedStyle(el);
           return style.display !== 'none' && style.visibility !== 'hidden';
         });
@@ -326,7 +344,9 @@ function PublishKitModalContent({
     setDraftVersion((prev) => prev + 1);
     setPublishedResult(null);
     setCopiedState(null);
+    setCopyFailed(false);
     setPublishError(null);
+    setStaleNotice(null);
   };
 
   const toggleVibeTag = (tag: string) => {
@@ -359,13 +379,18 @@ function PublishKitModalContent({
 
   const executePublish = async (
     authedUser: AuthUser,
-    snapshot: { title: string; desc: string; tags: string[] }
+    snapshot: {
+      title: string;
+      desc: string;
+      tags: string[];
+      items: KitStickerItem[];
+      revision: number;
+      packSignature: string;
+    }
   ) => {
-    const submitRevision = draftRevisionRef.current;
-    const submitPackSignature = packSignatureRef.current;
-
     setPublishing(true);
     setPublishError(null);
+    setStaleNotice(null);
     setWaking(false);
 
     try {
@@ -374,7 +399,7 @@ function PublishKitModalContent({
           title: snapshot.title || 'My Sticker Kit',
           description: snapshot.desc,
           tags: snapshot.tags,
-          items: packItems,
+          items: snapshot.items,
           creatorName: authedUser.name,
         },
         {
@@ -384,27 +409,34 @@ function PublishKitModalContent({
         }
       );
 
-      if (
-        !isMountedRef.current ||
-        draftRevisionRef.current !== submitRevision ||
-        packSignatureRef.current !== submitPackSignature
-      ) {
-        return;
-      }
+      if (!isMountedRef.current) return;
+
+      const isCurrentDraft =
+        draftRevisionRef.current === snapshot.revision &&
+        packSignatureRef.current === snapshot.packSignature;
 
       if (result.error || !result.kit) {
-        setPublishError(result.error || 'Could not publish kit.');
+        if (isCurrentDraft) {
+          setPublishError(result.error || 'Could not publish kit.');
+        }
         return;
       }
 
+      playSuccessPop();
+      onPublished?.(result.kit);
       setPublishedResult({
         kit: result.kit,
         shareUrl: `${window.location.origin}/kit/${result.kit.slug}`,
-        packSignature: submitPackSignature,
-        draftVersion: submitRevision,
+        packSignature: snapshot.packSignature,
+        draftVersion: snapshot.revision,
       });
-      playSuccessPop();
-      onPublished?.(result.kit);
+
+      if (!isCurrentDraft) {
+        setStaleNotice({
+          title: result.kit.title,
+          slug: result.kit.slug,
+        });
+      }
     } finally {
       if (isMountedRef.current) {
         setPublishing(false);
@@ -415,7 +447,7 @@ function PublishKitModalContent({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (savedStickers.length === 0 || publishing) return;
+    if (savedStickers.length === 0 || publishing || activePublished) return;
     const trimmedTitle = kitTitle.trim();
     if (trimmedTitle.length < 2) {
       setPublishError('Enter a kit title (at least 2 characters).');
@@ -427,6 +459,9 @@ function PublishKitModalContent({
       title: trimmedTitle,
       desc: kitDesc.trim().slice(0, DESCRIPTION_LIMIT),
       tags: selectedTags,
+      items: packItems,
+      revision: draftRevisionRef.current,
+      packSignature: packSignatureRef.current,
     };
 
     if (!user) {
@@ -445,7 +480,13 @@ function PublishKitModalContent({
   const handleCopy = async () => {
     if (!shareUrl) return;
     const copiedUrl = shareUrl;
-    await copyToClipboard(copiedUrl);
+    const ok = await copyToClipboard(copiedUrl);
+    if (!isMountedRef.current) return;
+    if (!ok) {
+      setCopyFailed(true);
+      return;
+    }
+    setCopyFailed(false);
     playSuccessPop();
     setCopiedState(copiedUrl);
     if (copyTimerRef.current !== null) {
@@ -742,7 +783,7 @@ function PublishKitModalContent({
 
                     <label
                       title="Custom accent color"
-                      className={`relative flex h-5 w-5 items-center justify-center rounded-full border-2 transition-transform ${
+                      className={`relative flex h-5 w-5 items-center justify-center rounded-full border-2 transition-transform focus-within:ring-2 focus-within:ring-[#2563EB] dark:focus-within:ring-[#60A5FA] focus-within:ring-offset-1 ${
                         publishing
                           ? 'opacity-50 cursor-not-allowed'
                           : 'cursor-pointer'
@@ -883,7 +924,50 @@ function PublishKitModalContent({
                         )}
                       </button>
                     </div>
+                    {copyFailed && (
+                      <p
+                        role="status"
+                        className="text-[11px] text-amber-800 dark:text-amber-300"
+                      >
+                        Could not copy automatically — select the link above and
+                        press Ctrl/Cmd+C.
+                      </p>
+                    )}
                   </motion.div>
+                </motion.div>
+              )}
+
+              {!shareUrl && staleNotice && (
+                <motion.div
+                  key="stale-publish-banner"
+                  initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                  animate={{ opacity: 1, height: 'auto', marginTop: 16 }}
+                  exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                  transition={{
+                    height: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+                    marginTop: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+                    opacity: { duration: 0.2 },
+                  }}
+                  className="overflow-hidden"
+                >
+                  <div
+                    role="status"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-900 dark:text-emerald-200"
+                  >
+                    <span>
+                      Published &ldquo;{staleNotice.title}&rdquo; before your
+                      latest changes. Create link again for the updated pack.
+                    </span>
+                    <Link
+                      href={`/kit/${staleNotice.slug}`}
+                      prefetch={true}
+                      onClick={onClose}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white dark:bg-[#141414] px-2.5 py-0.5 text-[11px] font-medium text-emerald-800 dark:text-emerald-300 border border-emerald-600/30 hover:bg-emerald-50 dark:hover:bg-[#1D1D1D] transition-colors"
+                    >
+                      <span>Open</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </Link>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -1016,7 +1100,11 @@ function PublishKitModalContent({
             <button
               type="submit"
               form={formId}
-              disabled={publishing || savedStickers.length === 0}
+              disabled={
+                publishing ||
+                savedStickers.length === 0 ||
+                Boolean(activePublished)
+              }
               className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-xs hover:bg-[#1D4ED8] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer whitespace-nowrap"
             >
               {publishing ? (

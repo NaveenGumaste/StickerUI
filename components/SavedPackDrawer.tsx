@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -73,6 +73,9 @@ export function SavedPackDrawer({
   const [myKits, setMyKits] = useState<StickerKit[]>([]);
   const [loadingMyKits, setLoadingMyKits] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
 
   const handleClose = useCallback(() => {
     setTabOverride(null);
@@ -80,12 +83,36 @@ export function SavedPackDrawer({
   }, [onClose]);
 
   useEffect(() => {
-    if (!open) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleClose();
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    if (open) {
+      if (!wasOpenRef.current) {
+        previousFocusRef.current =
+          document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : null;
+      }
+      wasOpenRef.current = true;
+      const timer = window.setTimeout(() => closeButtonRef.current?.focus(), 30);
+      const handleKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') handleClose();
+      };
+      window.addEventListener('keydown', handleKey);
+      return () => {
+        window.clearTimeout(timer);
+        window.removeEventListener('keydown', handleKey);
+      };
+    }
+
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      if (!document.querySelector('[role="dialog"][aria-modal="true"]')) {
+        const prev = previousFocusRef.current;
+        if (prev && prev.isConnected) {
+          prev.focus();
+        } else {
+          document.querySelector<HTMLElement>('[data-saved-pack]')?.focus();
+        }
+      }
+    }
   }, [open, handleClose]);
 
   const refreshMyKits = useCallback(async (ownerId: string) => {
@@ -243,6 +270,7 @@ export function SavedPackDrawer({
                   </p>
                 </div>
                 <button
+                  ref={closeButtonRef}
                   type="button"
                   onClick={handleClose}
                   aria-label="Close Saved Pack"
