@@ -359,9 +359,18 @@ function PublishKitModalContent({
     clearLink();
   };
 
-  const patchSelectedConfig = (patch: Partial<StickerConfig>) => {
+  const patchSelectedConfig = (
+    patch: Partial<Pick<StickerConfig, 'finish' | 'accentColor'>>
+  ) => {
     if (!selectedSticker || !selectedConfig) return;
-    onUpdateConfig(selectedSticker.id, { ...selectedConfig, ...patch });
+    const nextConfig = { ...selectedConfig, ...patch };
+    if (
+      nextConfig.finish === selectedConfig.finish &&
+      nextConfig.accentColor.toLowerCase() === selectedConfig.accentColor.toLowerCase()
+    ) {
+      return;
+    }
+    onUpdateConfig(selectedSticker.id, nextConfig);
     clearLink();
   };
 
