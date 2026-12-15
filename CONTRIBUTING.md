@@ -6,7 +6,7 @@ Please read the [Code of Conduct](CODE_OF_CONDUCT.md) before participating.
 
 ## Getting started
 
-You need Git, Node.js 20+, and npm 10+.
+You need Git, Node.js 22.12.0 or later, and npm 10+.
 
 1. Fork [StickerUI](https://github.com/NaveenGumaste/StickerUI) on GitHub.
 2. Clone your fork and create a focused branch from the development branch:

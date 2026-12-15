@@ -39,7 +39,7 @@ StickerUI is an open-source collection of animated and static die-cut vector sti
 ### Prerequisites
 
 - Git
-- Node.js 20+
+- Node.js 22.12.0 or later
 - npm 10+
 
 ### Run locally
@@ -66,7 +66,7 @@ StickerUI supports two operating modes:
 | Local preview | No backend variables | Browser-local data |
 | Cloud-connected | Backend URL and publishable key | Managed authentication, PostgreSQL, shared community content |
 
-The existing cloud implementation uses AWS Amplify Gen 3. To connect your own backend, copy the environment template to `.env.local`:
+The existing cloud implementation uses AWS Amplify Gen 3. To connect a separately started frontend to your own cloud backend, copy the environment template to `.env.local`:
 
 ```bash
 cp .env.example .env.local
@@ -81,14 +81,20 @@ AMPLIFY_BACKEND_PUBLISHABLE_KEY=
 
 The `NEXT_PUBLIC_AMPLIFY_BACKEND_URL` and `NEXT_PUBLIC_AMPLIFY_BACKEND_PUBLISHABLE_KEY` aliases are also supported. Use a client-safe publishable key, never an administrator or service-role credential. Do not commit populated environment files.
 
-With AWS CLI v2 and the Amplify Gen 3 commands configured for your own AWS account:
+With AWS CLI v2, the Amplify Gen 3 commands, and Docker or Finch running:
 
 ```bash
-# Start the local backend
+# Start the local backend and frontend
 aws amplifygen3 local run
 ```
 
-Run `npm run dev` in a separate terminal. Use the backend URL and publishable key returned by your local environment if they are not injected automatically.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ad2c92cc784c5849389cca981e85bf04eb540a6dd24543a9af4610b037500b1e -->
+
+Open the frontend URL printed by the command. The frontend receives the local backend configuration automatically.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 To provision and deploy the application to your configured AWS environment:
 
@@ -127,12 +133,20 @@ StickerUI/
 | `npm run build` | Build for production |
 | `npm run start` | Start the production server |
 | `npm run lint` | Run ESLint |
-| `npm run seo:check -- http://localhost:3000` | Check metadata and assets on a running server |
+| `npm run seo:check -- http://localhost:3000` | Check metadata and assets on a running server; accepts an optional second argument for the expected canonical origin |
 | `bun run seo:assets` | Regenerate icons and social preview images |
 
 Bun is needed for SEO asset generation. For full artwork rendering and browser-based SEO checks, install Chromium with `bunx playwright-core install chromium`.
 
-For self-hosted forks, review the canonical site URL in [`lib/site-url.ts`](lib/site-url.ts) before deploying. Rebuild after changing it. Standalone deployments must also serve `public/` and `.next/static/`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ff7f44bcca732c47eb51a2fab0066ef522104d94a2c785bb9cd7cc48360ca189 -->
+
+For self-hosted forks, set `SITE_URL` in [`lib/site-url.ts`](lib/site-url.ts) to your canonical site URL and rebuild. Pass that origin as the second argument to `seo:check`, for example `npm run seo:check -- http://localhost:3000 https://example.com`. Without it, the check expects `https://stickerui.ngxlabs.tech`.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Standalone deployments must also serve `public/` and `.next/static/`.
 
 ## Contributing
 
