@@ -439,8 +439,8 @@ export function BrandMatcherModal({
                     <p className="font-semibold text-emerald-800 dark:text-emerald-300">
                       Kit published! Shareable link ready:
                     </p>
-                    <p className="mt-0.5 font-mono text-[11px] text-emerald-900 dark:text-emerald-200 truncate">
-                      /kit/{publishedKit.slug}
+                    <p className="mt-0.5 text-xs text-emerald-900 dark:text-emerald-200 truncate">
+                      {`${window.location.origin}/kit/${publishedKit.slug}`}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">

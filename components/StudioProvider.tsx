@@ -82,6 +82,11 @@ const BrandMatcherModal = dynamic(
   { ssr: false }
 );
 
+const PublishKitModal = dynamic(
+  () => import('./PublishKitModal').then((mod) => mod.PublishKitModal),
+  { ssr: false }
+);
+
 export type ThemeMode = 'light' | 'dark';
 
 const SAVED_STORAGE_KEY = 'stickerui:saved-pack:v1';
@@ -164,6 +169,7 @@ interface StudioContextValue {
   toggleSave: (id: string) => void;
   selectSticker: (sticker: StickerDefinition, overrideConfig?: Partial<StickerConfig>) => void;
   openSavedPack: (tab?: SavedPackTab) => void;
+  openShareKit: () => void;
   loadKitIntoPack: (items: KitStickerItem[]) => void;
   clearAllLocalData: () => void;
   user: AuthUser | null;
@@ -204,6 +210,8 @@ export function StudioProvider({
   );
   const [hasOpenedInspector, setHasOpenedInspector] = useState(false);
   const [isPackOpen, setIsPackOpen] = useState(false);
+  const [shareKitOpen, setShareKitOpen] = useState(false);
+  const [hasOpenedShareKit, setHasOpenedShareKit] = useState(false);
   const [packInitialTab, setPackInitialTab] = useState<SavedPackTab>('pack');
   const [hasOpenedPack, setHasOpenedPack] = useState(false);
 
@@ -669,6 +677,12 @@ export function StudioProvider({
     setIsPackOpen(true);
   }, []);
 
+  const openShareKit = useCallback(() => {
+    playClickPop(0.75);
+    setHasOpenedShareKit(true);
+    setShareKitOpen(true);
+  }, []);
+
   const loadKitIntoPack = useCallback(
     (items: KitStickerItem[]) => {
       const applyWithCatalog = (catalog: StickerDefinition[]) => {
@@ -711,15 +725,22 @@ export function StudioProvider({
     [savedIds, customConfigs, fullCatalog]
   );
 
+  const updateStickerConfig = useCallback(
+    (id: string, next: StickerConfig) => {
+      writeStorageString(
+        CONFIG_STORAGE_KEY,
+        JSON.stringify({ ...customConfigs, [id]: next })
+      );
+    },
+    [customConfigs]
+  );
+
   const updateConfig = useCallback(
     (next: StickerConfig) => {
       if (!selectedSticker) return;
-      writeStorageString(
-        CONFIG_STORAGE_KEY,
-        JSON.stringify({ ...customConfigs, [selectedSticker.id]: next })
-      );
+      updateStickerConfig(selectedSticker.id, next);
     },
-    [customConfigs, selectedSticker]
+    [selectedSticker, updateStickerConfig]
   );
 
   const clearAllLocalData = useCallback(() => {
@@ -802,6 +823,7 @@ export function StudioProvider({
       toggleSave,
       selectSticker,
       openSavedPack,
+      openShareKit,
       loadKitIntoPack,
       clearAllLocalData,
       user,
@@ -828,6 +850,7 @@ export function StudioProvider({
       toggleSave,
       selectSticker,
       openSavedPack,
+      openShareKit,
       loadKitIntoPack,
       clearAllLocalData,
       user,
@@ -855,7 +878,7 @@ export function StudioProvider({
           profile={profile}
           onSetTheme={setTheme}
           onToggleSound={toggleSound}
-          onOpenSavedPack={() => openSavedPack('pack')}
+          onOpenSavedPack={openShareKit}
           onOpenMyKits={() => openSavedPack('my-kits')}
           onOpenAuth={() => openAuthModal({ mode: 'signin' })}
           onSignOut={() => void handleSignOut()}
@@ -868,7 +891,7 @@ export function StudioProvider({
             stickers={footerStickers}
             theme={theme}
             onSetTheme={setTheme}
-            onOpenSavedPack={() => openSavedPack('pack')}
+            onOpenSavedPack={openShareKit}
             onSelectSticker={selectSticker}
           />
         </PageTransition>
@@ -910,6 +933,24 @@ export function StudioProvider({
               writeStorageString(SAVED_STORAGE_KEY, JSON.stringify([]));
             }}
             onInspect={selectSticker}
+            onRequireAuth={(reason, onAuthed) =>
+              openAuthModal({ mode: 'signin', reason, onSuccess: onAuthed })
+            }
+          />
+        )}
+
+        {hasOpenedShareKit && (
+          <PublishKitModal
+            open={shareKitOpen}
+            user={user}
+            savedStickers={savedStickers}
+            customConfigs={customConfigs}
+            onClose={() => setShareKitOpen(false)}
+            onManagePack={() => {
+              setShareKitOpen(false);
+              openSavedPack('pack');
+            }}
+            onUpdateConfig={updateStickerConfig}
             onRequireAuth={(reason, onAuthed) =>
               openAuthModal({ mode: 'signin', reason, onSuccess: onAuthed })
             }

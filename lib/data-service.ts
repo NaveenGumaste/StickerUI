@@ -40,6 +40,10 @@ export const KIT_VIBE_TAGS = [
   'Editorial',
   'Minimal',
   'Developer',
+  'Bold',
+  'Retro',
+  'Luxury',
+  'Startup',
 ] as const;
 
 export interface AuthUser {
