@@ -422,8 +422,8 @@ export function SavedPackDrawer({
                         No published kits yet
                       </p>
                       <p className="mt-1 max-w-xs text-xs text-[#64748B] dark:text-neutral-400">
-                        Save stickers to your Local Pack and click &ldquo;Publish
-                        Link&rdquo; to share a remixable kit URL.
+                        Save stickers to your Local Pack, then use Saved Pack in
+                        the top bar to publish a remixable kit URL.
                       </p>
                       <button
                         type="button"

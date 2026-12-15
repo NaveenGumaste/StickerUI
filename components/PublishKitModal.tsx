@@ -8,6 +8,7 @@ import {
   Check,
   Copy,
   ExternalLink,
+  FolderHeart,
   Loader2,
   Plus,
   RotateCcw,
@@ -99,6 +100,7 @@ interface PublishKitModalProps {
   savedStickers: StickerDefinition[];
   customConfigs: Record<string, StickerConfig>;
   onClose: () => void;
+  onManagePack?: () => void;
   onUpdateConfig: (stickerId: string, next: StickerConfig) => void;
   onRequireAuth: (
     reason: string,
@@ -113,6 +115,7 @@ export function PublishKitModal({
   savedStickers,
   customConfigs,
   onClose,
+  onManagePack,
   onUpdateConfig,
   onRequireAuth,
   onPublished,
@@ -125,6 +128,7 @@ export function PublishKitModal({
           savedStickers={savedStickers}
           customConfigs={customConfigs}
           onClose={onClose}
+          onManagePack={onManagePack}
           onUpdateConfig={onUpdateConfig}
           onRequireAuth={onRequireAuth}
           onPublished={onPublished}
@@ -139,6 +143,7 @@ function PublishKitModalContent({
   savedStickers,
   customConfigs,
   onClose,
+  onManagePack,
   onUpdateConfig,
   onRequireAuth,
   onPublished,
@@ -148,6 +153,9 @@ function PublishKitModalContent({
   const vibeHintId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
+  const draftRevisionRef = useRef(0);
+  const isMountedRef = useRef(true);
+  const copyTimerRef = useRef<number | null>(null);
 
   const [kitTitle, setKitTitle] = useState('');
   const [kitDesc, setKitDesc] = useState('');
@@ -198,6 +206,18 @@ function PublishKitModalContent({
   }, [selectedSticker, selectedConfig]);
 
   useEffect(() => {
+    isMountedRef.current = true;
+    const focusTimer = window.setTimeout(() => titleRef.current?.focus(), 30);
+    return () => {
+      isMountedRef.current = false;
+      window.clearTimeout(focusTimer);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || publishing) return;
       const dialogs = document.querySelectorAll(
@@ -208,14 +228,13 @@ function PublishKitModalContent({
       onClose();
     };
     window.addEventListener('keydown', handleKey);
-    const focusTimer = window.setTimeout(() => titleRef.current?.focus(), 30);
     return () => {
       window.removeEventListener('keydown', handleKey);
-      window.clearTimeout(focusTimer);
     };
   }, [onClose, publishing]);
 
   const clearLink = () => {
+    draftRevisionRef.current += 1;
     setShareUrl('');
     setPublishedKit(null);
     setCopied(false);
@@ -254,6 +273,7 @@ function PublishKitModalContent({
     authedUser: AuthUser,
     snapshot: { title: string; desc: string; tags: string[] }
   ) => {
+    const submitRevision = draftRevisionRef.current;
     const items: KitStickerItem[] = savedStickers.map((sticker) => {
       const cfg = mergeWithDefaults(sticker, customConfigs[sticker.id]);
       return {
@@ -279,8 +299,16 @@ function PublishKitModalContent({
           items,
           creatorName: authedUser.name,
         },
-        { onWaking: () => setWaking(true) }
+        {
+          onWaking: () => {
+            if (isMountedRef.current) setWaking(true);
+          },
+        }
       );
+
+      if (!isMountedRef.current || draftRevisionRef.current !== submitRevision) {
+        return;
+      }
 
       if (result.error || !result.kit) {
         setPublishError(result.error || 'Could not publish kit.');
@@ -292,8 +320,10 @@ function PublishKitModalContent({
       playSuccessPop();
       onPublished?.(result.kit);
     } finally {
-      setPublishing(false);
-      setWaking(false);
+      if (isMountedRef.current) {
+        setPublishing(false);
+        setWaking(false);
+      }
     }
   };
 
@@ -331,7 +361,13 @@ function PublishKitModalContent({
     await copyToClipboard(shareUrl);
     playSuccessPop();
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopied(false);
+      copyTimerRef.current = null;
+    }, 1800);
   };
 
   // Adaptive tile density so 1-4, 5-6, or 7+ stickers fill the right stage cleanly without gaps
@@ -425,6 +461,7 @@ function PublishKitModalContent({
                   id="publish-kit-title"
                   type="text"
                   required
+                  disabled={publishing}
                   maxLength={100}
                   value={kitTitle}
                   onChange={(e) => {
@@ -432,7 +469,7 @@ function PublishKitModalContent({
                     clearLink();
                   }}
                   placeholder="e.g. Fintech Dashboard Pack"
-                  className={`mt-1.5 ${FIELD_CLASS}`}
+                  className={`mt-1.5 disabled:opacity-60 ${FIELD_CLASS}`}
                 />
               </div>
 
@@ -451,6 +488,7 @@ function PublishKitModalContent({
                 <textarea
                   id="publish-kit-desc"
                   rows={2}
+                  disabled={publishing}
                   maxLength={DESCRIPTION_LIMIT}
                   value={kitDesc}
                   onChange={(e) => {
@@ -458,7 +496,7 @@ function PublishKitModalContent({
                     clearLink();
                   }}
                   placeholder="What kind of project is this sticker set tuned for?"
-                  className={`mt-1.5 resize-none studio-scrollbar ${FIELD_CLASS}`}
+                  className={`mt-1.5 resize-none studio-scrollbar disabled:opacity-60 ${FIELD_CLASS}`}
                 />
               </div>
 
@@ -490,7 +528,7 @@ function PublishKitModalContent({
                         key={tag}
                         type="button"
                         aria-pressed={active}
-                        disabled={locked}
+                        disabled={publishing || locked}
                         onClick={() => toggleVibeTag(tag)}
                         className={`rounded-full border px-3 py-1 text-xs font-medium transition-all active:scale-[0.96] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
                           active
@@ -525,8 +563,9 @@ function PublishKitModalContent({
                   {isStickerModified && (
                     <button
                       type="button"
+                      disabled={publishing}
                       onClick={handleResetSticker}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#64748B] dark:text-neutral-400 hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#64748B] dark:text-neutral-400 hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <RotateCcw className="h-3 w-3" aria-hidden="true" />
                       <span>Reset</span>
@@ -547,12 +586,13 @@ function PublishKitModalContent({
                         <button
                           key={opt.id}
                           type="button"
+                          disabled={publishing}
                           aria-pressed={active}
                           onClick={() => {
                             playFinishTick(opt.id);
                             patchSelectedConfig({ finish: opt.id });
                           }}
-                          className={`relative inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                          className={`relative inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
                             active
                               ? 'text-[#0F172A] dark:text-neutral-950'
                               : 'text-[#64748B] dark:text-neutral-400 hover:text-[#0F172A] dark:hover:text-white'
@@ -594,6 +634,7 @@ function PublishKitModalContent({
                         <button
                           key={swatch.hex}
                           type="button"
+                          disabled={publishing}
                           title={swatch.name}
                           aria-label={`Set ${selectedSticker.name} color to ${swatch.name}`}
                           aria-pressed={active}
@@ -602,7 +643,7 @@ function PublishKitModalContent({
                             patchSelectedConfig({ accentColor: swatch.hex });
                           }}
                           style={{ backgroundColor: swatch.hex }}
-                          className={`h-5 w-5 rounded-full border-2 transition-transform cursor-pointer ${
+                          className={`h-5 w-5 rounded-full border-2 transition-transform cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                             active
                               ? 'scale-115 border-[#0F172A] dark:border-white ring-2 ring-[#2563EB]/35 dark:ring-[#60A5FA]/45'
                               : 'border-[#CBD5E1] dark:border-neutral-600 hover:scale-110'
@@ -613,10 +654,14 @@ function PublishKitModalContent({
 
                     <label
                       title="Custom accent color"
-                      className={`relative flex h-5 w-5 items-center justify-center rounded-full border-2 transition-transform cursor-pointer ${
+                      className={`relative flex h-5 w-5 items-center justify-center rounded-full border-2 transition-transform ${
+                        publishing
+                          ? 'opacity-50 cursor-not-allowed'
+                          : 'cursor-pointer'
+                      } ${
                         isCustomColor
                           ? 'scale-115 border-[#0F172A] dark:border-white ring-2 ring-[#2563EB]/35 dark:ring-[#60A5FA]/45'
-                          : 'border-[#CBD5E1] dark:border-neutral-600 hover:scale-110'
+                          : `border-[#CBD5E1] dark:border-neutral-600 ${publishing ? '' : 'hover:scale-110'}`
                       }`}
                       style={
                         isCustomColor
@@ -629,6 +674,7 @@ function PublishKitModalContent({
                     >
                       <input
                         type="color"
+                        disabled={publishing}
                         aria-label={`Pick custom color for ${selectedSticker.name}`}
                         value={
                           isValidHex(selectedConfig.accentColor)
@@ -850,36 +896,56 @@ function PublishKitModalContent({
         </div>
 
         {/* Clean Footer */}
-        <div className="flex items-center justify-end gap-2.5 border-t border-[#E4E7EC] dark:border-neutral-800/80 bg-[#F8FAFC] dark:bg-[#101010] px-6 py-3.5">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={publishing}
-            className="inline-flex h-9 items-center justify-center rounded-lg px-4 text-xs font-medium text-[#475569] dark:text-neutral-300 hover:bg-[#E2E8F0]/60 dark:hover:bg-[#1E1E1E] hover:text-[#0F172A] dark:hover:text-white active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            form={formId}
-            disabled={publishing || savedStickers.length === 0}
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-xs hover:bg-[#1D4ED8] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer whitespace-nowrap"
-          >
-            {publishing ? (
-              <>
-                <Loader2
-                  className="h-3.5 w-3.5 animate-spin"
-                  aria-hidden="true"
-                />
-                <span>{waking ? 'Waking backend...' : 'Publishing...'}</span>
-              </>
-            ) : (
-              <>
-                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Create link</span>
-              </>
-            )}
-          </button>
+        <div
+          className={`flex flex-wrap items-center gap-2.5 border-t border-[#E4E7EC] dark:border-neutral-800/80 bg-[#F8FAFC] dark:bg-[#101010] px-6 py-3.5 ${
+            onManagePack ? 'justify-between' : 'justify-end'
+          }`}
+        >
+          {onManagePack && (
+            <button
+              type="button"
+              onClick={() => {
+                playClickPop(0.75);
+                onManagePack();
+              }}
+              disabled={publishing}
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-[#CBD5E1] dark:border-neutral-800 bg-white dark:bg-[#161616] px-3.5 text-xs font-medium text-[#0F172A] dark:text-neutral-200 hover:bg-[#F1F5F9] dark:hover:bg-[#222222] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
+            >
+              <FolderHeart className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Manage / Export Pack</span>
+            </button>
+          )}
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={publishing}
+              className="inline-flex h-9 items-center justify-center rounded-lg px-4 text-xs font-medium text-[#475569] dark:text-neutral-300 hover:bg-[#E2E8F0]/60 dark:hover:bg-[#1E1E1E] hover:text-[#0F172A] dark:hover:text-white active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form={formId}
+              disabled={publishing || savedStickers.length === 0}
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-xs hover:bg-[#1D4ED8] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer whitespace-nowrap"
+            >
+              {publishing ? (
+                <>
+                  <Loader2
+                    className="h-3.5 w-3.5 animate-spin"
+                    aria-hidden="true"
+                  />
+                  <span>{waking ? 'Waking backend...' : 'Publishing...'}</span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Create link</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </motion.div>
     </div>

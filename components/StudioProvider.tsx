@@ -946,6 +946,10 @@ export function StudioProvider({
             savedStickers={savedStickers}
             customConfigs={customConfigs}
             onClose={() => setShareKitOpen(false)}
+            onManagePack={() => {
+              setShareKitOpen(false);
+              openSavedPack('pack');
+            }}
             onUpdateConfig={updateStickerConfig}
             onRequireAuth={(reason, onAuthed) =>
               openAuthModal({ mode: 'signin', reason, onSuccess: onAuthed })
